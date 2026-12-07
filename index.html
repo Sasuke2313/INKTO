@@ -25,16 +25,16 @@ body{background:#03152b;color:white}
 .scene.danger{animation:shake .3s infinite}
 @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
 .sky{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:2px;opacity:.8;z-index:3}
-.trainWrap{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;min-height:120px}
-.trainImg{width:100%;display:block;min-height:120px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-/* GRAFFITI EN EL VAGON BLANCO DE LA DERECHA */
-.graffitiOverlay{position:absolute;top:48%;left:76%;transform:translate(-50%,-50%);text-align:center;width:28%;pointer-events:none;z-index:3}
-#paintLayer{position:absolute;inset:0;width:0%;background:#ff2d55;opacity:.45;border-radius:12px;transition:width .2s;z-index:1}
-#graffitiText{position:relative;z-index:2;font-weight:900;font-size:22px;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word}
+.trainWrap{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2}
+.trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+/* GRAFFITI - JUSTO EN EL VAGON BLANCO DE LA IZQUIERDA */
+.graffitiOverlay{position:absolute;top:40%;left:37%;transform:translate(-50%,-50%);width:32%;height:44%;overflow:hidden;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:1;transition:height .2s;z-index:1}
+#graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
 .rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1}
 .ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-.inktoImg{position:absolute;left:12px;bottom:58px;width:72px;z-index:5;filter:drop-shadow(0 0 10px #ff8fab);transition:transform .2s;font-size:0}
-.hammerImg{position:absolute;left:2px;bottom:78px;width:115px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px #ff2d55);font-size:0}
+.inktoImg{position:absolute;left:12px;bottom:58px;width:95px;z-index:5;filter:drop-shadow(0 0 10px #ff8fab);transition:transform .2s}
+.hammerImg{position:absolute;left:130px;bottom:82px;width:150px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px #ff2d55)}
 .panel{padding:14px}
 .card{background:#0a233a;border:1px solid #164a6e;border-radius:18px;padding:16px}
 .level{display:flex;justify-content:space-between;align-items:center}
@@ -127,7 +127,7 @@ let idx=parseInt(localStorage.getItem('inkto_idx')||0);
 let exIdx=parseInt(localStorage.getItem('inkto_ex')||0);
 let ink=parseInt(localStorage.getItem('inkto_ink')||0);
 let done=JSON.parse(localStorage.getItem('inkto_done')||"[]");
-let lives=3, distance=30, attempts=0, correct=0;
+let lives=3, distance=30;
 let current=null;
 const input=document.getElementById('input'), paintLayer=document.getElementById('paintLayer');
 function save(){ localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx); localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done)); }
@@ -138,15 +138,22 @@ function render(){
   document.getElementById('learn').innerHTML=L.learn;
   document.getElementById('targetCode').textContent=current.code;
   document.getElementById('graffitiText').textContent="???";
-  document.getElementById('graffitiText').style.fontSize="22px";
-  paintLayer.style.width="0%"; paintLayer.style.background=current.paint;
+  document.getElementById('graffitiText').style.fontSize="26px";
+  paintLayer.style.height="0%"; paintLayer.style.width="100%"; paintLayer.style.background=current.paint;
   document.getElementById('bar25').style.width=(exIdx/25*100)+"%";
   document.getElementById('progLabel').textContent=`Ejercicio ${exIdx+1} / 25 • Nivel ${idx+1} / 12 • ${L.world}`;
   document.getElementById('ejercicios').textContent=`${exIdx} / 25`;
   input.value=""; input.disabled=false; input.focus(); update();
 }
 function ins(c){ input.value+=c; input.focus(); onType(); }
-function onType(){ let good=0; for(let i=0;i<input.value.length;i++){ if(input.value[i]===current.code[i]) good++; else break; } paintLayer.style.width=Math.min(100,(good/current.code.length)*100)+"%"; input.classList.toggle('error', input.value && !current.code.startsWith(input.value)); }
+function onType(){
+  let good=0;
+  for(let i=0;i<input.value.length;i++){ if(input.value[i]===current.code[i]) good++; else break; }
+  let pct=Math.min(100,(good/current.code.length)*100);
+  paintLayer.style.height=pct+"%";
+  paintLayer.style.width="100%";
+  input.classList.toggle('error', input.value && !current.code.startsWith(input.value));
+}
 input.addEventListener('input',onType);
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
 function hint(){ document.getElementById('msg').textContent="💡 PISTA: "+current.hint; }
@@ -154,7 +161,7 @@ function update(){
   document.getElementById('mordidaBar').style.width=distance+"%";
   document.getElementById('inktoDot').style.left=(distance+8)+"%";
   document.getElementById('sharkDot').style.left=Math.max(0,distance-8)+"%";
-  document.getElementById('sharkChar').style.left=(distance*0.35)+"%";
+  document.getElementById('sharkChar').style.left=(110+distance*0.8)+"px";
   const caza=document.getElementById('caza'), fren=document.getElementById('frenesi'), scene=document.getElementById('scene');
   if(distance>=70){ caza.style.display="block"; fren.style.display="none"; scene.classList.add('danger'); document.getElementById('distLabel').textContent="DISTANCIA: ¡PELIGRO!"; }
   else if(distance<=20){ caza.style.display="none"; fren.style.display="block"; scene.classList.remove('danger'); document.getElementById('distLabel').textContent="DISTANCIA: FRENESÍ"; }
@@ -166,10 +173,10 @@ function update(){
   document.getElementById('levelName').textContent=rank;
 }
 function check(){
-  attempts++;
   if(input.value.trim()===current.code){
-    correct++; let gain=distance<=20?2:1; ink+=gain; distance=Math.max(5,distance-8);
-    document.getElementById('graffitiText').textContent=current.graffiti; paintLayer.style.width="100%";
+    let gain=distance<=20?2:1; ink+=gain; distance=Math.max(5,distance-8);
+    document.getElementById('graffitiText').textContent=current.graffiti;
+    paintLayer.style.height="100%"; paintLayer.style.width="100%";
     document.getElementById('msg').textContent=`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`;
     document.getElementById('inktoChar').style.transform="scale(1.15)"; setTimeout(()=>document.getElementById('inktoChar').style.transform="scale(1)",250);
     exIdx++; save(); update();
