@@ -1,204 +1,247 @@
-// INKTO - script.js v1.0 - música + reset + escenarios + 🐙
+// INKTO - script.js v2.0 - Opción 1: MORDIDA te pinta de rojo y pierdes el nivel
 document.addEventListener('DOMContentLoaded', () => {
-const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
-const SIZES = ["20px","30px","40px","50px","60px","25px","35px","45px"];
-const ES = { red:"ROJO", blue:"AZUL", green:"VERDE", yellow:"AMARILLO", pink:"ROSA", orange:"NARANJA", purple:"MORADO", black:"NEGRO", white:"BLANCO", brown:"CAFÉ" };
-const THEMES = ["campo","ciudad","nieve","desierto","playa","bosque"];
-const paintOf = (c) => c === "white" ? "#eee" : c;
-const colorLevel = (prop, label) => (i) => {
-  const c = COLORS[i % COLORS.length];
-  return { code: `${prop}: ${c};`, paint: paintOf(c), graffiti: label ? `${label} ${ES[c]}` : ES[c], hint: `${prop}: ${c};` };
-};
-const sizeLevel = (prop, paint, label) => (i) => {
-  const s = SIZES[i % SIZES.length];
-  return { code: `${prop}: ${s};`, paint, graffiti: label || s, hint: `${prop}: ${s};` };
-};
-const stepLevel = (prop, paint, label) => (i) => {
-  const v = (i % 5) * 5 + 5;
-  const code = prop === "border" ? `border: ${(i % 5) + 1}px solid black;` : `${prop}: ${v}px;`;
-  return { code, paint, graffiti: label, hint: code };
-};
-const LEVELS = [
-  { id: 1,  world: "PULPITO", title: "1: Color de letras", mission: "Pinta las <b>letras</b> de colores. Son 25 ejercicios.", make: colorLevel("color") },
-  { id: 2,  world: "PULPITO", title: "2: Fondo del vagón", mission: "Pinta el <b>fondo</b> del vagón 25 veces.", make: colorLevel("background", "FONDO") },
-  { id: 3,  world: "PULPITO", title: "3: Letras gigantes", mission: "Haz letras de diferentes tamaños. 25 ejercicios.", make: sizeLevel("font-size", "#ffd93d") },
-  { id: 4,  world: "PULPITO", title: "4: Centra tu graffiti", mission: "Centra tu graffiti 25 veces.", make: () => ({ code: "text-align: center;", paint: "#c084fc", graffiti: "CENTRADO", hint: "text-align: center;" }) },
-  { id: 5,  world: "TAGGER", title: "5: Ancho", mission: "Ancho del graffiti. 25 ejercicios.", make: sizeLevel("width", "#ff9f00", "ANCHO") },
-  { id: 6,  world: "TAGGER", title: "6: Alto", mission: "Alto del graffiti. 25 ejercicios.", make: sizeLevel("height", "#a55eea", "ALTO") },
-  { id: 7,  world: "TAGGER", title: "7: Borde", mission: "Borde de 1px a 5px. 25 ejercicios.", make: stepLevel("border", "#222", "BORDE") },
-  { id: 8,  world: "TAGGER", title: "8: Esquinas redondas", mission: "Esquinas redondas. 25 ejercicios.", make: stepLevel("border-radius", "#20bf6b", "REDONDO") },
-  { id: 9,  world: "WRITER", title: "9: Margin", mission: "Sepáralo. 25 ejercicios.", make: stepLevel("margin", "#eb3b5a", "AIRE") },
-  { id: 10, world: "WRITER", title: "10: Padding", mission: "Aire adentro. 25 ejercicios.", make: stepLevel("padding", "#f7b731", "PADDING") },
-  { id: 11, world: "WRITER", title: "11: Jefe Color", mission: "Jefe: 25 colores rápidos.", make: colorLevel("color", "JEFE") },
-  { id: 12, world: "LEYENDA", title: "12: JEFE FINAL", mission: "Jefe final contra MORDIDA MARTILLO. 25 tamaños.", make: (i) => { const s = 40 + (i % 4) * 10; return { code: `font-size: ${s}px;`, paint: "#c084fc", graffiti: "LEYENDA", hint: `font-size: ${s}px;` }; }},
-];
-const num = (k, d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
-let idx = Math.min(Math.max(num('inkto_idx', 0), 0), LEVELS.length - 1);
-let exIdx = Math.min(Math.max(num('inkto_ex', 0), 0), 24);
-let ink = Math.max(num('inkto_ink', 0), 0);
-let done = [];
-try { done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); } catch { done = []; }
-let lives = 3, distance = 30, current = null, lastThrowLen = 0, hintTimer = null;
-const $ = (id) => document.getElementById(id);
-const el = {
-  input: $('input'), paint: $('paintLayer'), title: $('title'), mission: $('mission'),
-  target: $('targetCode'), graffiti: $('graffitiText'), bar25: $('bar25'), prog: $('progLabel'),
-  ej: $('ejercicios'), msg: $('msg'), inkCount: $('inkCount'), vagones: $('vagones'), rank: $('levelName'),
-  lives: $('lives'), mordidaBar: $('mordidaBar'), shark: $('sharkChar'), inkto: $('inktoChar'),
-  caza: $('caza'), fren: $('frenesi'), scene: $('scene'), dist: $('distLabel'), btnHint: $('btnHint'),
-  btnMusic: $('btnMusic'), btnReset: $('btnReset'),
-  manchas: [...document.querySelectorAll('.mancha')], overlay: document.querySelector('.graffitiOverlay'),
-};
-function save() { localStorage.setItem('inkto_idx', idx); localStorage.setItem('inkto_ex', exIdx); localStorage.setItem('inkto_ink', ink); localStorage.setItem('inkto_done', JSON.stringify(done)); }
-function setMsg(t) { el.msg.textContent = t; }
-function render() {
-  const L = LEVELS[idx]; current = L.make(exIdx);
-  el.scene.dataset.theme = THEMES[idx % 6];
-  el.title.textContent = "Nivel " + L.title;
-  el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
-  el.target.textContent = "OBJETIVO: " + current.graffiti;
-  el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px";
-  el.paint.style.height = "0%"; el.paint.style.background = current.paint;
-  el.bar25.style.width = (exIdx / 25 * 100) + "%";
-  el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
-  el.ej.textContent = `${exIdx} / 25`;
-  el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
-  update();
-  el.manchas.forEach(m => { m.style.opacity = "0"; m.style.transform = "scale(.2)"; m.style.color = current.paint; });
-  el.inkto.classList.remove('pintando'); el.input.focus();
-}
-function throwSplat() {
-  if (!current) return;
-  const s = el.scene.getBoundingClientRect(), o = el.overlay.getBoundingClientRect(), ik = el.inkto.getBoundingClientRect();
-  const splat = document.createElement('div'); splat.className = 'flying-splat';
-  splat.style.background = current.paint;
-  splat.style.left = (ik.left - s.left + ik.width * 0.7) + 'px'; splat.style.top = (ik.top - s.top + 10) + 'px';
-  el.scene.appendChild(splat);
-  requestAnimationFrame(() => { splat.style.left = (o.left - s.left + Math.random() * o.width) + 'px'; splat.style.top = (o.top - s.top + Math.random() * o.height) + 'px'; splat.style.transform = 'scale(1.8)'; });
-  setTimeout(() => splat.remove(), 380);
-}
-function onType() {
-  if (!current) return;
-  const val = el.input.value; let good = 0;
-  while (good < val.length && val[good] === current.code[good]) good++;
-  const pct = Math.min(100, (good / current.code.length) * 100);
-  el.paint.style.height = pct + "%";
-  el.input.classList.toggle('error', val.length > 0 && !current.code.startsWith(val));
-  if (val.length > 0) {
-    if (val.length > lastThrowLen && good === val.length) throwSplat();
-    lastThrowLen = val.length;
-    el.manchas.forEach((m, i) => { const u = [10, 35, 60][i]; if (pct >= u) { m.style.opacity = "0.95"; m.style.transform = `scale(${0.6 + (pct / 100) * 0.9})`; } else { m.style.opacity = "0"; m.style.transform = "scale(.2)"; } });
-    el.inkto.classList.add('pintando');
-  } else { lastThrowLen = 0; el.manchas.forEach(m => { m.style.opacity = "0"; m.style.transform = "scale(.2)"; }); el.inkto.classList.remove('pintando'); }
-}
-function hint() {
-  if (!current) return; clearTimeout(hintTimer);
-  setMsg("💡 PISTA: " + current.hint); el.target.textContent = "PISTA: " + current.hint;
-  hintTimer = setTimeout(() => { if (current) el.target.textContent = "OBJETIVO: " + current.graffiti; }, 5000);
-  el.input.focus();
-}
-function update() {
-  el.mordidaBar.style.width = distance + "%"; el.shark.style.left = (10 + distance * 0.8) + "px";
-  const danger = distance >= 70, frenesi = distance <= 20;
-  el.caza.style.display = danger ? "block" : "none"; el.fren.style.display = (!danger && frenesi) ? "block" : "none";
-  el.scene.classList.toggle('danger', danger);
-  el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
-  el.lives.textContent = "🐙".repeat(lives) + "💀".repeat(3 - lives);
-  el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
-  el.rank.textContent = done.length >= 12 ? "LEYENDA" : done.length >= 8 ? "WRITER" : done.length >= 4 ? "TAGGER" : "PULPITO";
-}
-function check() {
-  if (!current || el.input.disabled) return;
-  if (el.input.value.trim() === current.code) {
-    const gain = distance <= 20 ? 2 : 1; ink += gain; distance = Math.max(5, distance - 8);
-    el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity = "1";
-    el.paint.style.height = "100%"; el.manchas.forEach(m => { m.style.opacity = "1"; m.style.transform = "scale(1.3)"; });
-    throwSplat(); setTimeout(throwSplat, 100); setTimeout(throwSplat, 200);
-    setMsg(`✅ ¡PUM! ${exIdx + 1}/25. +${gain} tinta.`);
-    el.inkto.classList.add('inktoJump'); setTimeout(() => el.inkto.classList.remove('inktoJump'), 250);
-    exIdx++; save(); update();
-    setTimeout(() => {
-      if (exIdx >= 25) {
-        if (!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
-        setMsg(`🏆 ¡NIVEL ${idx + 1} COMPLETADO! 25/25. ¡VAMOS AL SIGUIENTE!`); save(); update();
-        setTimeout(() => {
-          if (idx >= LEVELS.length - 1) { setMsg("🏆 ¡ERES LEYENDA! Terminaste los 12 niveles x 25 = 300 ejercicios."); el.input.disabled = true; }
-          else { idx++; exIdx = 0; lives = 3; distance = 30; save(); render(); }
-        }, 1200);
-      } else render();
-    }, 500);
-  } else {
-    lives--; distance = Math.min(95, distance + 18);
-    setMsg(lives > 0 ? `❌ ¡MORDIDA MARTILLO te mordió! Te quedan ${lives}.` : `💀 ¡TE COMIÓ MORDIDA MARTILLO!`);
-    if (lives <= 0) setTimeout(() => { lives = 3; update(); setMsg("🔄 Reintenta, no te rindas."); }, 700);
-    update();
+  const $ = (id) => document.getElementById(id);
+  const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
+  const SIZES = ["20px","30px","40px","50px","60px","25px","35px","45px"];
+  const ES = { red:"ROJO", blue:"AZUL", green:"VERDE", yellow:"AMARILLO", pink:"ROSA", orange:"NARANJA", purple:"MORADO", black:"NEGRO", white:"BLANCO", brown:"CAFÉ" };
+  const THEMES = ["campo","ciudad","nieve","desierto","playa","bosque"];
+  const paintOf = (c) => c === "white" ? "#eee" : c;
+
+  const colorLevel = (prop, label) => (i) => {
+    const c = COLORS[i % COLORS.length];
+    return { code:`${prop}: ${c};`, paint:paintOf(c), graffiti: label ? `${label} ${ES[c]}` : ES[c], hint:`${prop}: ${c};` };
+  };
+  const sizeLevel = (prop, paint, label) => (i) => {
+    const s = SIZES[i % SIZES.length];
+    return { code:`${prop}: ${s};`, paint, graffiti: label || s, hint:`${prop}: ${s};` };
+  };
+  const stepLevel = (prop, paint, label) => (i) => {
+    const v = (i % 5) * 5 + 5;
+    const code = prop === "border" ? `border: ${(i % 5) + 1}px solid black;` : `${prop}: ${v}px;`;
+    return { code, paint, graffiti:label, hint:code };
+  };
+
+  const LEVELS = [
+    { id:1, world:"PULPITO", title:"1: Color de letras", mission:"Pinta las <b>letras</b> de colores. Son 25 ejercicios.", make:colorLevel("color") },
+    { id:2, world:"PULPITO", title:"2: Fondo del vagón", mission:"Pinta el <b>fondo</b> del vagón 25 veces.", make:colorLevel("background","FONDO") },
+    { id:3, world:"PULPITO", title:"3: Letras gigantes", mission:"Haz letras de diferentes tamaños. 25 ejercicios.", make:sizeLevel("font-size","#ffd93d") },
+    { id:4, world:"PULPITO", title:"4: Centra tu graffiti", mission:"Centra tu graffiti 25 veces.", make:()=>({ code:"text-align: center;", paint:"#c084fc", graffiti:"CENTRADO", hint:"text-align: center;" }) },
+    { id:5, world:"TAGGER", title:"5: Ancho", mission:"Ancho del graffiti. 25 ejercicios.", make:sizeLevel("width","#ff9f00","ANCHO") },
+    { id:6, world:"TAGGER", title:"6: Alto", mission:"Alto del graffiti. 25 ejercicios.", make:sizeLevel("height","#a55eea","ALTO") },
+    { id:7, world:"TAGGER", title:"7: Borde", mission:"Borde de 1px a 5px. 25 ejercicios.", make:stepLevel("border","#222","BORDE") },
+    { id:8, world:"TAGGER", title:"8: Esquinas redondas", mission:"Esquinas redondas. 25 ejercicios.", make:stepLevel("border-radius","#20bf6b","REDONDO") },
+    { id:9, world:"WRITER", title:"9: Margin", mission:"Sepáralo. 25 ejercicios.", make:stepLevel("margin","#eb3b5a","AIRE") },
+    { id:10, world:"WRITER", title:"10: Padding", mission:"Aire adentro. 25 ejercicios.", make:stepLevel("padding","#f7b731","PADDING") },
+    { id:11, world:"WRITER", title:"11: Jefe Color", mission:"Jefe: 25 colores rápidos.", make:colorLevel("color","JEFE") },
+    { id:12, world:"LEYENDA", title:"12: JEFE FINAL", mission:"Jefe final contra MORDIDA MARTILLO. 25 tamaños.", make:(i)=>{ const s = 40 + (i % 4) * 10; return { code:`font-size: ${s}px;`, paint:"#c084fc", graffiti:"LEYENDA", hint:`font-size: ${s}px;` }; } },
+  ];
+
+  const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
+  let idx = Math.min(Math.max(num('inkto_idx',0),0), LEVELS.length-1);
+  let exIdx = Math.min(Math.max(num('inkto_ex',0),0),24);
+  let ink = Math.max(num('inkto_ink',0),0);
+  let done = [];
+  try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
+  let lives = 3, distance = 30, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
+
+  const el = {
+    input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
+    target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
+    ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
+    lives:$('lives'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
+    caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
+    btnMusic:$('btnMusic'), btnReset:$('btnReset'),
+    manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
+  };
+
+  const save = () => {
+    localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
+    localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
+  };
+  const setMsg = (t) => el.msg.textContent = t;
+
+  function render(){
+    const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
+    el.scene.dataset.theme = THEMES[idx % 6];
+    el.title.textContent = "Nivel " + L.title;
+    el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
+    el.target.textContent = "OBJETIVO: " + current.graffiti;
+    el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px";
+    el.paint.style.height = "0%"; el.paint.style.background = current.paint;
+    el.bar25.style.width = (exIdx / 25 * 100) + "%";
+    el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
+    el.ej.textContent = `${exIdx} / 25`;
+    el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
+    el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
+    el.inkto.classList.remove('pintando');
+    update(); el.input.focus();
   }
-}
-function showMap() {
-  $('gameView').style.display = "none"; $('mapView').style.display = "block";
-  const g = $('mapGrid'); g.innerHTML = "";
-  LEVELS.forEach((l, i) => {
-    const d = document.createElement('div'); d.className = "map-btn" + (done.includes(l.id) ? " done" : "");
-    d.innerHTML = `<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`;
-    d.onclick = () => { idx = i; exIdx = 0; lives = 3; distance = 30; hideMap(); render(); };
-    g.appendChild(d);
+
+  function throwSplat(){
+    if(!current) return;
+    const s = el.scene.getBoundingClientRect(), o = el.overlay.getBoundingClientRect(), ik = el.inkto.getBoundingClientRect();
+    const splat = document.createElement('div'); splat.className='flying-splat';
+    splat.style.background = current.paint;
+    splat.style.left = (ik.left - s.left + ik.width*0.7)+'px'; splat.style.top = (ik.top - s.top + 10)+'px';
+    el.scene.appendChild(splat);
+    requestAnimationFrame(()=>{ splat.style.left=(o.left - s.left + Math.random()*o.width)+'px'; splat.style.top=(o.top - s.top + Math.random()*o.height)+'px'; splat.style.transform='scale(1.8)'; });
+    setTimeout(()=>splat.remove(),380);
+  }
+
+  function onType(){
+    if(!current || isGameOver) return;
+    const val = el.input.value; let good = 0;
+    while(good < val.length && val[good] === current.code[good]) good++;
+    const pct = Math.min(100, (good / current.code.length)*100);
+    el.paint.style.height = pct + "%";
+    el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
+    if(val.length>0){
+      if(val.length > lastThrowLen && good === val.length) throwSplat();
+      lastThrowLen = val.length;
+      el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
+      el.inkto.classList.add('pintando');
+    } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); }
+  }
+
+  function hint(){
+    if(!current) return; clearTimeout(hintTimer);
+    setMsg("💡 PISTA: " + current.hint); el.target.textContent = "PISTA: " + current.hint;
+    hintTimer = setTimeout(()=>{ if(current) el.target.textContent = "OBJETIVO: " + current.graffiti; },5000);
+    el.input.focus();
+  }
+
+  function update(){
+    el.mordidaBar.style.width = distance + "%";
+    if(el.shark) el.shark.style.left = (10 + distance*0.8) + "px";
+    const danger = distance >= 70, frenesi = distance <= 20;
+    el.caza.style.display = danger ? "block" : "none";
+    el.fren.style.display = (!danger && frenesi) ? "block" : "none";
+    el.scene.classList.toggle('danger', danger);
+    el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
+    el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,3-lives));
+    el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
+    el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
+  }
+
+  // ===== OPCIÓN 1: MORDIDA TE ATRAPA Y TE PINTA EL TREN DE ROJO =====
+  function gameOverByMordida(){
+    if(isGameOver) return; isGameOver = true;
+    el.input.disabled = true;
+    // MORDIDA pinta todo el tren de rojo
+    el.paint.style.background = "#ff2d55";
+    el.paint.style.height = "100%";
+    el.graffiti.textContent = "¡MORDIDA TE PINTÓ!";
+    el.graffiti.style.opacity = "1";
+    el.graffiti.style.color = "#ff2d55";
+    if(el.shark) el.shark.classList.add('Jump');
+    setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo. Pierdes el nivel, empiezas de nuevo.");
+    save();
+    setTimeout(()=>{
+      if(el.shark) el.shark.classList.remove('Jump');
+      // Reinicia SOLO este nivel, no todo el juego
+      exIdx = 0; lives = 3; distance = 30;
+      save(); render();
+      setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel, no te rindas!");
+    }, 1800);
+  }
+
+  function check(){
+    if(!current || el.input.disabled || isGameOver) return;
+    if(el.input.value.trim() === current.code){
+      const gain = distance <= 20 ? 2 : 1; ink += gain; distance = Math.max(5, distance - 8);
+      el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
+      el.paint.style.height="100%";
+      el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
+      throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
+      setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
+      el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
+      exIdx++; save(); update();
+      setTimeout(()=>{
+        if(exIdx >= 25){
+          if(!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
+          setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25. ¡VAMOS AL SIGUIENTE!`); save(); update();
+          setTimeout(()=>{
+            if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! Terminaste los 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
+            else { idx++; exIdx=0; lives=3; distance=30; save(); render(); }
+          },1200);
+        } else render();
+      },500);
+    } else {
+      // FALLASTE - MORDIDA SE ACERCA
+      lives--; distance = Math.min(100, distance + 18);
+      update();
+      // ¿YA TE ATRAPÓ? Por vidas o por distancia
+      if(lives <= 0 || distance >= 100){
+        gameOverByMordida();
+      } else {
+        setMsg(`❌ ¡MORDIDA se acerca! Te quedan ${lives} vidas. Distancia: ${distance}%`);
+      }
+    }
+  }
+
+  function showMap(){
+    $('gameView').style.display="none"; $('mapView').style.display="block";
+    const g = $('mapGrid'); g.innerHTML="";
+    LEVELS.forEach((l,i)=>{
+      const d = document.createElement('div'); d.className="map-btn"+(done.includes(l.id)?" done":"");
+      d.innerHTML=`<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`;
+      d.onclick=()=>{ idx=i; exIdx=0; lives=3; distance=30; hideMap(); render(); };
+      g.appendChild(d);
+    });
+  }
+  function hideMap(){ $('gameView').style.display="block"; $('mapView').style.display="none"; }
+
+  function resetGame(){
+    if(!confirm("¿Seguro que quieres borrar todo tu progreso y empezar de cero?")) return;
+    ['inkto_idx','inkto_ex','inkto_ink','inkto_done'].forEach(k=>localStorage.removeItem(k));
+    idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30;
+    hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
+  }
+
+  // ---------- MÚSICA 8-BIT ORIGINAL SIN COPYRIGHT ----------
+  let audioCtx=null, musicTimer=null, musicOn=false;
+  const MELODY=[523,659,784,659, 440,523,659,784, 523,659,784,1046, 784,659,523,440];
+  let noteIdx=0;
+  function playNote(freq){
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="square"; o.frequency.value=freq; g.gain.value=0.04;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.25); o.stop(audioCtx.currentTime+0.26);
+  }
+  function toggleMusic(){
+    musicOn=!musicOn;
+    if(musicOn){
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      audioCtx.resume();
+      el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
+      musicTimer=setInterval(()=>{ playNote(MELODY[noteIdx%MELODY.length]); noteIdx++; },300);
+    } else {
+      clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off');
+    }
+  }
+
+  el.input.addEventListener('input', onType);
+  el.input.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){ check(); return; }
+    if((e.ctrlKey||e.metaKey) && ['v','c','x'].includes(e.key.toLowerCase())){ e.preventDefault(); setMsg("🚫 ¡Anticheat! Tipea, no pegues."); }
   });
-}
-function hideMap() { $('gameView').style.display = "block"; $('mapView').style.display = "none"; }
-// ---------- RESET ----------
-function resetGame() {
-  if (!confirm("¿Seguro que quieres borrar todo tu progreso y empezar de cero?")) return;
-  localStorage.removeItem('inkto_idx'); localStorage.removeItem('inkto_ex'); localStorage.removeItem('inkto_ink'); localStorage.removeItem('inkto_done');
-  idx = 0; exIdx = 0; ink = 0; done = []; lives = 3; distance = 30;
-  hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
-}
-// ---------- MÚSICA 8-BIT SIN COPYRIGHT - generada con Web Audio ----------
-let audioCtx = null, musicTimer = null, musicOn = false;
-const MELODY = [523,659,784,659, 440,523,659,784, 523,659,784,1046, 784,659,523,440];
-let noteIdx = 0;
-function playNote(freq) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = "square"; o.frequency.value = freq; g.gain.value = 0.04;
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25); o.stop(audioCtx.currentTime + 0.26);
-}
-function toggleMusic() {
-  musicOn = !musicOn;
-  if (musicOn) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    audioCtx.resume();
-    el.btnMusic.textContent = "🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
-    musicTimer = setInterval(() => { playNote(MELODY[noteIdx % MELODY.length]); noteIdx++; }, 300);
-  } else {
-    clearInterval(musicTimer); el.btnMusic.textContent = "🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off');
-  }
-}
-el.input.addEventListener('input', onType);
-el.input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { check(); return; }
-  if ((e.ctrlKey || e.metaKey) && ['v','c','x'].includes(e.key.toLowerCase())) { e.preventDefault(); setMsg("🚫 ¡Anticheat! Tipea, no pegues."); }
+  const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
+  el.input.addEventListener('paste',block); el.input.addEventListener('copy',block);
+  el.input.addEventListener('cut',(e)=>e.preventDefault()); el.input.addEventListener('drop',(e)=>e.preventDefault());
+  el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
+  el.btnHint.addEventListener('click',(e)=>{ e.preventDefault(); hint(); });
+  el.btnMusic.addEventListener('click',toggleMusic);
+  el.btnReset.addEventListener('click',resetGame);
+  window.check=check; window.showMap=showMap; window.hideMap=hideMap;
+
+  // Animación patineta Glide <-> Push
+  ['inkto.png','inkto-push.png','mordida.png','mordida-push.pn'].forEach(src=>{ const im=new Image(); im.src=src; });
+  setInterval(()=>{
+    const t = Date.now() % 800 < 400;
+    if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
+    if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
+  },400);
+
+  render();
 });
-const block = (e) => { e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
-el.input.addEventListener('paste', block); el.input.addEventListener('copy', block);
-el.input.addEventListener('cut', (e) => e.preventDefault()); el.input.addEventListener('drop', (e) => e.preventDefault());
-el.input.addEventListener('contextmenu', (e) => e.preventDefault());
-el.btnHint.addEventListener('click', (e) => { e.preventDefault(); hint(); });
-el.btnMusic.addEventListener('click', toggleMusic);
-el.btnReset.addEventListener('click', resetGame);
-window.check = check; window.showMap = showMap; window.hideMap = hideMap;
-  // Animación patineta INKTO y MORDIDA - Glide <-> Push
-const inktoGlide = new Image(); inktoGlide.src = 'inkto.webp';
-const inktoPush = new Image(); inktoPush.src = 'inkto-push.webp';
-const mordidaGlide = new Image(); mordidaGlide.src = 'mordida.webp';
-const mordidaPush = new Image(); mordidaPush.src = 'mordida-push.webp';
-
-setInterval(() => {
-  const t = Date.now() % 800 < 400;
-  el.inkto.src = t ? 'inkto.webp' : 'inkto-push.webp';
-  el.shark.src = t ? 'mordida.webp' : 'mordida-push.webp';
-}, 400);
-render();
-});
-
-
