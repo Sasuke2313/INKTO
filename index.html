@@ -3,280 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO v0.5</title>
+<title>INKTO - Phaser Calibración</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:#03152b;color:white}
-.top{padding:12px;background:#02101f;position:sticky;top:0;z-index:10}
-.logo{display:flex;justify-content:space-between;align-items:center}.logo b{font-size:20px}.logo b span{color:#c084fc}
-.pill{background:#2e1065;padding:6px 10px;border-radius:999px;font-size:12px}
-.hunt{margin-top:10px;background:#0a2a44;border-radius:999px;padding:6px}
-.hunt-label{font-size:11px;display:flex;justify-content:space-between;margin:0 4px 4px}
-.track{height:18px;background:#062033;border-radius:999px;position:relative;overflow:hidden}
-#mordidaBar{position:absolute;left:0;top:0;height:100%;width:30%;background:linear-gradient(90deg,#ff2d55,#ff9f00);transition:width .4s}
-.cazaAlert{display:none;text-align:center;background:#ff2d55;padding:8px;border-radius:12px;margin-top:10px;font-weight:800;animation:blink .6s infinite}
-@keyframes blink{50%{opacity:.6}}
-.frenesiAlert{display:none;text-align:center;background:#c084fc;color:#111;padding:8px;border-radius:12px;margin-top:10px;font-weight:800}
-.progress25{height:10px;background:#062033;border-radius:999px;overflow:hidden;margin:8px 0 0}
-.progress25 div{height:100%;background:#c084fc;width:0%;transition:width .3s}
-.scene{position:relative;height:320px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
-.scene.danger{animation:shake .3s infinite}
-@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-/* CIUDAD GRANDE Y VISTOSA - ATRAS DEL TREN */
-.ciudad{position:absolute;bottom:42px;left:0;right:0;height:170px;background:linear-gradient(180deg,transparent,#0a2a44);z-index:1;opacity:1}
-.ciudad:before{content:"🏙️🌆🏢🎨🌊🐙🦈🏙️🌆🏢";position:absolute;bottom:55px;left:0;right:0;text-align:center;font-size:62px;letter-spacing:10px;opacity:.85}
-.ciudad:after{content:"🌃 🌇 🏙️";position:absolute;top:0;left:0;right:0;text-align:center;font-size:38px;opacity:.7;letter-spacing:20px}
-.burbuja{position:absolute;bottom:50px;border-radius:50%;background:rgba(255,255,255,.35);animation:subir 5s linear infinite;z-index:1}
-.b1{left:15%;width:12px;height:12px;animation-duration:4s}
-.b2{left:45%;width:8px;height:8px;animation-duration:6s;animation-delay:1s}
-.b3{left:75%;width:16px;height:16px;animation-duration:5s;animation-delay:2s}
-.b4{left:90%;width:9px;height:9px;animation-duration:3.5s;animation-delay:.5s}
-@keyframes subir{from{transform:translateY(0);opacity:0}20%{opacity:.8}to{transform:translateY(-180px);opacity:0}}
-/* NUBES HASTA EL FINAL */
-.cloud{position:absolute;z-index:1;opacity:.85;animation:nube linear infinite;pointer-events:none;left:-120px}
-.c1{top:12px;font-size:38px;animation-duration:22s}
-.c2{top:52px;font-size:26px;animation-duration:32s;animation-delay:7s}
-@keyframes nube{from{transform:translateX(0)}to{transform:translateX(120vw)}}
-/* TREN MAS A LA DERECHA - SIN BRINCO, SOLO VIBRACION DE MOTOR */
-.trainWrap{position:absolute;bottom:42px;left:58%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenAvanzando .12s linear infinite}
-@keyframes trenAvanzando{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5px)}}
-.trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-/* CUADRO BAJADO + TRAPECIO */
-.graffitiOverlay{
-  position:absolute;
-  top:55%;
-  left:52%;
-  transform:translate(-50%,-50%);
-  width:16%;
-  height:24%;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  pointer-events:none;
-  z-index:3;
-  clip-path: polygon(2% 0%, 98% 0%, 92% 100%, 8% 100%);
-}
-#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:.85;transition:height .2s;z-index:1}
-/* MANCHAS DE TINTA - PROFESIONAL */
-.manchas{position:absolute;inset:0;z-index:1;pointer-events:none}
-.mancha{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%, currentColor 0%, currentColor 55%, transparent 78%);opacity:0;transform:scale(.2);transition:transform .25s, opacity .25s;filter:blur(.5px)}
-.m1{left:5%;top:15%;width:55%;height:55%}
-.m2{left:45%;top:30%;width:50%;height:50%}
-.m3{left:20%;top:50%;width:60%;height:60%}
-#graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
-.rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .25s linear infinite}
-@keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
-.ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-.inktoImg{position:absolute;left:22%;bottom:70px;width:95px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:nadarInkto 1.2s ease-in-out infinite;transition:left .3s, transform .2s}
-.inktoImg.pintando{left:27%;transform:scale(1.08);filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
-@keyframes nadarInkto{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
-.hammerImg{position:absolute;left:10px;bottom:78px;width:150px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px #ff2d55);animation:nadarMordida 1s ease-in-out infinite}
-@keyframes nadarMordida{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
-.inktoJump{filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
-.panel{padding:14px}
-.card{background:#0a233a;border:1px solid #164a6e;border-radius:18px;padding:16px}
-.level{display:flex;justify-content:space-between;align-items:center}
-.level b{font-size:17px}
-.mission{font-size:14px;line-height:1.5;color:#cdeaff;margin:8px 0}
-.mission b{color:#c084fc}
-.learnRow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
-.learn{flex:1;background:#1e1033;border:1px solid #c084fc;border-radius:12px;padding:10px;font-size:13px}
-.btn-hint-top{background:#c084fc;color:#111;border:none;border-radius:12px;padding:0 12px;font-weight:800;font-size:14px;cursor:pointer;min-width:95px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.target{font-family:monospace;background:#020f1f;padding:12px;border-radius:12px;border:1px dashed #c084fc;font-size:17px;text-align:center;margin-bottom:10px}
-input{width:100%;padding:14px;border-radius:12px;border:2px solid #164a6e;background:#02101f;color:white;font-family:monospace;font-size:18px;outline:none}
-input:focus{border-color:#c084fc}
-input.error{border-color:#ff2d55;background:#2a0a12}
-.row{display:flex;gap:8px;margin-top:10px}
-button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px}
-.btn-paint{background:#c084fc;color:#111}
-.btn-map{background:#ffd93d;color:#111}
-.stats{display:flex;gap:8px;margin-top:12px}
-.stat{flex:1;background:#062033;border-radius:12px;padding:10px;text-align:center}
-.stat b{font-size:16px;display:block}.stat span{font-size:11px;opacity:.8}
-.msg{margin-top:10px;text-align:center;font-size:13px;min-height:20px;color:#ffd93d}
-.map{display:none;padding:14px}
-.map-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.map-btn{padding:14px 8px;background:#0a233a;border:2px solid #164a6e;color:white;border-radius:14px;font-size:12px;text-align:center}
-.map-btn.done{background:#0a4a2a;border-color:#00ff88}
-.map-btn b{display:block;font-size:18px}
-.footer{text-align:center;padding:18px 10px 22px;font-size:12px;opacity:.7;letter-spacing:.5px}
-.footer b{color:#c084fc}
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#03152b;color:white;text-align:center}
+#game{width:100%;max-width:600px;margin:0 auto}
+.panel{padding:12px}
+input{width:90%;padding:12px;border-radius:10px;border:2px solid #c084fc;background:#02101f;color:white;font-size:18px}
+button{padding:10px 12px;border:none;border-radius:10px;font-weight:800;margin:4px;cursor:pointer}
+.btn{font-size:20px}
+.info{background:#0a233a;padding:10px;border-radius:10px;margin-top:10px;font-family:monospace;font-size:14px}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="logo"><b>INKTO <span>• MORADO</span></b><div class="pill">🎨 <span id="inkCount">0</span> tinta</div></div>
-  <div class="hunt"><div class="hunt-label"><span>🟣 INKTO</span><span id="distLabel">DISTANCIA: SEGURA</span><span>MORDIDA 🔨🦈</span></div>
-  <div class="track"><div id="mordidaBar"></div></div></div>
-  <div class="progress25"><div id="bar25"></div></div>
-  <div style="font-size:11px;text-align:center;opacity:.8;margin-top:4px" id="progLabel">Ejercicio 1 / 25 • Nivel 1</div>
-  <div id="caza" class="cazaAlert">⚠️ ¡MODO CAZA! ¡MORDIDA MARTILLO YA TE RESPIRA EN LA NUCA!</div>
-  <div id="frenesi" class="frenesiAlert">🔥 ¡MODO FRENESÍ MORADO! DOBLE TINTA</div>
-</div>
-
-<div id="gameView">
-<div class="scene" id="scene">
-  <div class="ciudad"></div>
-  <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
-  <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
-  <div class="trainWrap">
-    <img class="trainImg" src="tren.png" onerror="this.onerror=null;this.src='tren.webp'" alt="">
+<div id="game"></div>
+<div class="panel">
+  <div id="msg" style="margin-bottom:8px">Escribe: <b id="target">color: red;</b></div>
+  <input id="input" placeholder="Escribe aquí..." autocomplete="off">
+  <div style="margin-top:10px">
+    <button class="btn" onclick="move(0,-0.01)">⬆️</button><br>
+    <button class="btn" onclick="move(-0.01,0)">⬅️</button>
+    <button class="btn" onclick="move(0,0.01)">⬇️</button>
+    <button class="btn" onclick="move(0.01,0)">➡️</button><br>
+    <button onclick="size(-0.01)">➖ Más chico</button>
+    <button onclick="size(0.01)">➕ Más grande</button>
   </div>
-  <div class="graffitiOverlay">
-    <div id="paintLayer"></div>
-    <div class="manchas" id="manchas">
-      <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
-    </div>
-    <div id="graffitiText">???</div>
-  </div>
-  <img class="inktoImg" id="inktoChar" src="inkto.png" onerror="this.onerror=null;this.src='inkto.webp'" alt="">
-  <img class="hammerImg" id="sharkChar" src="mordida.png" onerror="this.onerror=null;this.src='mordida.webp'" alt="">
-  <div class="rail"></div><div class="ground"></div>
+  <div class="info" id="coords">X: 0.46 Y: 0.58 W: 0.16 H: 0.24</div>
+  <p style="font-size:12px;opacity:.7;margin-top:8px">Mueve la mancha hasta que quede dentro del vagón blanco y mándame foto de los números</p>
 </div>
-
-<div class="panel"><div class="card">
-  <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
-  <div class="mission" id="mission"></div>
-  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
-  <div class="target"><span id="targetCode"></span></div>
-  <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
-  <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
-  <div class="row"><button class="btn-map" onclick="showMap()">🗺️ VER NIVELES</button></div>
-  <div class="msg" id="msg">MORDIDA MARTILLO está lejos... por ahora.</div>
-  <div class="stats"><div class="stat"><b id="vagones">0 / 12</b><span>NIVELES</span></div><div class="stat"><b id="ejercicios">0 / 25</b><span>ESTE NIVEL</span></div><div class="stat"><b id="levelName">PULPITO</b><span>RANGO</span></div></div>
-</div></div>
-</div>
-
-<div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
-
-<div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-
 <script>
-const COLORS=["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
-const SIZES=["20px","30px","40px","50px","60px","25px","35px","45px"];
-const LEVELS=[
-{id:1,world:"PULPITO",title:"1: Color de letras",mission:"Pinta las <b>letras</b> de colores. Son 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`color: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length]==="white"?"#eee":COLORS[i%COLORS.length],graffiti:COLORS[i%COLORS.length].toUpperCase(),hint:`color: ${COLORS[i%COLORS.length]};`})},
-{id:2,world:"PULPITO",title:"2: Fondo del vagón",mission:"Pinta el <b>fondo</b> del vagón 25 veces.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`background: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length],graffiti:"FONDO",hint:`background: ${COLORS[i%COLORS.length]};`})},
-{id:3,world:"PULPITO",title:"3: Letras gigantes",mission:"Haz letras de diferentes tamaños. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`font-size: ${SIZES[i%SIZES.length]};`,paint:"#ffd93d",graffiti:SIZES[i%SIZES.length],hint:`font-size: ${SIZES[i%SIZES.length]};`})},
-{id:4,world:"PULPITO",title:"4: Centra tu graffiti",mission:"Centra tu graffiti 25 veces.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`text-align: center;`,paint:"#c084fc",graffiti:"CENTRADO",hint:"text-align: center;"})},
-{id:5,world:"TAGGER",title:"5: Ancho",mission:"Ancho del graffiti. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`width: ${SIZES[i%SIZES.length]};`,paint:"#ff9f00",graffiti:"ANCHO",hint:`width: ${SIZES[i%SIZES.length]};`})},
-{id:6,world:"TAGGER",title:"6: Alto",mission:"Alto del graffiti. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`height: ${SIZES[i%SIZES.length]};`,paint:"#a55eea",graffiti:"ALTO",hint:`height: ${SIZES[i%SIZES.length]};`})},
-{id:7,world:"TAGGER",title:"7: Borde",mission:"Borde de 1px a 5px. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`border: ${(i%5)+1}px solid black;`,paint:"#222",graffiti:"BORDE",hint:`border: ${(i%5)+1}px solid black;`})},
-{id:8,world:"TAGGER",title:"8: Esquinas redondas",mission:"Esquinas redondas. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`border-radius: ${(i%5)*5+5}px;`,paint:"#20bf6b",graffiti:"REDONDO",hint:`border-radius: ${(i%5)*5+5}px;`})},
-{id:9,world:"WRITER",title:"9: Margin",mission:"Sepáralo. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`margin: ${(i%5)*5+5}px;`,paint:"#eb3b5a",graffiti:"AIRE",hint:`margin: ${(i%5)*5+5}px;`})},
-{id:10,world:"WRITER",title:"10: Padding",mission:"Aire adentro. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`padding: ${(i%5)*5+5}px;`,paint:"#f7b731",graffiti:"PADDING",hint:`padding: ${(i%5)*5+5}px;`})},
-{id:11,world:"WRITER",title:"11: Jefe Color",mission:"Jefe: 25 colores rápidos.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`color: ${COLORS[(i+3)%COLORS.length]};`,paint:COLORS[(i+3)%COLORS.length],graffiti:"JEFE",hint:`color: ${COLORS[(i+3)%COLORS.length]};`})},
-{id:12,world:"LEYENDA",title:"12: JEFE FINAL",mission:"Jefe final contra MORDIDA MARTILLO. 25 tamaños.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`font-size: ${40+(i%4)*10}px;`,paint:"#c084fc",graffiti:"LEYENDA",hint:`font-size: ${40+(i%4)*10}px;`})},
-];
-let idx=parseInt(localStorage.getItem('inkto_idx')||0);
-let exIdx=parseInt(localStorage.getItem('inkto_ex')||0);
-let ink=parseInt(localStorage.getItem('inkto_ink')||0);
-let done=JSON.parse(localStorage.getItem('inkto_done')||"[]");
-let lives=3, distance=30;
-let current=null;
-const input=document.getElementById('input'), paintLayer=document.getElementById('paintLayer');
-function save(){ localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx); localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done)); }
-function render(){
-  const L=LEVELS[idx]; current=L.make(exIdx);
-  document.getElementById('title').textContent="Nivel "+L.title;
-  document.getElementById('mission').innerHTML=L.mission+" Si fallas, MORDIDA MARTILLO se acerca.";
-  document.getElementById('learn').innerHTML=L.learn;
-  document.getElementById('targetCode').textContent="OBJETIVO: " + current.graffiti;
-  document.getElementById('graffitiText').textContent="???";
-  document.getElementById('graffitiText').style.fontSize="26px";
-  paintLayer.style.height="0%"; paintLayer.style.width="100%"; paintLayer.style.background=current.paint;
-  document.getElementById('bar25').style.width=(exIdx/25*100)+"%";
-  document.getElementById('progLabel').textContent=`Ejercicio ${exIdx+1} / 25 • Nivel ${idx+1} / 12 • ${L.world}`;
-  document.getElementById('ejercicios').textContent=`${exIdx} / 25`;
-  input.value=""; input.disabled=false; input.focus(); update();
-  document.querySelectorAll('.mancha').forEach(m=>{m.style.opacity="0";m.style.transform="scale(.2)";m.style.color=current.paint;});
-  document.getElementById('inktoChar').classList.remove('pintando');
+let wagon = { x: 0.46, y: 0.58, w: 0.16, h: 0.24 };
+let currentColor = "red";
+const config = {
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: 600,
+  height: 320,
+  backgroundColor: '#0a4a6e',
+  scene: { preload, create, update }
+};
+const game = new Phaser.Game(config);
+function preload(){
+  this.load.image('tren', 'tren.png');
+  this.load.image('inkto', 'inkto.png');
+  this.load.image('mordida', 'mordida.png');
 }
-function onType(){
-  let good=0;
-  for(let i=0;i<input.value.length;i++){ if(input.value[i]===current.code[i]) good++; else break; }
-  let pct=Math.min(100,(good/current.code.length)*100);
-  paintLayer.style.height=pct+"%";
-  paintLayer.style.width="100%";
-  input.classList.toggle('error', input.value && !current.code.startsWith(input.value));
-  const manchas=document.querySelectorAll('.mancha');
-  const inktoEl=document.getElementById('inktoChar');
-  if(input.value.length>0){
-    manchas.forEach((m,i)=>{
-      const umbral=[10,35,60][i];
-      if(pct>=umbral){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6+(pct/100)*0.9})`; }
-      else { m.style.opacity="0"; m.style.transform="scale(.2)"; }
-    });
-    inktoEl.classList.add('pintando');
-  }else{
-    manchas.forEach(m=>{m.style.opacity="0";m.style.transform="scale(.2)";});
-    inktoEl.classList.remove('pintando');
-  }
+let train, paintGfx, inktoSpr;
+function create(){
+  this.add.text(300, 30, '🏙️ 🌆 🏢 🎨 🌊', {fontSize:'42px'}).setOrigin(0.5);
+  this.add.text(300, 70, '☁️', {fontSize:'36px'}).setOrigin(0.5);
+  train = this.add.image(310, 190, 'tren').setDisplaySize(560, 180);
+  inktoSpr = this.add.image(150, 210, 'inkto').setDisplaySize(95, 95);
+  this.add.image(60, 230, 'mordida').setDisplaySize(130, 80);
+  this.add.rectangle(300, 285, 600, 14, 0x333333);
+  this.add.rectangle(300, 305, 600, 28, 0x1a2b3a);
+  paintGfx = this.add.graphics();
+  drawPaint();
 }
-input.addEventListener('input',onType);
-input.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
-input.addEventListener('paste',e=>{ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡No se puede pegar! Tienes que tipearlo."; });
-input.addEventListener('copy',e=>{ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡No se puede copiar!"; });
-input.addEventListener('cut',e=>{ e.preventDefault(); });
-input.addEventListener('drop',e=>{ e.preventDefault(); });
-input.addEventListener('contextmenu',e=>{ e.preventDefault(); });
-input.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='v'||e.key==='c'||e.key==='x')){ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡Anticheat! Tipea, no pegues."; } });
-function hint(){
-  document.getElementById('msg').textContent="💡 PISTA: "+current.hint;
-  document.getElementById('targetCode').textContent="PISTA: "+current.hint;
-  setTimeout(()=>{ if(current) document.getElementById('targetCode').textContent="OBJETIVO: "+current.graffiti; },3000);
-  input.focus();
+function drawPaint(){
+  paintGfx.clear();
+  const wx = train.x - train.displayWidth/2 + wagon.x * train.displayWidth;
+  const wy = train.y - train.displayHeight/2 + wagon.y * train.displayHeight;
+  const ww = wagon.w * train.displayWidth;
+  const wh = wagon.h * train.displayHeight;
+  paintGfx.fillStyle(Phaser.Display.Color.HexStringToColor(currentColor).color, 0.9);
+  paintGfx.fillEllipse(wx + ww/2, wy + wh/2, ww, wh);
+  paintGfx.fillEllipse(wx + ww*0.3, wy + wh*0.4, ww*0.7, wh*0.7);
+  paintGfx.fillEllipse(wx + ww*0.7, wy + wh*0.6, ww*0.6, wh*0.6);
+  document.getElementById('coords').textContent = `X: ${wagon.x.toFixed(2)} Y: ${wagon.y.toFixed(2)} W: ${wagon.w.toFixed(2)} H: ${wagon.h.toFixed(2)}`;
 }
-document.getElementById('btnHint').addEventListener('click', function(e){ e.preventDefault(); hint(); });
 function update(){
-  document.getElementById('mordidaBar').style.width=distance+"%";
-  document.getElementById('sharkChar').style.left=(10+distance*0.8)+"px";
-  const caza=document.getElementById('caza'), fren=document.getElementById('frenesi'), scene=document.getElementById('scene');
-  if(distance>=70){ caza.style.display="block"; fren.style.display="none"; scene.classList.add('danger'); document.getElementById('distLabel').textContent="DISTANCIA: ¡PELIGRO!"; }
-  else if(distance<=20){ caza.style.display="none"; fren.style.display="block"; scene.classList.remove('danger'); document.getElementById('distLabel').textContent="DISTANCIA: FRENESÍ"; }
-  else { caza.style.display="none"; fren.style.display="none"; scene.classList.remove('danger'); document.getElementById('distLabel').textContent="DISTANCIA: SEGURA"; }
-  document.getElementById('lives').textContent="🟣".repeat(lives)+"💀".repeat(3-lives);
-  document.getElementById('inkCount').textContent=ink;
-  document.getElementById('vagones').textContent=done.length+" / 12";
-  let rank="PULPITO"; if(done.length>=4) rank="TAGGER"; if(done.length>=8) rank="WRITER"; if(done.length>=12) rank="LEYENDA";
-  document.getElementById('levelName').textContent=rank;
+  train.y = 190 + Math.sin(this.time.now * 0.02) * 0.5;
 }
-function check(){
-  if(input.value.trim()===current.code){
-    let gain=distance<=20?2:1; ink+=gain; distance=Math.max(5,distance-8);
-    document.getElementById('graffitiText').textContent=current.graffiti;
-    paintLayer.style.height="100%"; paintLayer.style.width="100%";
-    document.querySelectorAll('.mancha').forEach(m=>{m.style.opacity="1";m.style.transform="scale(1.3)";});
-    document.getElementById('msg').textContent=`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`;
-    const inktoEl=document.getElementById('inktoChar');
-    inktoEl.classList.add('inktoJump'); setTimeout(()=>inktoEl.classList.remove('inktoJump'),250);
-    exIdx++; save(); update();
-    setTimeout(()=>{
-      if(exIdx>=25){
-        if(!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
-        document.getElementById('msg').textContent=`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25. ¡VAMOS AL SIGUIENTE!`;
-        save(); update();
-        setTimeout(()=>{
-          if(idx>=LEVELS.length-1){ document.getElementById('msg').textContent="🏆 ¡ERES LEYENDA! Terminaste los 12 niveles x 25 = 300 ejercicios."; input.disabled=true; }
-          else { idx++; exIdx=0; lives=3; distance=30; save(); render(); }
-        },1200);
-      } else { render(); }
-    },500);
-  } else {
-    lives--; distance=Math.min(95,distance+18);
-    document.getElementById('msg').textContent=lives>0?`❌ ¡MORDIDA MARTILLO te mordió! Te quedan ${lives}.`:`💀 ¡TE COMIÓ MORDIDA MARTILLO!`;
-    if(lives<=0){ setTimeout(()=>{ lives=3; update(); document.getElementById('msg').textContent="🔄 Reintenta, no te rindas."; },700); }
-    update();
-  }
-}
-function showMap(){
-  document.getElementById('gameView').style.display="none"; document.getElementById('mapView').style.display="block";
-  const g=document.getElementById('mapGrid'); g.innerHTML="";
-  LEVELS.forEach((l,i)=>{ const d=document.createElement('div'); d.className="map-btn"+(done.includes(l.id)?" done":""); d.innerHTML=`<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`; d.onclick=()=>{ idx=i; exIdx=0; lives=3; distance=30; hideMap(); render(); }; g.appendChild(d); });
-}
-function hideMap(){ document.getElementById('mapView').style.display="none"; document.getElementById('gameView').style.display="block"; }
-render();
+function move(dx, dy){ wagon.x += dx; wagon.y += dy; drawPaint(); }
+function size(d){ wagon.w += d; wagon.h += d; drawPaint(); }
+const input = document.getElementById('input');
+const code = "color: red;";
+input.addEventListener('input', ()=>{
+  let good = 0;
+  for(let i=0;i<input.value.length;i++){ if(input.value[i]===code[i]) good++; else break; }
+  let pct = good / code.length;
+  wagon.w = 0.05 + pct * 0.16;
+  wagon.h = 0.07 + pct * 0.24;
+  drawPaint();
+});
 </script>
 </body>
 </html>
