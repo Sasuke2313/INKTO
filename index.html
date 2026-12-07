@@ -22,7 +22,7 @@ body{background:#03152b;color:white}
 .scene{position:relative;height:300px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
 .scene.danger{animation:shake .3s infinite}
 @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-/* FONDO TEMATIZADO - CIUDAD + GRAFFITI + MAR */
+/* FONDO TEMATIZADO */
 .ciudad{position:absolute;bottom:42px;left:0;right:0;height:110px;background:linear-gradient(180deg,transparent,#0a2a44);z-index:1;opacity:.9}
 .ciudad:before{content:"🏙️🌆🏢🎨🌊🐙🦈";position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:42px;letter-spacing:8px;opacity:.45}
 .burbuja{position:absolute;bottom:50px;border-radius:50%;background:rgba(255,255,255,.35);animation:subir 5s linear infinite;z-index:1}
@@ -35,33 +35,38 @@ body{background:#03152b;color:white}
 .c1{top:15px;left:-80px;font-size:36px;animation-duration:25s}
 .c2{top:55px;left:-120px;font-size:24px;animation-duration:35s;animation-delay:7s}
 @keyframes nube{from{transform:translateX(0)}to{transform:translateX(1300px)}}
-/* TREN - SOLO ESTE SE MUEVE, EL CUADRO YA NO SE TOCA */
+/* TREN */
 .trainWrap{position:absolute;bottom:42px;left:51%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenCorriendo .5s ease-in-out infinite}
 @keyframes trenCorriendo{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-/* CUADRO QUE SE PINTA - FIJO, NO SE MUEVE CON EL TREN */
-/* COLOR - BAJADO + EN FORMA DE TRAPECIO COMO EL VAGON */
+/* CUADRO - MAS ANGOSTO Y MAS ARRIBA + TRAPECIO */
 .graffitiOverlay{
   position:absolute;
-  top:54%;
-  left:44%;
+  top:42%;
+  left:46%;
   transform:translate(-50%,-50%);
-  width:24%;
-  height:30%;
+  width:16%;
+  height:22%;
   overflow:hidden;
   display:flex;
   align-items:center;
   justify-content:center;
   pointer-events:none;
   z-index:3;
-  clip-path: polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%);
+  clip-path: polygon(2% 0%, 98% 0%, 92% 100%, 8% 100%);
   border-radius:0;
 }
+#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:1;transition:height .2s;z-index:1}
 #graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
+/* CHORRO DE TINTA DE INKTO */
+.chorro{position:absolute;left:32%;bottom:105px;width:0;height:14px;border-radius:999px;background:#ff2d55;z-index:5;opacity:0;transform:rotate(-6deg);transform-origin:left center;transition:width .15s, opacity .15s;box-shadow:0 0 12px currentColor;pointer-events:none}
+.spray{position:absolute;left:43%;bottom:102px;font-size:22px;z-index:6;opacity:0;transform:rotate(15deg);transition:opacity .15s;pointer-events:none}
 .rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .4s linear infinite}
 @keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
 .ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-.inktoImg{position:absolute;left:260px;bottom:62px;width:95px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:nadarInkto 1.2s ease-in-out infinite}
+/* INKTO PEGADO AL TREN */
+.inktoImg{position:absolute;left:22%;bottom:70px;width:95px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:nadarInkto 1.2s ease-in-out infinite;transition:left .3s, transform .2s}
+.inktoImg.pintando{left:27%;transform:scale(1.08);filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
 @keyframes nadarInkto{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
 .hammerImg{position:absolute;left:10px;bottom:78px;width:150px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px #ff2d55);animation:nadarMordida 1s ease-in-out infinite}
 @keyframes nadarMordida{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
@@ -119,6 +124,8 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
     <div id="paintLayer"></div>
     <div id="graffitiText">???</div>
   </div>
+  <div class="chorro" id="chorro"></div>
+  <div class="spray" id="spray">💦</div>
   <img class="inktoImg" id="inktoChar" src="inkto.png" onerror="this.onerror=null;this.src='inkto.webp'" alt="">
   <img class="hammerImg" id="sharkChar" src="mordida.png" onerror="this.onerror=null;this.src='mordida.webp'" alt="">
   <div class="rail"></div><div class="ground"></div>
@@ -179,6 +186,9 @@ function render(){
   document.getElementById('progLabel').textContent=`Ejercicio ${exIdx+1} / 25 • Nivel ${idx+1} / 12 • ${L.world}`;
   document.getElementById('ejercicios').textContent=`${exIdx} / 25`;
   input.value=""; input.disabled=false; input.focus(); update();
+  document.getElementById('chorro').style.width="0%"; document.getElementById('chorro').style.opacity="0";
+  document.getElementById('spray').style.opacity="0";
+  document.getElementById('inktoChar').classList.remove('pintando');
 }
 function onType(){
   let good=0;
@@ -187,6 +197,21 @@ function onType(){
   paintLayer.style.height=pct+"%";
   paintLayer.style.width="100%";
   input.classList.toggle('error', input.value && !current.code.startsWith(input.value));
+  const chorro=document.getElementById('chorro');
+  const spray=document.getElementById('spray');
+  const inktoEl=document.getElementById('inktoChar');
+  if(input.value.length>0){
+    chorro.style.width=(pct*0.9)+"%";
+    chorro.style.opacity="1";
+    chorro.style.background=current.paint;
+    spray.style.opacity="1";
+    inktoEl.classList.add('pintando');
+  }else{
+    chorro.style.width="0%";
+    chorro.style.opacity="0";
+    spray.style.opacity="0";
+    inktoEl.classList.remove('pintando');
+  }
 }
 input.addEventListener('input',onType);
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
