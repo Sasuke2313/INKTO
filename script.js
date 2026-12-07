@@ -1,17 +1,20 @@
-// INKTO - script.js v0.8 corregido
+// INKTO - script.js v0.9 corregido
 document.addEventListener('DOMContentLoaded', () => {
 
 // ---------- DATOS ----------
 const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
 const SIZES = ["20px","30px","40px","50px","60px","25px","35px","45px"];
+const ES = { red:"ROJO", blue:"AZUL", green:"VERDE", yellow:"AMARILLO", pink:"ROSA", orange:"NARANJA", purple:"MORADO", black:"NEGRO", white:"BLANCO", brown:"CAFÉ" };
+const paintOf = (c) => c === "white" ? "#eee" : c;
 
-// Helper para no repetir make() 12 veces
+// Helpers para no repetir make() 12 veces
 const colorLevel = (prop, label) => (i) => {
   const c = COLORS[i % COLORS.length];
   return {
     code: `${prop}: ${c};`,
-    paint: c === "white" ? "#eee" : c,
-    graffiti: label || c.toUpperCase(),
+    paint: paintOf(c),
+    // Si es fondo: "FONDO AZUL", si es letras: "AZUL", si es jefe: "JEFE AZUL"
+    graffiti: label ? `${label} ${ES[c]}` : ES[c],
     hint: `${prop}: ${c};`
   };
 };
@@ -19,11 +22,9 @@ const sizeLevel = (prop, paint, label) => (i) => {
   const s = SIZES[i % SIZES.length];
   return { code: `${prop}: ${s};`, paint, graffiti: label || s, hint: `${prop}: ${s};` };
 };
-const stepLevel = (prop, paint, label, unit = "px") => (i) => {
+const stepLevel = (prop, paint, label) => (i) => {
   const v = (i % 5) * 5 + 5;
-  const code = prop === "border"
-    ? `border: ${(i % 5) + 1}px solid black;`
-    : `${prop}: ${v}${unit};`;
+  const code = prop === "border" ? `border: ${(i % 5) + 1}px solid black;` : `${prop}: ${v}px;`;
   return { code, paint, graffiti: label, hint: code };
 };
 
@@ -38,10 +39,7 @@ const LEVELS = [
   { id: 8,  world: "TAGGER", title: "8: Esquinas redondas", mission: "Esquinas redondas. 25 ejercicios.", make: stepLevel("border-radius", "#20bf6b", "REDONDO") },
   { id: 9,  world: "WRITER", title: "9: Margin", mission: "Sepáralo. 25 ejercicios.", make: stepLevel("margin", "#eb3b5a", "AIRE") },
   { id: 10, world: "WRITER", title: "10: Padding", mission: "Aire adentro. 25 ejercicios.", make: stepLevel("padding", "#f7b731", "PADDING") },
-  { id: 11, world: "WRITER", title: "11: Jefe Color", mission: "Jefe: 25 colores rápidos.", make: (i) => {
-    const c = COLORS[(i + 3) % COLORS.length];
-    return { code: `color: ${c};`, paint: c, graffiti: "JEFE", hint: `color: ${c};` };
-  }},
+  { id: 11, world: "WRITER", title: "11: Jefe Color", mission: "Jefe: 25 colores rápidos.", make: colorLevel("color", "JEFE") },
   { id: 12, world: "LEYENDA", title: "12: JEFE FINAL", mission: "Jefe final contra MORDIDA MARTILLO. 25 tamaños.", make: (i) => {
     const s = 40 + (i % 4) * 10;
     return { code: `font-size: ${s}px;`, paint: "#c084fc", graffiti: "LEYENDA", hint: `font-size: ${s}px;` };
@@ -61,7 +59,7 @@ try { done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); } catch { d
 let lives = 3, distance = 30, current = null;
 let lastThrowLen = 0, hintTimer = null;
 
-// ---------- DOM CACHEADO (una sola vez) ----------
+// ---------- DOM CACHEADO ----------
 const $ = (id) => document.getElementById(id);
 const el = {
   input: $('input'), paint: $('paintLayer'), title: $('title'), mission: $('mission'),
@@ -70,7 +68,8 @@ const el = {
   inkCount: $('inkCount'), vagones: $('vagones'), rank: $('levelName'),
   lives: $('lives'), mordidaBar: $('mordidaBar'), shark: $('sharkChar'),
   inkto: $('inktoChar'), caza: $('caza'), fren: $('frenesi'), scene: $('scene'),
-  dist: $('distLabel'), btnHint: $('btnHint'), manchas: [...document.querySelectorAll('.mancha')],
+  dist: $('distLabel'), btnHint: $('btnHint'),
+  manchas: [...document.querySelectorAll('.mancha')],
   overlay: document.querySelector('.graffitiOverlay'),
 };
 
@@ -80,7 +79,6 @@ function save() {
   localStorage.setItem('inkto_ink', ink);
   localStorage.setItem('inkto_done', JSON.stringify(done));
 }
-
 function setMsg(t) { el.msg.textContent = t; }
 
 function render() {
@@ -90,7 +88,9 @@ function render() {
   el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
   el.learn.textContent = "¿No te acuerdas? Pícale a PISTA.";
   el.target.textContent = "OBJETIVO: " + current.graffiti;
-  el.graffiti.textContent = "???";
+  // SIN ??? - transparente hasta acertar
+  el.graffiti.textContent = "";
+  el.graffiti.style.opacity = "0";
   el.graffiti.style.fontSize = "26px";
   el.paint.style.height = "0%";
   el.paint.style.background = current.paint;
@@ -133,7 +133,6 @@ function onType() {
   const pct = Math.min(100, (good / current.code.length) * 100);
   el.paint.style.height = pct + "%";
   el.input.classList.toggle('error', val.length > 0 && !current.code.startsWith(val));
-
   if (val.length > 0) {
     if (val.length > lastThrowLen && good === val.length) throwSplat();
     lastThrowLen = val.length;
@@ -178,7 +177,9 @@ function check() {
   if (el.input.value.trim() === current.code) {
     const gain = distance <= 20 ? 2 : 1;
     ink += gain; distance = Math.max(5, distance - 8);
+    // Al acertar sí aparece el texto
     el.graffiti.textContent = current.graffiti;
+    el.graffiti.style.opacity = "1";
     el.paint.style.height = "100%";
     el.manchas.forEach(m => { m.style.opacity = "1"; m.style.transform = "scale(1.3)"; });
     throwSplat(); setTimeout(throwSplat, 100); setTimeout(throwSplat, 200);
@@ -220,7 +221,7 @@ function showMap() {
 }
 function hideMap() { $('gameView').style.display = "block"; $('mapView').style.display = "none"; }
 
-// ---------- EVENTOS (uno por tipo, no duplicados) ----------
+// ---------- EVENTOS ----------
 el.input.addEventListener('input', onType);
 el.input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { check(); return; }
@@ -236,7 +237,6 @@ el.input.addEventListener('drop', (e) => e.preventDefault());
 el.input.addEventListener('contextmenu', (e) => e.preventDefault());
 el.btnHint.addEventListener('click', (e) => { e.preventDefault(); hint(); });
 
-// Para que los onclick="" del HTML sí funcionen
 window.check = check;
 window.showMap = showMap;
 window.hideMap = hideMap;
