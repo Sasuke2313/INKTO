@@ -1,4 +1,4 @@
-// INKTO - script.js v4.1 - 3 Pistas BPM corregidos + Tienda + Spray pssss
+// INKTO - script.js v4.2 - Spray FUERTE que sí se escucha + 3 Pistas BPM corregidos + Tienda
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el.paint.style.height="100%";
       el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
-      playSpray(); playSpray();
+      playSpray(); setTimeout(playSpray, 120);
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
@@ -248,17 +248,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------- MÚSICA 8-BIT - 3 PISTAS, BPM CORREGIDOS ----------
-  const TRACKS = [
-    { name:"Base 100 BPM", bpm:225, melody:[523,659,784,1046,784,659,784,880,1046,880,784,659,784,1046,880,1046,523,659,784,1046,880,1046,880,784,659,784,880,784,659,523,440,523], bass:[131,131,196,196,174,174,196,262,131,131,196,196,174,196,262,196] },
-    { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
-    { name:"Mario-style 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
-  ];
+ const TRACKS = [
+  // MEGAMAN-STYLE - 140 BPM, arpegios rápidos, estilo jefe, original no copiado
+  { name:"Megaman-style 140 BPM", bpm:160, melody:[440,523,659,880,659,523,440,523, 440,523,659,880,1046,880,659,523, 440,523,659,880,659,523,440,349, 440,523,659,880,1046,880,659,440], bass:[110,110,131,131,110,110,131,164, 110,110,131,131,110,110,131,164] },
+  // MARIO-STYLE - 113 BPM, brincos alegres
+  { name:"Mario-style 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
+  // TECHNO - 145 BPM, bombo fuerte
+  { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
+];
   let audioCtx=null, musicTimer=null, musicOn=false, noteIdx=0, sprayBuffer=null, lastSpray=0;
   function ensureAudio(){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
     if(!sprayBuffer){
-      const len = audioCtx.sampleRate * 0.15;
+      const len = Math.floor(audioCtx.sampleRate * 0.2);
       sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const d = sprayBuffer.getChannelData(0);
       for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
@@ -278,20 +281,20 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
-  // ===== SONIDO SPRAY pssss - cada que se llena la pintura =====
+  // ===== SONIDO SPRAY pssss - CORREGIDO, MÁS FUERTE =====
   function playSpray(){
     try{
       ensureAudio();
       const now = Date.now();
-      if(now - lastSpray < 90) return;
+      if(now - lastSpray < 80) return;
       lastSpray = now;
       const t = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const filter = audioCtx.createBiquadFilter(); filter.type='highpass'; filter.frequency.value=4000;
+      const filter = audioCtx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=2500; filter.Q.value=0.8;
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.15);
+      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.2);
       src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-      src.start(t);
+      src.start(t); src.stop(t+0.21);
     }catch(e){}
   }
   function startMusicTimer(){
@@ -327,8 +330,12 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnHint.addEventListener('click',(e)=>{ e.preventDefault(); hint(); });
   el.btnMusic.addEventListener('click',toggleMusic);
   el.btnReset.addEventListener('click',resetGame);
+  // Desbloquear audio en el primer toque / tecla - FIX para que el spray sí suene
+  document.addEventListener('pointerdown', ()=>{ ensureAudio(); }, { once:true });
+  document.addEventListener('keydown', ()=>{ ensureAudio(); }, { once:true });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
+  window.testSpray=playSpray;
 
   // Animación patineta Glide <-> Push - archivos .png
   ['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
