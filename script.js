@@ -1,4 +1,4 @@
-// INKTO - script.js v0.9 corregido
+// INKTO - script.js v0.9 - BORRA TODO LO VIEJO Y PEGA ESTO
 document.addEventListener('DOMContentLoaded', () => {
 
 // ---------- DATOS ----------
@@ -7,13 +7,11 @@ const SIZES = ["20px","30px","40px","50px","60px","25px","35px","45px"];
 const ES = { red:"ROJO", blue:"AZUL", green:"VERDE", yellow:"AMARILLO", pink:"ROSA", orange:"NARANJA", purple:"MORADO", black:"NEGRO", white:"BLANCO", brown:"CAFÉ" };
 const paintOf = (c) => c === "white" ? "#eee" : c;
 
-// Helpers para no repetir make() 12 veces
 const colorLevel = (prop, label) => (i) => {
   const c = COLORS[i % COLORS.length];
   return {
     code: `${prop}: ${c};`,
     paint: paintOf(c),
-    // Si es fondo: "FONDO AZUL", si es letras: "AZUL", si es jefe: "JEFE AZUL"
     graffiti: label ? `${label} ${ES[c]}` : ES[c],
     hint: `${prop}: ${c};`
   };
@@ -59,7 +57,7 @@ try { done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); } catch { d
 let lives = 3, distance = 30, current = null;
 let lastThrowLen = 0, hintTimer = null;
 
-// ---------- DOM CACHEADO ----------
+// ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
 const el = {
   input: $('input'), paint: $('paintLayer'), title: $('title'), mission: $('mission'),
@@ -88,7 +86,6 @@ function render() {
   el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
   el.learn.textContent = "¿No te acuerdas? Pícale a PISTA.";
   el.target.textContent = "OBJETIVO: " + current.graffiti;
-  // SIN ??? - transparente hasta acertar
   el.graffiti.textContent = "";
   el.graffiti.style.opacity = "0";
   el.graffiti.style.fontSize = "26px";
@@ -177,7 +174,6 @@ function check() {
   if (el.input.value.trim() === current.code) {
     const gain = distance <= 20 ? 2 : 1;
     ink += gain; distance = Math.max(5, distance - 8);
-    // Al acertar sí aparece el texto
     el.graffiti.textContent = current.graffiti;
     el.graffiti.style.opacity = "1";
     el.paint.style.height = "100%";
@@ -221,7 +217,6 @@ function showMap() {
 }
 function hideMap() { $('gameView').style.display = "block"; $('mapView').style.display = "none"; }
 
-// ---------- EVENTOS ----------
 el.input.addEventListener('input', onType);
 el.input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { check(); return; }
