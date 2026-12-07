@@ -1,4 +1,4 @@
-// INKTO - script.js v4.2 - Spray FUERTE que sí se escucha + 3 Pistas BPM corregidos + Tienda
+// INKTO - script.js v5.0 - Spray real pssss + 8 Pistas + Música y Sonido separados
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
     lives:$('lives'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
     caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
-    btnMusic:$('btnMusic'), btnReset:$('btnReset'),
+    btnMusic:$('btnMusic'), btnSfx:$('btnSfx'), btnReset:$('btnReset'),
     manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
   };
 
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     update(); renderShop(); el.input.focus();
   }
 
-  // ===== TIENDA DE TINTA =====
+  // ===== TIENDA DE TINTA - 8 PISTAS =====
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
@@ -92,14 +92,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const panel = document.querySelector('.panel') || document.querySelector('.card');
       if(panel) panel.appendChild(shop);
     }
+    const trackBtns = TRACKS.map((t,i)=>{
+      if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
+      const unlocked = unlockedTracks.includes(i);
+      return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · 15 tinta`}</button>`;
+    }).join('');
     shop.innerHTML = `
       <button onclick="buyShield()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#0ea5e9;color:white">🛡️ Escudo 10 tinta ${shieldActive()?'· ACTIVO':''}</button>
       <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
-      <button onclick="buyTrack(1)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#a855f7;color:white">${unlockedTracks.includes(1)?'🎵 Techno ✓':'🎵 Techno · 15 tinta'}</button>
-      <button onclick="buyTrack(2)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#f59e0b;color:#111">${unlockedTracks.includes(2)?'🎵 Mario-style ✓':'🎵 Mario-style · 15 tinta'}</button>
-      <button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Base</button>
-      <button onclick="setTrack(1)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Techno</button>
-      <button onclick="setTrack(2)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Mario</button>
+      ${trackBtns}
     `;
   }
   function buyShield(){
@@ -202,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el.paint.style.height="100%";
       el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
-      playSpray(); setTimeout(playSpray, 120);
+      playSpray(); setTimeout(playSpray, 130);
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
@@ -247,31 +248,23 @@ document.addEventListener('DOMContentLoaded', () => {
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
 
-  // ---------- MÚSICA 8-BIT - 3 PISTAS, BPM CORREGIDOS ----------
-const TRACKS = [
-  // 1 - MEGAMAN que ya tienes
-  { name:"Megaman 140 BPM", bpm:160, melody:[440,523,659,880,659,523,440,523,440,523,659,880,1046,880,659,523,440,523,659,880,659,523,440,349,440,523,659,880,1046,880,659,440], bass:[110,110,131,131,110,110,131,164,110,110,131,131,110,110,131,164] },
-  // 2 - MARIO que ya tienes
-  { name:"Mario 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
-  // 3 - TECHNO que ya tienes
-  { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
-  // 4 - MEGAMAN 2 - Similar a la de Megaman que me pusiste, pero más movida, 150 BPM
-  { name:"Megaman 2 - 150 BPM", bpm:150, melody:[523,659,784,1046,784,659,523,659,523,659,784,1046,1046,784,659,523,659,784,1046,784,659,523,440,523,659,784,1046,880,659,523,659,784], bass:[131,131,164,164,131,131,164,196,131,131,164,164,131,131,164,196] },
-  // 5 - CASTLEVANIA - Similar a Megaman, pero oscura, 130 BPM
-  { name:"Castlevania 130 BPM", bpm:173, melody:[330,392,523,659,523,392,330,392,330,392,523,659,784,659,523,392,330,392,523,659,523,392,330,262,330,392,523,659,784,659,523,392], bass:[82,82,98,98,82,82,98,123,82,82,98,98,82,82,98,123] },
-  // 6 - SONIC - Similar a Mario, pero más rápida y alegre, 135 BPM
-  { name:"Sonic 135 BPM", bpm:166, melody:[784,880,1046,880,1046,1318,1046,880,784,880,1046,880,1046,1318,1046,880,784,880,1046,1318,1046,880,784,659,784,880,1046,880,784,659,784,880], bass:[392,392,523,523,392,392,523,659,392,392,523,523,392,392,523,659] },
-  // 7 - KIRBY - Similar a Mario, pero más feliz y suave, 120 BPM
-  { name:"Kirby 120 BPM", bpm:187, melody:[523,659,784,659,784,880,784,659,523,659,784,880,880,784,659,523,659,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,659], bass:[196,262,330,392,330,262,196,262,196,262,330,392,392,330,262,196] },
-  // 8 - TECHNO 2 HARD - Similar a Techno, pero más fuerte, 152 BPM
-  { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
-];
-  let audioCtx=null, musicTimer=null, musicOn=false, noteIdx=0, sprayBuffer=null, lastSpray=0;
+  // ---------- MÚSICA 8-BIT - 8 PISTAS ----------
+  const TRACKS = [
+    { name:"Megaman 140 BPM", bpm:160, melody:[440,523,659,880,659,523,440,523,440,523,659,880,1046,880,659,523,440,523,659,880,659,523,440,349,440,523,659,880,1046,880,659,440], bass:[110,110,131,131,110,110,131,164,110,110,131,131,110,110,131,164] },
+    { name:"Mario 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
+    { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
+    { name:"Megaman 2 - 150 BPM", bpm:150, melody:[523,659,784,1046,784,659,523,659,523,659,784,1046,1046,784,659,523,659,784,1046,784,659,523,440,523,659,784,1046,880,659,523,659,784], bass:[131,131,164,164,131,131,164,196,131,131,164,164,131,131,164,196] },
+    { name:"Castlevania 130 BPM", bpm:173, melody:[330,392,523,659,523,392,330,392,330,392,523,659,784,659,523,392,330,392,523,659,523,392,330,262,330,392,523,659,784,659,523,392], bass:[82,82,98,98,82,82,98,123,82,82,98,98,82,82,98,123] },
+    { name:"Sonic 135 BPM", bpm:166, melody:[784,880,1046,880,1046,1318,1046,880,784,880,1046,880,1046,1318,1046,880,784,880,1046,1318,1046,880,784,659,784,880,1046,880,784,659,784,880], bass:[392,392,523,523,392,392,523,659,392,392,523,523,392,392,523,659] },
+    { name:"Kirby 120 BPM", bpm:187, melody:[523,659,784,659,784,880,784,659,523,659,784,880,880,784,659,523,659,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,659], bass:[196,262,330,392,330,262,196,262,196,262,330,392,392,330,262,196] },
+    { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
+  ];
+  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, sprayBuffer=null, lastSpray=0;
   function ensureAudio(){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
     if(!sprayBuffer){
-      const len = Math.floor(audioCtx.sampleRate * 0.2);
+      const len = Math.floor(audioCtx.sampleRate * 0.3);
       sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const d = sprayBuffer.getChannelData(0);
       for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
@@ -291,20 +284,22 @@ const TRACKS = [
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
-  // ===== SONIDO SPRAY pssss - CORREGIDO, MÁS FUERTE =====
+  // ===== SPRAY REAL - pssss, no pi-pi-pi =====
   function playSpray(){
     try{
+      if(!sfxOn) return;
       ensureAudio();
       const now = Date.now();
-      if(now - lastSpray < 80) return;
+      if(now - lastSpray < 100) return;
       lastSpray = now;
       const t = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const filter = audioCtx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=2500; filter.Q.value=0.8;
+      const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1800;
+      const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=7000;
       const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.2);
-      src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.21);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.28);
+      src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
+      src.start(t); src.stop(t+0.3);
     }catch(e){}
   }
   function startMusicTimer(){
@@ -327,6 +322,11 @@ const TRACKS = [
       noteIdx=0; startMusicTimer();
     } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
+  function toggleSfx(){
+    sfxOn=!sfxOn;
+    if(el.btnSfx){ el.btnSfx.textContent = sfxOn ? "🔊 SONIDO: ON" : "🔇 SONIDO: OFF"; el.btnSfx.classList.toggle('off', !sfxOn); }
+    if(sfxOn) playSpray();
+  }
 
   el.input.addEventListener('input', onType);
   el.input.addEventListener('keydown', (e)=>{
@@ -339,13 +339,13 @@ const TRACKS = [
   el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
   el.btnHint.addEventListener('click',(e)=>{ e.preventDefault(); hint(); });
   el.btnMusic.addEventListener('click',toggleMusic);
+  if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
-  // Desbloquear audio en el primer toque / tecla - FIX para que el spray sí suene
   document.addEventListener('pointerdown', ()=>{ ensureAudio(); }, { once:true });
   document.addEventListener('keydown', ()=>{ ensureAudio(); }, { once:true });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
-  window.testSpray=playSpray;
+  window.testSpray=playSpray; window.toggleSfx=toggleSfx;
 
   // Animación patineta Glide <-> Push - archivos .png
   ['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
