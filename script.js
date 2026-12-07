@@ -1,4 +1,4 @@
-// INKTO - script.js v0.9 - BORRA TODO LO VIEJO Y PEGA ESTO
+
 document.addEventListener('DOMContentLoaded', () => {
 
 // ---------- DATOS ----------
