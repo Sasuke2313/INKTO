@@ -3,37 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO - Trapecio Invertido</title>
+<title>INKTO - Juego Completo</title>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 body{background:#03152b;color:white;text-align:center}
 #game{width:100%;max-width:600px;margin:0 auto}
-.panel{padding:12px}
-input{width:90%;padding:12px;border-radius:10px;border:2px solid #c084fc;background:#02101f;color:white;font-size:18px}
-button{padding:10px 12px;border:none;border-radius:10px;font-weight:800;margin:4px;cursor:pointer}
-.btn{font-size:20px}
-.info{background:#0a233a;padding:10px;border-radius:10px;margin-top:10px;font-family:monospace;font-size:14px}
+.top{padding:10px;display:flex;justify-content:space-between;max-width:600px;margin:0 auto;font-weight:800}
+.bar{height:12px;background:#0a233a;border-radius:20px;margin:0 12px;overflow:hidden}
+#fill{height:100%;width:0%;background:linear-gradient(90deg,#ff2d55,#c084fc);transition:.3s}
+.panel{padding:12px;max-width:600px;margin:0 auto}
+#q{font-size:18px;margin-bottom:8px}
+#target{font-size:20px;background:#0a233a;padding:10px;border-radius:10px;display:block;margin:8px 0;font-family:monospace;color:#ffd166}
+input{width:100%;padding:14px;border-radius:10px;border:2px solid #c084fc;background:#02101f;color:white;font-size:20px;font-family:monospace}
+button{padding:12px 16px;border:none;border-radius:10px;font-weight:800;margin-top:10px;cursor:pointer;background:#ff2d55;color:white;font-size:16px}
+#msg{margin-top:10px;min-height:24px;font-weight:800}
+.mordida{color:#ff5a5a}
 </style>
 </head>
 <body>
+<div class="top"><span>🚂 NIVEL <span id="lvl">1</span>/12</span><span>⭐ <span id="pts">0</span> pts</span><span>🎨 <span id="colName">ROJO</span></span></div>
+<div class="bar"><div id="fill"></div></div>
 <div id="game"></div>
 <div class="panel">
-  <div style="margin-bottom:8px">Escribe: <b>color: red;</b> - INKTO lanza la pintura y llena el vagón</div>
-  <input id="input" placeholder="Escribe aquí..." autocomplete="off">
-  <div style="margin-top:10px">
-    <button class="btn" onclick="move(0,-0.01)">⬆️</button><br>
-    <button class="btn" onclick="move(-0.01,0)">⬅️</button>
-    <button class="btn" onclick="move(0,0.01)">⬇️</button>
-    <button class="btn" onclick="move(0.01,0)">➡️</button><br>
-    <button onclick="size(-0.01)">➖ Más chico</button>
-    <button onclick="size(0.01)">➕ Más grande</button>
-  </div>
-  <div class="info" id="coords">X: 0.08 Y: 0.28 W: 0.42 H: 0.55</div>
+  <div id="q">INKTO quiere pintar el vagón de rojo. ¡Ayúdalo!</div>
+  <span id="target">color: red;</span>
+  <input id="input" placeholder="Escribe el código aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="msg"></div>
+  <button id="nextBtn" onclick="nextLevel()" style="display:none">Siguiente Nivel ➡️</button>
 </div>
 <script>
-let wagon = { x: 0.08, y: 0.28, w: 0.42, h: 0.55 };
-let progress = 1;
+// VAGÓN BLOQUEADO - TUS NÚMEROS FIJOS, YA NO SE MUEVE
+let wagon = { x: 0.06, y: 0.27, w: 0.40, h: 0.53 };
+let progress = 0;
+let currentColorHex = 0xff2d55;
+
+// 12 NIVELES - CADA UNO UN COLOR Y UN CÓDIGO
+const levels = [
+  {q:"INKTO quiere pintar el vagón de rojo. ¡Ayúdalo!", code:"color: red;", color:0xff2d55, name:"ROJO"},
+  {q:"Ahora lo quiere azul, como el cielo", code:"color: blue;", color:0x2d7bff, name:"AZUL"},
+  {q:"Ahora verde, como la selva", code:"color: green;", color:0x2dff7a, name:"VERDE"},
+  {q:"MORDIDA dice que es 'color: yelow;' ¿Le crees?", code:"color: yellow;", color:0xffe62d, name:"AMARILLO", mordida:true},
+  {q:"Ahora morado, el favorito de INKTO", code:"color: purple;", color:0xc02dff, name:"MORADO"},
+  {q:"Ahora naranja, como una mandarina", code:"color: orange;", color:0xff8a2d, name:"NARANJA"},
+  {q:"MORDIDA dice que para rosa es 'color: pinkk;' ¿Es cierto?", code:"color: pink;", color:0xff5aa5, name:"ROSA", mordida:true},
+  {q:"Ahora turquesa, como el mar", code:"color: cyan;", color:0x2dfff0, name:"TURQUESA"},
+  {q:"Ahora café, como el chocolate", code:"color: brown;", color:0x8a5a2d, name:"CAFÉ"},
+  {q:"MORDIDA dice que el negro se escribe 'color: blackk;'", code:"color: black;", color:0x222222, name:"NEGRO", mordida:true},
+  {q:"Ahora blanco, como las nubes", code:"color: white;", color:0xffffff, name:"BLANCO"},
+  {q:"¡ÚLTIMO NIVEL! El color favorito de INKTO: ¡MAGENTA!", code:"color: magenta;", color:0xff2dd1, name:"MAGENTA"},
+];
+let lvl = 0, pts = 0;
 const config = { type: Phaser.AUTO, parent: 'game', width: 600, height: 340, backgroundColor: '#0a4a6e', scene: { preload, create, update } };
 const game = new Phaser.Game(config);
 function preload(){
@@ -41,89 +61,94 @@ function preload(){
   this.load.image('inkto', 'inkto.png');
   this.load.image('mordida', 'mordida.png');
 }
-let train, paintGfx, outlineGfx, inktoSpr, splats;
+let train, paintGfx, inktoSpr, mordidaSpr;
 function create(){
   this.add.text(300, 25, '🏙️ 🌆 🏢', {fontSize:'36px'}).setOrigin(0.5);
   train = this.add.image(340, 170, 'tren').setDisplaySize(560, 180);
   inktoSpr = this.add.image(90, 270, 'inkto').setDisplaySize(85, 85);
-  this.add.image(25, 280, 'mordida').setDisplaySize(70, 55);
+  mordidaSpr = this.add.image(25, 280, 'mordida').setDisplaySize(70, 55);
+  mordidaSpr.setVisible(false);
   this.add.rectangle(300, 285, 600, 12, 0x333333);
   this.add.rectangle(300, 310, 600, 28, 0x1a2b3a);
-  outlineGfx = this.add.graphics();
   paintGfx = this.add.graphics();
-  splats = this.add.group();
   drawPaint();
+  updateUI();
 }
 function getWagon(){
   const wx = train.x - train.displayWidth/2 + wagon.x * train.displayWidth;
   const wy = train.y - train.displayHeight/2 + wagon.y * train.displayHeight;
   const ww = wagon.w * train.displayWidth;
   const wh = wagon.h * train.displayHeight;
-  // TRAPECIO INVERTIDO: ancho arriba, angosto abajo - como tu vagón real
-  return {
-    x: wx, y: wy, w: ww, h: wh,
-    tl: {x: wx + ww*0.00, y: wy},
-    tr: {x: wx + ww*1.00, y: wy},
-    br: {x: wx + ww*0.96, y: wy + wh},
-    bl: {x: wx + ww*0.04, y: wy + wh}
-  };
+  return { x: wx, y: wy, w: ww, h: wh,
+    tl: {x: wx + ww*0.00, y: wy}, tr: {x: wx + ww*1.00, y: wy},
+    br: {x: wx + ww*0.96, y: wy + wh}, bl: {x: wx + ww*0.04, y: wy + wh} };
 }
 function drawPaint(){
-  paintGfx.clear(); outlineGfx.clear();
+  paintGfx.clear();
   const g = getWagon();
-  outlineGfx.lineStyle(2, 0xffffff, 0.9);
-  outlineGfx.beginPath();
-  outlineGfx.moveTo(g.tl.x, g.tl.y); outlineGfx.lineTo(g.tr.x, g.tr.y);
-  outlineGfx.lineTo(g.br.x, g.br.y); outlineGfx.lineTo(g.bl.x, g.bl.y);
-  outlineGfx.closePath(); outlineGfx.strokePath();
   if(progress > 0){
     const fillW = g.w * progress;
-    const topY = g.y;
-    const botY = g.y + g.h;
-    const leftTopX = g.tl.x;
-    const leftBotX = g.bl.x;
-    const rightTopX = g.tl.x + fillW;
-    const rightBotX = g.bl.x + fillW * 0.92;
-    paintGfx.fillStyle(0xff2d55, 1);
+    paintGfx.fillStyle(currentColorHex, 1);
     paintGfx.beginPath();
-    paintGfx.moveTo(leftTopX, topY);
-    paintGfx.lineTo(rightTopX, topY);
-    paintGfx.lineTo(rightBotX, botY);
-    paintGfx.lineTo(leftBotX, botY);
+    paintGfx.moveTo(g.tl.x, g.y);
+    paintGfx.lineTo(g.tl.x + fillW, g.y);
+    paintGfx.lineTo(g.bl.x + fillW * 0.92, g.y + g.h);
+    paintGfx.lineTo(g.bl.x, g.y + g.h);
     paintGfx.closePath(); paintGfx.fillPath();
-    paintGfx.fillStyle(0xff5a7a, 0.9);
-    for(let i=0;i<12;i++){
-      let px = g.x + Math.random()*fillW;
-      let py = g.y + Math.random()*g.h;
-      paintGfx.fillCircle(px, py, 4 + Math.random()*6);
-    }
+    paintGfx.fillStyle(0xffffff, 0.25);
+    for(let i=0;i<10;i++){ paintGfx.fillCircle(g.x + Math.random()*fillW, g.y + Math.random()*g.h, 3+Math.random()*5); }
   }
-  document.getElementById('coords').textContent = `X: ${wagon.x.toFixed(2)} Y: ${wagon.y.toFixed(2)} W: ${wagon.w.toFixed(2)} H: ${wagon.h.toFixed(2)}`;
 }
 function update(){ train.y = 170 + Math.sin(this.time.now * 0.02) * 0.5; }
-function move(dx, dy){ wagon.x += dx; wagon.y += dy; drawPaint(); }
-function size(d){ wagon.w += d; wagon.h += d; drawPaint(); }
+function updateUI(){
+  const L = levels[lvl];
+  document.getElementById('lvl').textContent = lvl+1;
+  document.getElementById('pts').textContent = pts;
+  document.getElementById('colName').textContent = L.name;
+  document.getElementById('q').textContent = L.q;
+  document.getElementById('q').className = L.mordida ? 'mordida' : '';
+  document.getElementById('target').textContent = L.code;
+  document.getElementById('fill').style.width = ((lvl)/12*100)+'%';
+  currentColorHex = L.color;
+  progress = 0; drawPaint();
+  mordidaSpr.setVisible(!!L.mordida);
+  if(L.mordida) document.getElementById('msg').textContent = "🦈 ¡OJO! MORDIDA te quiere engañar. Escribe el código CORRECTO.";
+  else document.getElementById('msg').textContent = "";
+  document.getElementById('nextBtn').style.display = 'none';
+}
 function throwSplat(){
   const g = getWagon();
   const targetX = g.x + Math.random() * g.w * progress;
   const targetY = g.y + Math.random() * g.h;
-  let gfx = game.scene.scenes[0].add.circle(inktoSpr.x + 20, inktoSpr.y - 10, 8, 0xff2d55);
-  game.scene.scenes[0].tweens.add({
-    targets: gfx, x: targetX, y: targetY, scale: 1.6, duration: 350, ease: 'Quad.easeOut',
-    onComplete: ()=>{ gfx.destroy(); drawPaint(); }
-  });
+  let gfx = game.scene.scenes[0].add.circle(inktoSpr.x + 20, inktoSpr.y - 10, 8, currentColorHex);
+  game.scene.scenes[0].tweens.add({ targets: gfx, x: targetX, y: targetY, scale: 1.6, duration: 350, ease: 'Quad.easeOut', onComplete: ()=>{ gfx.destroy(); drawPaint(); } });
   game.scene.scenes[0].tweens.add({ targets: inktoSpr, y: 260, duration: 120, yoyo: true });
 }
 const input = document.getElementById('input');
-const code = "color: red;";
 let lastGood = 0;
 input.addEventListener('input', ()=>{
+  const code = levels[lvl].code;
   let good = 0;
   for(let i=0;i<input.value.length;i++){ if(input.value[i]===code[i]) good++; else break; }
   if(good > lastGood){ progress = good / code.length; throwSplat(); drawPaint(); }
   lastGood = good;
-  if(good===0){ progress = 0; drawPaint(); }
+  if(good===0){ progress=0; drawPaint(); }
+  if(input.value === code){
+    pts += 100;
+    document.getElementById('pts').textContent = pts;
+    document.getElementById('msg').textContent = "🎉 ¡VAGÓN PINTADO! +100 pts";
+    document.getElementById('fill').style.width = ((lvl+1)/12*100)+'%';
+    document.getElementById('nextBtn').style.display = 'inline-block';
+    if(lvl===11){ document.getElementById('msg').textContent = "🏆 ¡GANASTE! ¡PINTASTE TODO EL TREN! ¡ERES UN MAESTRO DEL CSS!"; document.getElementById('nextBtn').textContent = "🔄 Jugar otra vez"; }
+  }
 });
+function nextLevel(){
+  if(lvl===11){ lvl=0; pts=0; }
+  else lvl++;
+  input.value=""; lastGood=0;
+  document.getElementById('nextBtn').textContent = "Siguiente Nivel ➡️";
+  updateUI();
+}
 </script>
 </body>
 </html>
