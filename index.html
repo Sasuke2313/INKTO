@@ -40,8 +40,23 @@ body{background:#03152b;color:white}
 @keyframes trenCorriendo{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 /* CUADRO QUE SE PINTA - FIJO, NO SE MUEVE CON EL TREN */
-.graffitiOverlay{position:absolute;top:46%;left:44%;transform:translate(-50%,-50%);width:22%;height:28%;overflow:hidden;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
-#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:1;transition:height .2s;z-index:1}
+/* COLOR - BAJADO + EN FORMA DE TRAPECIO COMO EL VAGON */
+.graffitiOverlay{
+  position:absolute;
+  top:54%;
+  left:44%;
+  transform:translate(-50%,-50%);
+  width:24%;
+  height:30%;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  z-index:3;
+  clip-path: polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%);
+  border-radius:0;
+}
 #graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
 .rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .4s linear infinite}
 @keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
