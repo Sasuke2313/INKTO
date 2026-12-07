@@ -188,15 +188,15 @@ el.btnMusic.addEventListener('click', toggleMusic);
 el.btnReset.addEventListener('click', resetGame);
 window.check = check; window.showMap = showMap; window.hideMap = hideMap;
   // Animación patineta INKTO y MORDIDA - Glide <-> Push
-const inktoGlide = new Image(); inktoGlide.src = 'inkto.png';
-const inktoPush = new Image(); inktoPush.src = 'inkto-push.png';
-const mordidaGlide = new Image(); mordidaGlide.src = 'mordida.png';
-const mordidaPush = new Image(); mordidaPush.src = 'mordida-push.png';
+const inktoGlide = new Image(); inktoGlide.src = 'inkto.webp';
+const inktoPush = new Image(); inktoPush.src = 'inkto push.webp';
+const mordidaGlide = new Image(); mordidaGlide.src = 'mordida.webp';
+const mordidaPush = new Image(); mordidaPush.src = 'mordida-push.webp';
 
 setInterval(() => {
   const t = Date.now() % 800 < 400;
-  el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
-  el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
+  el.inkto.src = t ? 'inkto.webp' : 'inkto push.webp';
+  el.shark.src = t ? 'mordida.webp' : 'mordida-push.webp';
 }, 400);
 render();
 });
