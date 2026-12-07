@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO v0.5 - Tren con vagon blanco</title>
+<title>INKTO v0.5</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
 body{background:#03152b;color:white}
@@ -22,17 +22,30 @@ body{background:#03152b;color:white}
 .scene{position:relative;height:300px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
 .scene.danger{animation:shake .3s infinite}
 @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-.trainWrap{position:absolute;bottom:42px;left:46%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenCorriendo .5s ease-in-out infinite}
+/* FONDO TEMATIZADO - CIUDAD + GRAFFITI + MAR */
+.ciudad{position:absolute;bottom:42px;left:0;right:0;height:110px;background:linear-gradient(180deg,transparent,#0a2a44);z-index:1;opacity:.9}
+.ciudad:before{content:"🏙️🌆🏢🎨🌊🐙🦈";position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:42px;letter-spacing:8px;opacity:.45}
+.burbuja{position:absolute;bottom:50px;border-radius:50%;background:rgba(255,255,255,.35);animation:subir 5s linear infinite;z-index:1}
+.b1{left:15%;width:12px;height:12px;animation-duration:4s}
+.b2{left:45%;width:8px;height:8px;animation-duration:6s;animation-delay:1s}
+.b3{left:75%;width:16px;height:16px;animation-duration:5s;animation-delay:2s}
+.b4{left:90%;width:9px;height:9px;animation-duration:3.5s;animation-delay:.5s}
+@keyframes subir{from{transform:translateY(0);opacity:0}20%{opacity:.8}to{transform:translateY(-180px);opacity:0}}
+.cloud{position:absolute;z-index:1;opacity:.8;animation:nube linear infinite;pointer-events:none}
+.c1{top:15px;left:-80px;font-size:36px;animation-duration:25s}
+.c2{top:55px;left:-120px;font-size:24px;animation-duration:35s;animation-delay:7s}
+@keyframes nube{from{transform:translateX(0)}to{transform:translateX(1300px)}}
+/* TREN - SOLO ESTE SE MUEVE, EL CUADRO YA NO SE TOCA */
+.trainWrap{position:absolute;bottom:42px;left:51%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenCorriendo .5s ease-in-out infinite}
 @keyframes trenCorriendo{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-/* VAGON - TREN MOVIDO + COLOR CENTRADO */
-.graffitiOverlay{position:absolute;top:38%;left:32%;transform:translate(-50%,-50%);width:38%;height:55%;overflow:hidden;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+/* CUADRO QUE SE PINTA - FIJO, NO SE MUEVE CON EL TREN */
+.graffitiOverlay{position:absolute;top:46%;left:44%;transform:translate(-50%,-50%);width:22%;height:28%;overflow:hidden;border-radius:6px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
 #paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:1;transition:height .2s;z-index:1}
 #graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
 .rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .4s linear infinite}
 @keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
 .ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-/* INKTO LEJOS DE MORDIDA */
 .inktoImg{position:absolute;left:260px;bottom:62px;width:95px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:nadarInkto 1.2s ease-in-out infinite}
 @keyframes nadarInkto{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
 .hammerImg{position:absolute;left:10px;bottom:78px;width:150px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px #ff2d55);animation:nadarMordida 1s ease-in-out infinite}
@@ -46,7 +59,7 @@ body{background:#03152b;color:white}
 .mission b{color:#c084fc}
 .learnRow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .learn{flex:1;background:#1e1033;border:1px solid #c084fc;border-radius:12px;padding:10px;font-size:13px}
-.btn-hint-top{background:#c084fc;color:#111;border:none;border-radius:12px;padding:0 16px;font-weight:800;font-size:18px;cursor:pointer}
+.btn-hint-top{background:#c084fc;color:#111;border:none;border-radius:12px;padding:0 12px;font-weight:800;font-size:14px;cursor:pointer;min-width:95px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .target{font-family:monospace;background:#020f1f;padding:12px;border-radius:12px;border:1px dashed #c084fc;font-size:17px;text-align:center;margin-bottom:10px}
 input{width:100%;padding:14px;border-radius:12px;border:2px solid #164a6e;background:#02101f;color:white;font-family:monospace;font-size:18px;outline:none}
 input:focus{border-color:#c084fc}
@@ -81,12 +94,15 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 
 <div id="gameView">
 <div class="scene" id="scene">
+  <div class="ciudad"></div>
+  <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
+  <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
   <div class="trainWrap">
     <img class="trainImg" src="tren.png" onerror="this.onerror=null;this.src='tren.webp'" alt="">
-    <div class="graffitiOverlay">
-      <div id="paintLayer"></div>
-      <div id="graffitiText">???</div>
-    </div>
+  </div>
+  <div class="graffitiOverlay">
+    <div id="paintLayer"></div>
+    <div id="graffitiText">???</div>
   </div>
   <img class="inktoImg" id="inktoChar" src="inkto.png" onerror="this.onerror=null;this.src='inkto.webp'" alt="">
   <img class="hammerImg" id="sharkChar" src="mordida.png" onerror="this.onerror=null;this.src='mordida.webp'" alt="">
@@ -96,7 +112,7 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 <div class="panel"><div class="card">
   <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
   <div class="mission" id="mission"></div>
-  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" onclick="hint()" title="Pista">💡</button></div>
+  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" onclick="hint()">💡 PISTA</button></div>
   <div class="target"><span id="targetCode"></span></div>
   <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
@@ -114,18 +130,18 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 const COLORS=["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
 const SIZES=["20px","30px","40px","50px","60px","25px","35px","45px"];
 const LEVELS=[
-{id:1,world:"PULPITO",title:"1: Color de letras",mission:"Pinta las <b>letras</b> de colores. Son 25 ejercicios.",learn:"💡 <b>color</b> = color de letras. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`color: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length]==="white"?"#eee":COLORS[i%COLORS.length],graffiti:COLORS[i%COLORS.length].toUpperCase(),hint:`color: ${COLORS[i%COLORS.length]};`})},
-{id:2,world:"PULPITO",title:"2: Fondo del vagón",mission:"Pinta el <b>fondo</b> del vagón 25 veces.",learn:"💡 <b>background</b> = fondo. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`background: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length],graffiti:"FONDO",hint:`background: ${COLORS[i%COLORS.length]};`})},
-{id:3,world:"PULPITO",title:"3: Letras gigantes",mission:"Haz letras de diferentes tamaños. 25 ejercicios.",learn:"💡 <b>font-size</b> = tamaño. Se mide en px. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`font-size: ${SIZES[i%SIZES.length]};`,paint:"#ffd93d",graffiti:SIZES[i%SIZES.length],hint:`font-size: ${SIZES[i%SIZES.length]};`})},
-{id:4,world:"PULPITO",title:"4: Centra tu graffiti",mission:"Centra tu graffiti 25 veces. Todos son iguales pero practicas.",learn:"💡 <b>text-align</b> lo pone en medio. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`text-align: center;`,paint:"#c084fc",graffiti:"CENTRADO",hint:"text-align: center;"})},
-{id:5,world:"TAGGER",title:"5: Ancho",mission:"Ancho del graffiti. 25 ejercicios.",learn:"💡 <b>width</b> = ancho. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`width: ${SIZES[i%SIZES.length]};`,paint:"#ff9f00",graffiti:"ANCHO",hint:`width: ${SIZES[i%SIZES.length]};`})},
-{id:6,world:"TAGGER",title:"6: Alto",mission:"Alto del graffiti. 25 ejercicios.",learn:"💡 <b>height</b> = alto. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`height: ${SIZES[i%SIZES.length]};`,paint:"#a55eea",graffiti:"ALTO",hint:`height: ${SIZES[i%SIZES.length]};`})},
-{id:7,world:"TAGGER",title:"7: Borde",mission:"Borde de 1px a 5px. 25 ejercicios.",learn:"💡 <b>border</b> = borde. Grosor + solid + color. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`border: ${(i%5)+1}px solid black;`,paint:"#222",graffiti:"BORDE",hint:`border: ${(i%5)+1}px solid black;`})},
-{id:8,world:"TAGGER",title:"8: Esquinas redondas",mission:"Esquinas redondas. 25 ejercicios.",learn:"💡 <b>border-radius</b> = redondez. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`border-radius: ${(i%5)*5+5}px;`,paint:"#20bf6b",graffiti:"REDONDO",hint:`border-radius: ${(i%5)*5+5}px;`})},
-{id:9,world:"WRITER",title:"9: Margin",mission:"Sepáralo. 25 ejercicios.",learn:"💡 <b>margin</b> = espacio AFUERA. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`margin: ${(i%5)*5+5}px;`,paint:"#eb3b5a",graffiti:"AIRE",hint:`margin: ${(i%5)*5+5}px;`})},
-{id:10,world:"WRITER",title:"10: Padding",mission:"Aire adentro. 25 ejercicios.",learn:"💡 <b>padding</b> = espacio ADENTRO. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`padding: ${(i%5)*5+5}px;`,paint:"#f7b731",graffiti:"PADDING",hint:`padding: ${(i%5)*5+5}px;`})},
-{id:11,world:"WRITER",title:"11: Jefe Color",mission:"Jefe: 25 colores rápidos.",learn:"💡 ¡Demuestra que ya eres WRITER! Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`color: ${COLORS[(i+3)%COLORS.length]};`,paint:COLORS[(i+3)%COLORS.length],graffiti:"JEFE",hint:`color: ${COLORS[(i+3)%COLORS.length]};`})},
-{id:12,world:"LEYENDA",title:"12: JEFE FINAL",mission:"Jefe final contra MORDIDA MARTILLO. 25 tamaños.",learn:"💡 Si pasas 25, eres LEYENDA DEL ABISMO. Pícale a 💡 si necesitas ejemplo.",make:(i)=>({code:`font-size: ${40+(i%4)*10}px;`,paint:"#c084fc",graffiti:"LEYENDA",hint:`font-size: ${40+(i%4)*10}px;`})},
+{id:1,world:"PULPITO",title:"1: Color de letras",mission:"Pinta las <b>letras</b> de colores. Son 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`color: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length]==="white"?"#eee":COLORS[i%COLORS.length],graffiti:COLORS[i%COLORS.length].toUpperCase(),hint:`color: ${COLORS[i%COLORS.length]};`})},
+{id:2,world:"PULPITO",title:"2: Fondo del vagón",mission:"Pinta el <b>fondo</b> del vagón 25 veces.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`background: ${COLORS[i%COLORS.length]};`,paint:COLORS[i%COLORS.length],graffiti:"FONDO",hint:`background: ${COLORS[i%COLORS.length]};`})},
+{id:3,world:"PULPITO",title:"3: Letras gigantes",mission:"Haz letras de diferentes tamaños. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`font-size: ${SIZES[i%SIZES.length]};`,paint:"#ffd93d",graffiti:SIZES[i%SIZES.length],hint:`font-size: ${SIZES[i%SIZES.length]};`})},
+{id:4,world:"PULPITO",title:"4: Centra tu graffiti",mission:"Centra tu graffiti 25 veces.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`text-align: center;`,paint:"#c084fc",graffiti:"CENTRADO",hint:"text-align: center;"})},
+{id:5,world:"TAGGER",title:"5: Ancho",mission:"Ancho del graffiti. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`width: ${SIZES[i%SIZES.length]};`,paint:"#ff9f00",graffiti:"ANCHO",hint:`width: ${SIZES[i%SIZES.length]};`})},
+{id:6,world:"TAGGER",title:"6: Alto",mission:"Alto del graffiti. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`height: ${SIZES[i%SIZES.length]};`,paint:"#a55eea",graffiti:"ALTO",hint:`height: ${SIZES[i%SIZES.length]};`})},
+{id:7,world:"TAGGER",title:"7: Borde",mission:"Borde de 1px a 5px. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`border: ${(i%5)+1}px solid black;`,paint:"#222",graffiti:"BORDE",hint:`border: ${(i%5)+1}px solid black;`})},
+{id:8,world:"TAGGER",title:"8: Esquinas redondas",mission:"Esquinas redondas. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`border-radius: ${(i%5)*5+5}px;`,paint:"#20bf6b",graffiti:"REDONDO",hint:`border-radius: ${(i%5)*5+5}px;`})},
+{id:9,world:"WRITER",title:"9: Margin",mission:"Sepáralo. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`margin: ${(i%5)*5+5}px;`,paint:"#eb3b5a",graffiti:"AIRE",hint:`margin: ${(i%5)*5+5}px;`})},
+{id:10,world:"WRITER",title:"10: Padding",mission:"Aire adentro. 25 ejercicios.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`padding: ${(i%5)*5+5}px;`,paint:"#f7b731",graffiti:"PADDING",hint:`padding: ${(i%5)*5+5}px;`})},
+{id:11,world:"WRITER",title:"11: Jefe Color",mission:"Jefe: 25 colores rápidos.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`color: ${COLORS[(i+3)%COLORS.length]};`,paint:COLORS[(i+3)%COLORS.length],graffiti:"JEFE",hint:`color: ${COLORS[(i+3)%COLORS.length]};`})},
+{id:12,world:"LEYENDA",title:"12: JEFE FINAL",mission:"Jefe final contra MORDIDA MARTILLO. 25 tamaños.",learn:"¿No te acuerdas? Pícale a PISTA.",make:(i)=>({code:`font-size: ${40+(i%4)*10}px;`,paint:"#c084fc",graffiti:"LEYENDA",hint:`font-size: ${40+(i%4)*10}px;`})},
 ];
 let idx=parseInt(localStorage.getItem('inkto_idx')||0);
 let exIdx=parseInt(localStorage.getItem('inkto_ex')||0);
@@ -159,7 +175,6 @@ function onType(){
 }
 input.addEventListener('input',onType);
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
-// ANTI CHEAT - NO COPIAR NI PEGAR
 input.addEventListener('paste',e=>{ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡No se puede pegar! Tienes que tipearlo."; });
 input.addEventListener('copy',e=>{ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡No se puede copiar!"; });
 input.addEventListener('cut',e=>{ e.preventDefault(); });
