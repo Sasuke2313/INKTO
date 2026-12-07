@@ -19,34 +19,36 @@ body{background:#03152b;color:white}
 .frenesiAlert{display:none;text-align:center;background:#c084fc;color:#111;padding:8px;border-radius:12px;margin-top:10px;font-weight:800}
 .progress25{height:10px;background:#062033;border-radius:999px;overflow:hidden;margin:8px 0 0}
 .progress25 div{height:100%;background:#c084fc;width:0%;transition:width .3s}
-.scene{position:relative;height:300px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
+.scene{position:relative;height:320px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
 .scene.danger{animation:shake .3s infinite}
 @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
-/* FONDO TEMATIZADO */
-.ciudad{position:absolute;bottom:42px;left:0;right:0;height:110px;background:linear-gradient(180deg,transparent,#0a2a44);z-index:1;opacity:.9}
-.ciudad:before{content:"🏙️🌆🏢🎨🌊🐙🦈";position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:42px;letter-spacing:8px;opacity:.45}
+/* CIUDAD GRANDE Y VISTOSA - ATRAS DEL TREN */
+.ciudad{position:absolute;bottom:42px;left:0;right:0;height:170px;background:linear-gradient(180deg,transparent,#0a2a44);z-index:1;opacity:1}
+.ciudad:before{content:"🏙️🌆🏢🎨🌊🐙🦈🏙️🌆🏢";position:absolute;bottom:55px;left:0;right:0;text-align:center;font-size:62px;letter-spacing:10px;opacity:.85}
+.ciudad:after{content:"🌃 🌇 🏙️";position:absolute;top:0;left:0;right:0;text-align:center;font-size:38px;opacity:.7;letter-spacing:20px}
 .burbuja{position:absolute;bottom:50px;border-radius:50%;background:rgba(255,255,255,.35);animation:subir 5s linear infinite;z-index:1}
 .b1{left:15%;width:12px;height:12px;animation-duration:4s}
 .b2{left:45%;width:8px;height:8px;animation-duration:6s;animation-delay:1s}
 .b3{left:75%;width:16px;height:16px;animation-duration:5s;animation-delay:2s}
 .b4{left:90%;width:9px;height:9px;animation-duration:3.5s;animation-delay:.5s}
 @keyframes subir{from{transform:translateY(0);opacity:0}20%{opacity:.8}to{transform:translateY(-180px);opacity:0}}
-.cloud{position:absolute;z-index:1;opacity:.8;animation:nube linear infinite;pointer-events:none}
-.c1{top:15px;left:-80px;font-size:36px;animation-duration:25s}
-.c2{top:55px;left:-120px;font-size:24px;animation-duration:35s;animation-delay:7s}
-@keyframes nube{from{transform:translateX(0)}to{transform:translateX(1300px)}}
-/* TREN */
-.trainWrap{position:absolute;bottom:42px;left:51%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenCorriendo .5s ease-in-out infinite}
-@keyframes trenCorriendo{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+/* NUBES HASTA EL FINAL */
+.cloud{position:absolute;z-index:1;opacity:.85;animation:nube linear infinite;pointer-events:none;left:-120px}
+.c1{top:12px;font-size:38px;animation-duration:22s}
+.c2{top:52px;font-size:26px;animation-duration:32s;animation-delay:7s}
+@keyframes nube{from{transform:translateX(0)}to{transform:translateX(120vw)}}
+/* TREN MAS A LA DERECHA - SIN BRINCO, SOLO VIBRACION DE MOTOR */
+.trainWrap{position:absolute;bottom:42px;left:58%;transform:translateX(-50%);width:96%;max-width:560px;z-index:2;animation:trenAvanzando .12s linear infinite}
+@keyframes trenAvanzando{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-/* CUADRO - MAS ANGOSTO Y MAS ARRIBA + TRAPECIO */
+/* CUADRO BAJADO + TRAPECIO */
 .graffitiOverlay{
   position:absolute;
-  top:42%;
-  left:46%;
+  top:55%;
+  left:52%;
   transform:translate(-50%,-50%);
   width:16%;
-  height:22%;
+  height:24%;
   overflow:hidden;
   display:flex;
   align-items:center;
@@ -54,17 +56,18 @@ body{background:#03152b;color:white}
   pointer-events:none;
   z-index:3;
   clip-path: polygon(2% 0%, 98% 0%, 92% 100%, 8% 100%);
-  border-radius:0;
 }
-#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:1;transition:height .2s;z-index:1}
+#paintLayer{position:absolute;left:0;bottom:0;width:100%;height:0%;background:#ff2d55;opacity:.85;transition:height .2s;z-index:1}
+/* MANCHAS DE TINTA - PROFESIONAL */
+.manchas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.mancha{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%, currentColor 0%, currentColor 55%, transparent 78%);opacity:0;transform:scale(.2);transition:transform .25s, opacity .25s;filter:blur(.5px)}
+.m1{left:5%;top:15%;width:55%;height:55%}
+.m2{left:45%;top:30%;width:50%;height:50%}
+.m3{left:20%;top:50%;width:60%;height:60%}
 #graffitiText{position:relative;z-index:2;font-weight:900;font-size:26px;color:white;text-shadow:2px 2px 0 #111;line-height:1;word-break:break-word;text-align:center}
-/* CHORRO DE TINTA DE INKTO */
-.chorro{position:absolute;left:32%;bottom:105px;width:0;height:14px;border-radius:999px;background:#ff2d55;z-index:5;opacity:0;transform:rotate(-6deg);transform-origin:left center;transition:width .15s, opacity .15s;box-shadow:0 0 12px currentColor;pointer-events:none}
-.spray{position:absolute;left:43%;bottom:102px;font-size:22px;z-index:6;opacity:0;transform:rotate(15deg);transition:opacity .15s;pointer-events:none}
-.rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .4s linear infinite}
+.rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .25s linear infinite}
 @keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
 .ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-/* INKTO PEGADO AL TREN */
 .inktoImg{position:absolute;left:22%;bottom:70px;width:95px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:nadarInkto 1.2s ease-in-out infinite;transition:left .3s, transform .2s}
 .inktoImg.pintando{left:27%;transform:scale(1.08);filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
 @keyframes nadarInkto{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
@@ -122,10 +125,11 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
   </div>
   <div class="graffitiOverlay">
     <div id="paintLayer"></div>
+    <div class="manchas" id="manchas">
+      <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
+    </div>
     <div id="graffitiText">???</div>
   </div>
-  <div class="chorro" id="chorro"></div>
-  <div class="spray" id="spray">💦</div>
   <img class="inktoImg" id="inktoChar" src="inkto.png" onerror="this.onerror=null;this.src='inkto.webp'" alt="">
   <img class="hammerImg" id="sharkChar" src="mordida.png" onerror="this.onerror=null;this.src='mordida.webp'" alt="">
   <div class="rail"></div><div class="ground"></div>
@@ -134,7 +138,7 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 <div class="panel"><div class="card">
   <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
   <div class="mission" id="mission"></div>
-  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" onclick="hint()">💡 PISTA</button></div>
+  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
   <div class="target"><span id="targetCode"></span></div>
   <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
@@ -186,8 +190,7 @@ function render(){
   document.getElementById('progLabel').textContent=`Ejercicio ${exIdx+1} / 25 • Nivel ${idx+1} / 12 • ${L.world}`;
   document.getElementById('ejercicios').textContent=`${exIdx} / 25`;
   input.value=""; input.disabled=false; input.focus(); update();
-  document.getElementById('chorro').style.width="0%"; document.getElementById('chorro').style.opacity="0";
-  document.getElementById('spray').style.opacity="0";
+  document.querySelectorAll('.mancha').forEach(m=>{m.style.opacity="0";m.style.transform="scale(.2)";m.style.color=current.paint;});
   document.getElementById('inktoChar').classList.remove('pintando');
 }
 function onType(){
@@ -197,19 +200,17 @@ function onType(){
   paintLayer.style.height=pct+"%";
   paintLayer.style.width="100%";
   input.classList.toggle('error', input.value && !current.code.startsWith(input.value));
-  const chorro=document.getElementById('chorro');
-  const spray=document.getElementById('spray');
+  const manchas=document.querySelectorAll('.mancha');
   const inktoEl=document.getElementById('inktoChar');
   if(input.value.length>0){
-    chorro.style.width=(pct*0.9)+"%";
-    chorro.style.opacity="1";
-    chorro.style.background=current.paint;
-    spray.style.opacity="1";
+    manchas.forEach((m,i)=>{
+      const umbral=[10,35,60][i];
+      if(pct>=umbral){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6+(pct/100)*0.9})`; }
+      else { m.style.opacity="0"; m.style.transform="scale(.2)"; }
+    });
     inktoEl.classList.add('pintando');
   }else{
-    chorro.style.width="0%";
-    chorro.style.opacity="0";
-    spray.style.opacity="0";
+    manchas.forEach(m=>{m.style.opacity="0";m.style.transform="scale(.2)";});
     inktoEl.classList.remove('pintando');
   }
 }
@@ -221,7 +222,13 @@ input.addEventListener('cut',e=>{ e.preventDefault(); });
 input.addEventListener('drop',e=>{ e.preventDefault(); });
 input.addEventListener('contextmenu',e=>{ e.preventDefault(); });
 input.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==='v'||e.key==='c'||e.key==='x')){ e.preventDefault(); document.getElementById('msg').textContent="🚫 ¡Anticheat! Tipea, no pegues."; } });
-function hint(){ document.getElementById('msg').textContent="💡 PISTA: "+current.hint; }
+function hint(){
+  document.getElementById('msg').textContent="💡 PISTA: "+current.hint;
+  document.getElementById('targetCode').textContent="PISTA: "+current.hint;
+  setTimeout(()=>{ if(current) document.getElementById('targetCode').textContent="OBJETIVO: "+current.graffiti; },3000);
+  input.focus();
+}
+document.getElementById('btnHint').addEventListener('click', function(e){ e.preventDefault(); hint(); });
 function update(){
   document.getElementById('mordidaBar').style.width=distance+"%";
   document.getElementById('sharkChar').style.left=(10+distance*0.8)+"px";
@@ -240,6 +247,7 @@ function check(){
     let gain=distance<=20?2:1; ink+=gain; distance=Math.max(5,distance-8);
     document.getElementById('graffitiText').textContent=current.graffiti;
     paintLayer.style.height="100%"; paintLayer.style.width="100%";
+    document.querySelectorAll('.mancha').forEach(m=>{m.style.opacity="1";m.style.transform="scale(1.3)";});
     document.getElementById('msg').textContent=`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`;
     const inktoEl=document.getElementById('inktoChar');
     inktoEl.classList.add('inktoJump'); setTimeout(()=>inktoEl.classList.remove('inktoJump'),250);
