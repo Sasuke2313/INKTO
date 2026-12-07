@@ -1,4 +1,4 @@
-// INKTO - script.js v4.0 - 3 Pistas 145 BPM + Tienda Tinta: Escudo y Vida Extra
+// INKTO - script.js v4.1 - 3 Pistas BPM corregidos + Tienda + Spray pssss
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     update(); renderShop(); el.input.focus();
   }
 
-  // ===== TIENDA DE TINTA - se crea sola, sin tocar HTML/CSS =====
+  // ===== TIENDA DE TINTA =====
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.paint.style.height = pct + "%";
     el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
     if(val.length>0){
-      if(val.length > lastThrowLen && good === val.length) throwSplat();
+      if(val.length > lastThrowLen && good === val.length){ throwSplat(); playSpray(); }
       lastThrowLen = val.length;
       el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
       el.inkto.classList.add('pintando');
@@ -202,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       el.paint.style.height="100%";
       el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
+      playSpray(); playSpray();
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
@@ -246,13 +247,24 @@ document.addEventListener('DOMContentLoaded', () => {
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
 
-  // ---------- MÚSICA 8-BIT - 3 PISTAS ORIGINALES, 145 BPM ----------
+  // ---------- MÚSICA 8-BIT - 3 PISTAS, BPM CORREGIDOS ----------
   const TRACKS = [
     { name:"Base 100 BPM", bpm:225, melody:[523,659,784,1046,784,659,784,880,1046,880,784,659,784,1046,880,1046,523,659,784,1046,880,1046,880,784,659,784,880,784,659,523,440,523], bass:[131,131,196,196,174,174,196,262,131,131,196,196,174,196,262,196] },
     { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
     { name:"Mario-style 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
   ];
-  let audioCtx=null, musicTimer=null, musicOn=false, noteIdx=0;
+  let audioCtx=null, musicTimer=null, musicOn=false, noteIdx=0, sprayBuffer=null, lastSpray=0;
+  function ensureAudio(){
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    if(!sprayBuffer){
+      const len = audioCtx.sampleRate * 0.15;
+      sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = sprayBuffer.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    }
+    return audioCtx;
+  }
   function playDrum(type){
     if(!audioCtx) return;
     const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
@@ -261,10 +273,26 @@ document.addEventListener('DOMContentLoaded', () => {
     o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.13);
   }
   function playNote(freq, vol=0.05, dur=0.14){
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    ensureAudio();
     const o=audioCtx.createOscillator(), g=audioCtx.createGain();
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
+  }
+  // ===== SONIDO SPRAY pssss - cada que se llena la pintura =====
+  function playSpray(){
+    try{
+      ensureAudio();
+      const now = Date.now();
+      if(now - lastSpray < 90) return;
+      lastSpray = now;
+      const t = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
+      const filter = audioCtx.createBiquadFilter(); filter.type='highpass'; filter.frequency.value=4000;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.15);
+      src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+      src.start(t);
+    }catch(e){}
   }
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
@@ -281,8 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function toggleMusic(){
     musicOn=!musicOn;
     if(musicOn){
-      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      audioCtx.resume();
+      ensureAudio();
       el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
       noteIdx=0; startMusicTimer();
     } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
