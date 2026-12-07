@@ -1,4 +1,4 @@
-// INKTO - script.js v3.0 - MORDIDA te pinta + Música 150 BPM + MORDIDA sí te alcanza
+// INKTO - script.js v4.0 - 3 Pistas 145 BPM + Tienda Tinta: Escudo y Vida Extra
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -43,6 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let done = [];
   try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
   let lives = 3, distance = 30, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
+  let shieldUntil = 0, unlockedTracks = [0];
+  try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
+  let currentTrack = 0;
 
   const el = {
     input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
@@ -57,8 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const save = () => {
     localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
     localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
+    localStorage.setItem('inkto_tracks',JSON.stringify(unlockedTracks));
   };
   const setMsg = (t) => el.msg.textContent = t;
+  const shieldActive = () => Date.now() < shieldUntil;
 
   function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
@@ -74,7 +79,54 @@ document.addEventListener('DOMContentLoaded', () => {
     el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
-    update(); el.input.focus();
+    update(); renderShop(); el.input.focus();
+  }
+
+  // ===== TIENDA DE TINTA - se crea sola, sin tocar HTML/CSS =====
+  function renderShop(){
+    let shop = $('inktoShop');
+    if(!shop){
+      shop = document.createElement('div');
+      shop.id = 'inktoShop';
+      shop.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
+      const panel = document.querySelector('.panel') || document.querySelector('.card');
+      if(panel) panel.appendChild(shop);
+    }
+    shop.innerHTML = `
+      <button onclick="buyShield()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#0ea5e9;color:white">🛡️ Escudo 10 tinta ${shieldActive()?'· ACTIVO':''}</button>
+      <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
+      <button onclick="buyTrack(1)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#a855f7;color:white">${unlockedTracks.includes(1)?'🎵 Techno ✓':'🎵 Techno · 15 tinta'}</button>
+      <button onclick="buyTrack(2)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#f59e0b;color:#111">${unlockedTracks.includes(2)?'🎵 Mario-style ✓':'🎵 Mario-style · 15 tinta'}</button>
+      <button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Base</button>
+      <button onclick="setTrack(1)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Techno</button>
+      <button onclick="setTrack(2)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ Mario</button>
+    `;
+  }
+  function buyShield(){
+    if(shieldActive()){ setMsg("🛡️ Ya tienes escudo activo."); return; }
+    if(ink < 10){ setMsg("❌ Te faltan tinta. Necesitas 10, tienes " + ink); return; }
+    ink -= 10; shieldUntil = Date.now() + 10000; save(); update(); renderShop();
+    setMsg("🛡️ ¡Escudo activado 10s! MORDIDA no te puede alcanzar.");
+    setTimeout(()=>{ renderShop(); update(); }, 10000);
+  }
+  function buyLife(){
+    if(lives >= 4){ setMsg("❤️ Ya tienes el máximo de 4 vidas."); return; }
+    if(ink < 15){ setMsg("❌ Te faltan tinta. Necesitas 15, tienes " + ink); return; }
+    ink -= 15; lives = Math.min(4, lives + 1); save(); update(); renderShop();
+    setMsg("❤️ ¡+1 vida! Ahora tienes " + lives + " vidas.");
+  }
+  function buyTrack(i){
+    if(unlockedTracks.includes(i)){ setTrack(i); return; }
+    if(ink < 15){ setMsg("❌ Te faltan tinta para esa pista. Necesitas 15, tienes " + ink); return; }
+    ink -= 15; unlockedTracks.push(i); save(); renderShop(); update();
+    setMsg("🎵 ¡Pista desbloqueada! Dale ▶️ para escucharla.");
+    setTrack(i);
+  }
+  function setTrack(i){
+    if(!unlockedTracks.includes(i)){ setMsg("🔒 Esa pista está bloqueada. Cómprala con 15 tinta."); return; }
+    currentTrack = i; noteIdx = 0;
+    setMsg("🎵 Pista: " + TRACKS[i].name);
+    if(musicOn){ clearInterval(musicTimer); startMusicTimer(); }
   }
 
   function throwSplat(){
@@ -110,23 +162,20 @@ document.addEventListener('DOMContentLoaded', () => {
     el.input.focus();
   }
 
-  // ===== CORREGIDO: MORDIDA SÍ TE ALCANZA =====
   function update(){
     el.mordidaBar.style.width = distance + "%";
-    // ANTES: (10 + distance*0.8) + "px" -> máximo 90px, nunca llegaba a INKTO en 22%
-    // AHORA: (2 + distance*0.20) + "%" -> 30% = 8% lejos, 70% = 16% cerca, 100% = 22% TE TOCA
     if(el.shark) el.shark.style.left = (2 + distance * 0.20) + "%";
-    const danger = distance >= 70, frenesi = distance <= 20;
+    const danger = distance >= 70 && !shieldActive(), frenesi = distance <= 20;
     el.caza.style.display = danger ? "block" : "none";
     el.fren.style.display = (!danger && frenesi) ? "block" : "none";
     el.scene.classList.toggle('danger', danger);
-    el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
-    el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,3-lives));
+    if(shieldActive()) el.dist.textContent = "DISTANCIA: 🛡️ ESCUDO ACTIVO";
+    else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
+    el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,4-lives));
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
 
-  // ===== OPCIÓN 1: MORDIDA TE PINTA DE ROJO =====
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     el.input.disabled = true;
@@ -155,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
-      exIdx++; save(); update();
+      exIdx++; save(); update(); renderShop();
       setTimeout(()=>{
         if(exIdx >= 25){
           if(!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
@@ -167,6 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else render();
       },500);
     } else {
+      if(shieldActive()){
+        setMsg("🛡️ ¡Escudo te salvó! MORDIDA no se acerca.");
+        return;
+      }
       lives--; distance = Math.min(100, distance + 18);
       update();
       if(lives <= 0 || distance >= 100) gameOverByMordida();
@@ -188,21 +241,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function resetGame(){
     if(!confirm("¿Seguro que quieres borrar todo tu progreso y empezar de cero?")) return;
-    ['inkto_idx','inkto_ex','inkto_ink','inkto_done'].forEach(k=>localStorage.removeItem(k));
-    idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30;
+    ['inkto_idx','inkto_ex','inkto_ink','inkto_done','inkto_tracks'].forEach(k=>localStorage.removeItem(k));
+    idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30; unlockedTracks=[0]; currentTrack=0;
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
 
-  // ---------- MÚSICA 8-BIT ORIGINAL - 150 BPM, MÁS MOVIDA ----------
-  let audioCtx=null, musicTimer=null, musicOn=false;
-  const MELODY=[523,659,784,1046,784,659,784,880,1046,880,784,659,784,1046,880,1046,523,659,784,1046,880,1046,880,784,659,784,880,784,659,523,440,523];
-  const BASS=[131,131,196,196,174,174,196,262,131,131,196,196,174,196,262,196];
-  let noteIdx=0;
+  // ---------- MÚSICA 8-BIT - 3 PISTAS ORIGINALES, 145 BPM ----------
+  const TRACKS = [
+    { name:"Base 145 BPM", bpm:155, melody:[523,659,784,1046,784,659,784,880,1046,880,784,659,784,1046,880,1046,523,659,784,1046,880,1046,880,784,659,784,880,784,659,523,440,523], bass:[131,131,196,196,174,174,196,262,131,131,196,196,174,196,262,196] },
+    { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
+    { name:"Mario-style", bpm:160, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
+  ];
+  let audioCtx=null, musicTimer=null, musicOn=false, noteIdx=0;
   function playDrum(type){
     if(!audioCtx) return;
     const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
     if(type==='kick'){ o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.12); }
-    else { o.type='square'; o.frequency.value=1200; g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); }
+    else { o.type='square'; o.frequency.value=1200; g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); }
     o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.13);
   }
   function playNote(freq, vol=0.05, dur=0.14){
@@ -211,22 +266,25 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
+  function startMusicTimer(){
+    const track = TRACKS[currentTrack];
+    musicTimer=setInterval(()=>{
+      const step=noteIdx%32;
+      playNote(track.melody[step],0.05,0.14);
+      if(step%2===0) playNote(track.bass[(step/2)%16],0.07,0.16);
+      if(step%8===0) playDrum('kick');
+      if(step%8===4) playDrum('snare');
+      if(step%2===1) playDrum('snare');
+      noteIdx++;
+    }, track.bpm);
+  }
   function toggleMusic(){
     musicOn=!musicOn;
     if(musicOn){
       if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       audioCtx.resume();
       el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
-      noteIdx=0;
-      musicTimer=setInterval(()=>{
-        const step=noteIdx%32;
-        playNote(MELODY[step],0.05,0.14);
-        if(step%2===0) playNote(BASS[(step/2)%16],0.07,0.16);
-        if(step%8===0) playDrum('kick');
-        if(step%8===4) playDrum('snare');
-        if(step%2===1) playDrum('snare');
-        noteIdx++;
-      },150);
+      noteIdx=0; startMusicTimer();
     } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
 
@@ -243,13 +301,15 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   el.btnReset.addEventListener('click',resetGame);
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
-// Animación patineta Glide <-> Push - archivos .png
-['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
-setInterval(()=>{
-  const t = Date.now() % 800 < 400;
-  if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
-  if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
-},400);
+  window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
+
+  // Animación patineta Glide <-> Push - archivos .png
+  ['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
+  setInterval(()=>{
+    const t = Date.now() % 800 < 400;
+    if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
+    if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
+  },400);
 
   render();
 });
