@@ -3,13 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO v0.7</title>
-<link rel="stylesheet" href="style.css?v=3">
+<title>INKTO v1.0</title>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="top">
   <div class="logo"><b>INKTO <span>• MORADO</span></b><div class="pill">🎨 <span id="inkCount">0</span> tinta</div></div>
-  <div class="hunt"><div class="hunt-label"><span>🟣 INKTO</span><span id="distLabel">DISTANCIA: SEGURA</span><span>MORDIDA 🔨🦈</span></div>
+  <div class="top-controls">
+    <button id="btnMusic" type="button">🔊 MÚSICA: OFF</button>
+    <button id="btnReset" type="button">🔄 RESET</button>
+  </div>
+  <div class="hunt"><div class="hunt-label"><span>🐙 INKTO</span><span id="distLabel">DISTANCIA: SEGURA</span><span>MORDIDA 🔨🦈</span></div>
   <div class="track"><div id="mordidaBar"></div></div></div>
   <div class="progress25"><div id="bar25"></div></div>
   <div style="font-size:11px;text-align:center;opacity:.8;margin-top:4px" id="progLabel">Ejercicio 1 / 25 • Nivel 1</div>
@@ -18,11 +22,10 @@
 </div>
 
 <div id="gameView">
-<div class="scene" id="scene">
+<div class="scene" id="scene" data-theme="campo">
   <div class="ciudad"></div>
   <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
   <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
-
   <div class="trainWrap">
     <img class="trainImg" src="tren.png" onerror="this.onerror=null;this.src='tren.webp'" alt="">
     <div class="graffitiOverlay">
@@ -30,10 +33,9 @@
       <div class="manchas" id="manchas">
         <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
       </div>
-      <div id="graffitiText">???</div>
+      <div id="graffitiText"></div>
     </div>
   </div>
-
   <img class="inktoImg" id="inktoChar" src="inkto.png" onerror="this.onerror=null;this.src='inkto.webp'" alt="">
   <img class="hammerImg" id="sharkChar" src="mordida.png" onerror="this.onerror=null;this.src='mordida.webp'" alt="">
   <div class="rail"></div><div class="ground"></div>
@@ -42,7 +44,7 @@
 <div class="panel"><div class="card">
   <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
   <div class="mission" id="mission"></div>
-  <div class="learnRow"><div class="learn" id="learn"></div><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
+  <div class="learnRow"><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
   <div class="target"><span id="targetCode"></span></div>
   <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
@@ -55,6 +57,6 @@
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=3"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
