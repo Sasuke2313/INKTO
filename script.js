@@ -1,4 +1,4 @@
-// INKTO - script.js v2.0 - Opción 1: MORDIDA te pinta de rojo y pierdes el nivel
+// INKTO - script.js v3.0 - MORDIDA te pinta + Música 150 BPM + MORDIDA sí te alcanza
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
-    el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px";
+    el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px"; el.graffiti.style.color = "white";
     el.paint.style.height = "0%"; el.paint.style.background = current.paint;
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
@@ -110,9 +110,12 @@ document.addEventListener('DOMContentLoaded', () => {
     el.input.focus();
   }
 
+  // ===== CORREGIDO: MORDIDA SÍ TE ALCANZA =====
   function update(){
     el.mordidaBar.style.width = distance + "%";
-    if(el.shark) el.shark.style.left = (10 + distance*0.8) + "px";
+    // ANTES: (10 + distance*0.8) + "px" -> máximo 90px, nunca llegaba a INKTO en 22%
+    // AHORA: (2 + distance*0.20) + "%" -> 30% = 8% lejos, 70% = 16% cerca, 100% = 22% TE TOCA
+    if(el.shark) el.shark.style.left = (2 + distance * 0.20) + "%";
     const danger = distance >= 70, frenesi = distance <= 20;
     el.caza.style.display = danger ? "block" : "none";
     el.fren.style.display = (!danger && frenesi) ? "block" : "none";
@@ -123,25 +126,22 @@ document.addEventListener('DOMContentLoaded', () => {
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
 
-  // ===== OPCIÓN 1: MORDIDA TE ATRAPA Y TE PINTA EL TREN DE ROJO =====
+  // ===== OPCIÓN 1: MORDIDA TE PINTA DE ROJO =====
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     el.input.disabled = true;
-    // MORDIDA pinta todo el tren de rojo
     el.paint.style.background = "#ff2d55";
     el.paint.style.height = "100%";
     el.graffiti.textContent = "¡MORDIDA TE PINTÓ!";
-    el.graffiti.style.opacity = "1";
-    el.graffiti.style.color = "#ff2d55";
+    el.graffiti.style.opacity = "1"; el.graffiti.style.color = "#ff2d55";
     if(el.shark) el.shark.classList.add('Jump');
-    setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo. Pierdes el nivel, empiezas de nuevo.");
+    setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo. Pierdes el nivel.");
     save();
     setTimeout(()=>{
       if(el.shark) el.shark.classList.remove('Jump');
-      // Reinicia SOLO este nivel, no todo el juego
       exIdx = 0; lives = 3; distance = 30;
       save(); render();
-      setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel, no te rindas!");
+      setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
     }, 1800);
   }
 
@@ -159,23 +159,18 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(()=>{
         if(exIdx >= 25){
           if(!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
-          setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25. ¡VAMOS AL SIGUIENTE!`); save(); update();
+          setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25.`); save(); update();
           setTimeout(()=>{
-            if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! Terminaste los 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
+            if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
             else { idx++; exIdx=0; lives=3; distance=30; save(); render(); }
           },1200);
         } else render();
       },500);
     } else {
-      // FALLASTE - MORDIDA SE ACERCA
       lives--; distance = Math.min(100, distance + 18);
       update();
-      // ¿YA TE ATRAPÓ? Por vidas o por distancia
-      if(lives <= 0 || distance >= 100){
-        gameOverByMordida();
-      } else {
-        setMsg(`❌ ¡MORDIDA se acerca! Te quedan ${lives} vidas. Distancia: ${distance}%`);
-      }
+      if(lives <= 0 || distance >= 100) gameOverByMordida();
+      else setMsg(`❌ ¡MORDIDA se acerca! Te quedan ${lives} vidas. Distancia: ${distance}%`);
     }
   }
 
@@ -198,16 +193,23 @@ document.addEventListener('DOMContentLoaded', () => {
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
 
-  // ---------- MÚSICA 8-BIT ORIGINAL SIN COPYRIGHT ----------
+  // ---------- MÚSICA 8-BIT ORIGINAL - 150 BPM, MÁS MOVIDA ----------
   let audioCtx=null, musicTimer=null, musicOn=false;
-  const MELODY=[523,659,784,659, 440,523,659,784, 523,659,784,1046, 784,659,523,440];
+  const MELODY=[523,659,784,1046,784,659,784,880,1046,880,784,659,784,1046,880,1046,523,659,784,1046,880,1046,880,784,659,784,880,784,659,523,440,523];
+  const BASS=[131,131,196,196,174,174,196,262,131,131,196,196,174,196,262,196];
   let noteIdx=0;
-  function playNote(freq){
+  function playDrum(type){
+    if(!audioCtx) return;
+    const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    if(type==='kick'){ o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.12); }
+    else { o.type='square'; o.frequency.value=1200; g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); }
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.13);
+  }
+  function playNote(freq, vol=0.05, dur=0.14){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type="square"; o.frequency.value=freq; g.gain.value=0.04;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.25); o.stop(audioCtx.currentTime+0.26);
+    o.type="square"; o.frequency.value=freq; g.gain.value=vol;
+    o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
   function toggleMusic(){
     musicOn=!musicOn;
@@ -215,10 +217,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       audioCtx.resume();
       el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
-      musicTimer=setInterval(()=>{ playNote(MELODY[noteIdx%MELODY.length]); noteIdx++; },300);
-    } else {
-      clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off');
-    }
+      noteIdx=0;
+      musicTimer=setInterval(()=>{
+        const step=noteIdx%32;
+        playNote(MELODY[step],0.05,0.14);
+        if(step%2===0) playNote(BASS[(step/2)%16],0.07,0.16);
+        if(step%8===0) playDrum('kick');
+        if(step%8===4) playDrum('snare');
+        if(step%2===1) playDrum('snare');
+        noteIdx++;
+      },150);
+    } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
 
   el.input.addEventListener('input', onType);
@@ -234,14 +243,13 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   el.btnReset.addEventListener('click',resetGame);
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
-
-  // Animación patineta Glide <-> Push
-  ['inkto.png','inkto-push.png','mordida.png','mordida-push.pn'].forEach(src=>{ const im=new Image(); im.src=src; });
-  setInterval(()=>{
-    const t = Date.now() % 800 < 400;
-    if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
-    if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
-  },400);
+// Animación patineta Glide <-> Push - archivos .png
+['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
+setInterval(()=>{
+  const t = Date.now() % 800 < 400;
+  if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
+  if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
+},400);
 
   render();
 });
