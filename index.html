@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO - Calibración v2</title>
+<title>INKTO - Calibración v3 Trapecio</title>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
@@ -19,7 +19,7 @@ button{padding:10px 12px;border:none;border-radius:10px;font-weight:800;margin:4
 <body>
 <div id="game"></div>
 <div class="panel">
-  <div style="margin-bottom:8px">Escribe: <b>color: red;</b> - mira como la mancha llena el vagón</div>
+  <div style="margin-bottom:8px">Escribe: <b>color: red;</b> - INKTO lanza la pintura y llena el vagón</div>
   <input id="input" placeholder="Escribe aquí..." autocomplete="off">
   <div style="margin-top:10px">
     <button class="btn" onclick="move(0,-0.01)">⬆️</button><br>
@@ -29,12 +29,13 @@ button{padding:10px 12px;border:none;border-radius:10px;font-weight:800;margin:4
     <button onclick="size(-0.01)">➖ Más chico</button>
     <button onclick="size(0.01)">➕ Más grande</button>
   </div>
-  <div class="info" id="coords">X: 0.10 Y: 0.32 W: 0.40 H: 0.50</div>
-  <p style="font-size:12px;opacity:.7;margin-top:8px">El rectángulo blanco punteado es el vagón. La mancha roja debe quedar DENTRO de ese rectángulo.</p>
+  <div class="info" id="coords">X: 0.08 Y: 0.28 W: 0.42 H: 0.55</div>
+  <p style="font-size:12px;opacity:.7;margin-top:8px">El trapecio blanco es el vagón. La pintura roja debe llenarlo TODO, sin salirse.</p>
 </div>
 <script>
-// Vagón - ya corregido para tu tren.png real
-let wagon = { x: 0.10, y: 0.32, w: 0.40, h: 0.50 };
+// VAGÓN EN FORMA DE TRAPECIO - como tu tren real
+let wagon = { x: 0.08, y: 0.28, w: 0.42, h: 0.55 };
+let progress = 1; // 1 = lleno para que lo calibres bien. Al escribir empieza en 0 y sube.
 const config = { type: Phaser.AUTO, parent: 'game', width: 600, height: 340, backgroundColor: '#0a4a6e', scene: { preload, create, update } };
 const game = new Phaser.Game(config);
 function preload(){
@@ -42,55 +43,101 @@ function preload(){
   this.load.image('inkto', 'inkto.png');
   this.load.image('mordida', 'mordida.png');
 }
-let train, paintGfx, outlineGfx;
+let train, paintGfx, outlineGfx, inktoSpr, splats;
 function create(){
   this.add.text(300, 25, '🏙️ 🌆 🏢', {fontSize:'36px'}).setOrigin(0.5);
-  // Tren más a la derecha, como pediste
   train = this.add.image(340, 170, 'tren').setDisplaySize(560, 180);
-  // INKTO y MORDIDA AFUERA del vagón, abajo a la izquierda
-  this.add.image(90, 270, 'inkto').setDisplaySize(85, 85);
+  inktoSpr = this.add.image(90, 270, 'inkto').setDisplaySize(85, 85);
   this.add.image(25, 280, 'mordida').setDisplaySize(70, 55);
   this.add.rectangle(300, 285, 600, 12, 0x333333);
   this.add.rectangle(300, 310, 600, 28, 0x1a2b3a);
   outlineGfx = this.add.graphics();
   paintGfx = this.add.graphics();
+  splats = this.add.group();
   drawPaint();
 }
-function drawPaint(){
-  paintGfx.clear(); outlineGfx.clear();
+function getWagon(){
   const wx = train.x - train.displayWidth/2 + wagon.x * train.displayWidth;
   const wy = train.y - train.displayHeight/2 + wagon.y * train.displayHeight;
   const ww = wagon.w * train.displayWidth;
   const wh = wagon.h * train.displayHeight;
-  // 1. Rectángulo punteado para que VEAS donde está el vagón
+  // TRAPECIO del vagón: arriba un poquito más angosto, abajo más ancho, como tu tren
+  return {
+    x: wx, y: wy, w: ww, h: wh,
+    tl: {x: wx + ww*0.04, y: wy},
+    tr: {x: wx + ww*0.96, y: wy},
+    br: {x: wx + ww*1.00, y: wy + wh},
+    bl: {x: wx + ww*0.00, y: wy + wh}
+  };
+}
+function drawPaint(){
+  paintGfx.clear(); outlineGfx.clear();
+  const g = getWagon();
+  // 1. Contorno punteado del trapecio para calibrar
   outlineGfx.lineStyle(2, 0xffffff, 0.9);
-  outlineGfx.strokeRect(wx, wy, ww, wh);
-  // 2. Manchas ROJAS - no óvalo negro gigante
-  // Son 3 manchas que juntas SÍ llenan el vagón, pero con borde irregular de graffiti
-  paintGfx.fillStyle(0xff2d55, 0.95);
-  paintGfx.fillEllipse(wx + ww*0.30, wy + wh*0.45, ww*0.62, wh*0.75);
-  paintGfx.fillEllipse(wx + ww*0.65, wy + wh*0.50, ww*0.60, wh*0.80);
-  paintGfx.fillEllipse(wx + ww*0.50, wy + wh*0.30, ww*0.55, wh*0.60);
-  // Gotas chicas de spray en las orillas - se ve profesional
-  paintGfx.fillCircle(wx + ww*0.08, wy + wh*0.15, 6);
-  paintGfx.fillCircle(wx + ww*0.92, wy + wh*0.80, 7);
-  paintGfx.fillCircle(wx + ww*0.15, wy + wh*0.85, 5);
+  outlineGfx.beginPath();
+  outlineGfx.moveTo(g.tl.x, g.tl.y); outlineGfx.lineTo(g.tr.x, g.tr.y);
+  outlineGfx.lineTo(g.br.x, g.br.y); outlineGfx.lineTo(g.bl.x, g.bl.y);
+  outlineGfx.closePath(); outlineGfx.strokePath();
+  // 2. RELLENO = TRAPECIO que crece de izquierda a derecha según lo que escribes
+  // Esto es lo que hace que SÍ se llene TODO, no un óvalo
+  if(progress > 0){
+    const fillW = g.w * progress;
+    // Calculamos el trapecio recortado al progreso
+    const topY = g.y;
+    const botY = g.y + g.h;
+    const leftTopX = g.tl.x;
+    const leftBotX = g.bl.x;
+    const rightTopX = g.tl.x + fillW * 0.92;
+    const rightBotX = g.bl.x + fillW;
+    paintGfx.fillStyle(0xff2d55, 1);
+    paintGfx.beginPath();
+    paintGfx.moveTo(leftTopX, topY);
+    paintGfx.lineTo(rightTopX, topY);
+    paintGfx.lineTo(rightBotX, botY);
+    paintGfx.lineTo(leftBotX, botY);
+    paintGfx.closePath(); paintGfx.fillPath();
+    // Borde irregular de spray encima del trapecio para que no se vea plano
+    paintGfx.fillStyle(0xff5a7a, 0.9);
+    for(let i=0;i<12;i++){
+      let px = g.x + Math.random()*fillW;
+      let py = g.y + Math.random()*g.h;
+      paintGfx.fillCircle(px, py, 4 + Math.random()*6);
+    }
+  }
   document.getElementById('coords').textContent = `X: ${wagon.x.toFixed(2)} Y: ${wagon.y.toFixed(2)} W: ${wagon.w.toFixed(2)} H: ${wagon.h.toFixed(2)}`;
 }
 function update(){ train.y = 170 + Math.sin(this.time.now * 0.02) * 0.5; }
 function move(dx, dy){ wagon.x += dx; wagon.y += dy; drawPaint(); }
 function size(d){ wagon.w += d; wagon.h += d; drawPaint(); }
+// INKTO LANZA MANCHAS
+function throwSplat(){
+  const g = getWagon();
+  const targetX = g.x + Math.random() * g.w * progress;
+  const targetY = g.y + Math.random() * g.h;
+  const s = splats.create(inktoSpr.x + 20, inktoSpr.y - 10, null);
+  // Usamos un círculo como mancha voladora
+  let gfx = game.scene.scenes[0].add.circle(inktoSpr.x + 20, inktoSpr.y - 10, 8, 0xff2d55);
+  game.scene.scenes[0].tweens.add({
+    targets: gfx, x: targetX, y: targetY, scale: 1.6, duration: 350, ease: 'Quad.easeOut',
+    onComplete: ()=>{ gfx.destroy(); drawPaint(); }
+  });
+  // INKTO brinca cuando lanza
+  game.scene.scenes[0].tweens.add({ targets: inktoSpr, y: 260, duration: 120, yoyo: true });
+}
 const input = document.getElementById('input');
 const code = "color: red;";
+let lastGood = 0;
 input.addEventListener('input', ()=>{
   let good = 0;
   for(let i=0;i<input.value.length;i++){ if(input.value[i]===code[i]) good++; else break; }
-  // Al escribir, la mancha crece desde chiquita hasta llenar el vagón
-  let pct = good / code.length;
-  let baseW = 0.40, baseH = 0.50;
-  wagon.w = baseW * (0.2 + pct * 0.8);
-  wagon.h = baseH * (0.2 + pct * 0.8);
-  drawPaint();
+  if(good > lastGood){
+    progress = good / code.length;
+    throwSplat();
+    drawPaint();
+  }
+  lastGood = good;
+  if(good===0){ progress = 0; drawPaint(); }
 });
 </script>
 </body>
