@@ -1,4 +1,4 @@
-// INKTO - script.js v7.1 - Spray mp3 + respaldo si falta el archivo + 3 dinamicas + 8 Pistas
+// INKTO - script.js v7.2 - Spray SOLO codigo, SIN mp3, SI suena + 3 dinamicas + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -321,10 +321,27 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Kirby 120 BPM", bpm:187, melody:[523,659,784,659,784,880,784,659,523,659,784,880,880,784,659,523,659,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,659], bass:[196,262,330,392,330,262,196,262,196,262,330,392,392,330,262,196] },
     { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
   ];
-  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0;
+  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0, sprayBuffer=null;
+  // ===== SPRAY v7.2 - SOLO CODIGO, SIN MP3, SI SUENA =====
   function ensureAudio(){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
+    if(!sprayBuffer){
+      const len = Math.floor(audioCtx.sampleRate * 0.35);
+      sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = sprayBuffer.getChannelData(0);
+      let last = 0;
+      for(let i=0;i<len;i++){
+        const white = Math.random()*2-1;
+        last = (last + 0.02*white) / 1.02;
+        d[i] = last * 3.5;
+      }
+      const fade = Math.floor(audioCtx.sampleRate * 0.04);
+      for(let i=0;i<fade;i++){
+        d[i] *= i / fade;
+        d[len-1-i] *= i / fade;
+      }
+    }
     return audioCtx;
   }
   function playDrum(type){
@@ -340,58 +357,23 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
-  // ===== SPRAY v7.1 - mp3 + respaldo =====
-  let sprayPool = [];
-  let sprayIdx = 0;
-  let sprayMp3Ok = true;
-  let sprayWarned = false;
-  function getSpray(){
-    if(sprayPool.length === 0){
-      for(let i=0;i<3;i++){
-        const a = new Audio('spray.mp3');
-        a.preload = 'auto';
-        a.volume = 0.4;
-        a.onerror = ()=>{ sprayMp3Ok = false; };
-        sprayPool.push(a);
-      }
-    }
-    const a = sprayPool[sprayIdx % sprayPool.length];
-    sprayIdx++;
-    return a;
-  }
   function playSpray(){
     try{
       if(!sfxOn) return;
-      const now = Date.now();
-      if(now - lastSpray < 120) return;
-      lastSpray = now;
-      if(sprayMp3Ok){
-        const a = getSpray();
-        a.currentTime = 0;
-        a.play().then(()=>{}).catch(()=>{ sprayMp3Ok = false; playSprayFallback(); });
-      } else {
-        if(!sprayWarned){ sprayWarned = true; setMsg("⚠️ Falta spray.mp3 en la carpeta, usando respaldo. Pon spray.mp3 junto a index.html"); }
-        playSprayFallback();
-      }
-    }catch(e){ playSprayFallback(); }
-  }
-  function playSprayFallback(){
-    try{
       ensureAudio();
+      const now = Date.now();
+      if(now - lastSpray < 90) return;
+      lastSpray = now;
       const t = audioCtx.currentTime;
-      const len = Math.floor(audioCtx.sampleRate * 0.28);
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = buf.getChannelData(0);
-      for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
-      const src = audioCtx.createBufferSource(); src.buffer = buf;
-      const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2200;
+      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
+      const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2800;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.08, t+0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.28);
+      g.gain.linearRampToValueAtTime(0.25, t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.32);
       src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-      src.start(t);
-    }catch(e){}
+      src.start(t); src.stop(t+0.35);
+    }catch(e){ console.log('spray error', e); }
   }
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
@@ -432,8 +414,10 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
-  document.addEventListener('pointerdown', ()=>{ ensureAudio(); getSpray(); }, { once:true });
-  document.addEventListener('keydown', ()=>{ ensureAudio(); }, { once:true });
+  // FIX AUDIO: desbloquear en CADA toque, no solo el primero
+  document.addEventListener('pointerdown', ()=>{ ensureAudio(); });
+  document.addEventListener('touchstart', ()=>{ ensureAudio(); }, { passive:true });
+  document.addEventListener('keydown', ()=>{ ensureAudio(); });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
   window.testSpray=playSpray; window.toggleSfx=toggleSfx;
