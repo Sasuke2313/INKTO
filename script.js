@@ -1,4 +1,4 @@
-// INKTO - script.js v7.2 - Spray SOLO codigo, SIN mp3, SI suena + 3 dinamicas + 8 Pistas
+// INKTO - script.js v7.3 - Spray sin graves, sin bote + 3 dinamicas + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -265,7 +265,8 @@ document.addEventListener('DOMContentLoaded', () => {
         el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       }
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
-      playSpray(); setTimeout(playSpray, 130);
+      // FIX BOTE: solo 1 spray, no doble
+      playSpray();
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
@@ -322,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
   ];
   let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0, sprayBuffer=null;
-  // ===== SPRAY v7.2 - SOLO CODIGO, SIN MP3, SI SUENA =====
+  // ===== SPRAY v7.3 - SIN GRAVES, SIN BOTE =====
   function ensureAudio(){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
@@ -362,18 +363,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!sfxOn) return;
       ensureAudio();
       const now = Date.now();
-      if(now - lastSpray < 90) return;
+      if(now - lastSpray < 180) return;
       lastSpray = now;
       const t = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2800;
+      // FIX BOTE: highpass 3500 quita los graves = quita el TOM de bote
+      const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=3500;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.25, t+0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.32);
+      g.gain.linearRampToValueAtTime(0.08, t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
       src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.35);
-    }catch(e){ console.log('spray error', e); }
+      src.start(t); src.stop(t+0.20);
+    }catch(e){}
   }
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
@@ -414,7 +416,6 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
-  // FIX AUDIO: desbloquear en CADA toque, no solo el primero
   document.addEventListener('pointerdown', ()=>{ ensureAudio(); });
   document.addEventListener('touchstart', ()=>{ ensureAudio(); }, { passive:true });
   document.addEventListener('keydown', ()=>{ ensureAudio(); });
