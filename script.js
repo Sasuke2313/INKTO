@@ -1,3 +1,4 @@
+// INKTO - script.js v7.0 - Spray REAL con spray.mp3 + 3 dinamicas + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -65,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const shieldActive = () => Date.now() < shieldUntil;
   const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
 
-  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA =====
   function paintGraffitiByLevel(pct, good){
     const L = LEVELS[idx];
     const text = current.graffiti;
@@ -128,7 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
     update(); renderShop(); el.input.focus();
   }
 
-  // ===== TIENDA DE TINTA - 8 PISTAS =====
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
@@ -197,7 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if(val.length>0){
       if(val.length > lastThrowLen && good === val.length){ throwSplat(); playSpray(); }
       lastThrowLen = val.length;
-      // FIX MANCHAS: en L1 y L3 no salen manchas
       if(isLetterLevel()){
         el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; });
       } else {
@@ -263,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
         el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
         el.paint.style.display="block"; el.paint.style.height="100%";
       }
-      // FIX MANCHAS en check: en L1 y L3 no salen
       if(!isLetterLevel()){
         el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       }
@@ -324,30 +321,12 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Kirby 120 BPM", bpm:187, melody:[523,659,784,659,784,880,784,659,523,659,784,880,880,784,659,523,659,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,659], bass:[196,262,330,392,330,262,196,262,196,262,330,392,392,330,262,196] },
     { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
   ];
-  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, sprayBuffer=null, lastSpray=0;
- function ensureAudio(){
-  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended') audioCtx.resume();
-  if(!sprayBuffer){
-    const len = Math.floor(audioCtx.sampleRate * 0.4);
-    sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const d = sprayBuffer.getChannelData(0);
-    // Ruido rosado, más suave que el blanco, no tan chillón
-    let last = 0;
-    for(let i=0;i<len;i++){
-      const white = Math.random()*2-1;
-      last = (last + 0.02*white) / 1.02;
-      d[i] = last * 3.5;
-    }
-    // AQUÍ ESTABA EL BOTE: le suavizamos la entrada y la salida para que no haga CLACK
-    const fade = Math.floor(audioCtx.sampleRate * 0.05);
-    for(let i=0;i<fade;i++){
-      d[i] *= i / fade;
-      d[len-1-i] *= i / fade;
-    }
+  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0;
+  function ensureAudio(){
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
   }
-  return audioCtx;
-}
   function playDrum(type){
     if(!audioCtx) return;
     const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
@@ -361,25 +340,33 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
+  // ===== SPRAY REAL - con archivo spray.mp3, NO con codigo =====
+  let sprayPool = [];
+  let sprayIdx = 0;
+  function getSpray(){
+    if(sprayPool.length === 0){
+      for(let i=0;i<3;i++){
+        const a = new Audio('spray.mp3');
+        a.preload = 'auto';
+        a.volume = 0.35;
+        sprayPool.push(a);
+      }
+    }
+    const a = sprayPool[sprayIdx % sprayPool.length];
+    sprayIdx++;
+    return a;
+  }
   function playSpray(){
-  try{
-    if(!sfxOn) return;
-    ensureAudio();
-    const now = Date.now();
-    if(now - lastSpray < 150) return;
-    lastSpray = now;
-    const t = audioCtx.currentTime;
-    const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-    // Un solo filtro ancho, no 2 filtros que lo hacen metálico
-    const f = audioCtx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=4500; f.Q.value=0.4;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.07, t+0.05); // sube en 0.05s, no de golpe, y bajito 0.07
-    g.gain.exponentialRampToValueAtTime(0.0001, t+0.35); // dura 0.35s, como psssss largo
-    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-    src.start(t); src.stop(t+0.4);
-  }catch(e){}
-}
+    try{
+      if(!sfxOn) return;
+      const now = Date.now();
+      if(now - lastSpray < 120) return;
+      lastSpray = now;
+      const a = getSpray();
+      a.currentTime = 0;
+      a.play().catch(()=>{});
+    }catch(e){}
+  }
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
     musicTimer=setInterval(()=>{
@@ -419,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
-  document.addEventListener('pointerdown', ()=>{ ensureAudio(); }, { once:true });
+  document.addEventListener('pointerdown', ()=>{ ensureAudio(); getSpray(); }, { once:true });
   document.addEventListener('keydown', ()=>{ ensureAudio(); }, { once:true });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
