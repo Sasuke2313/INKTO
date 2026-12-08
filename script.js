@@ -1,4 +1,4 @@
-// INKTO - script.js v6.0 - 3 DINAMICAS SEPARADAS: L1 letras, L2 fondo, L3 crece + Spray + 8 Pistas
+// INKTO - script.js v6.1 - FIX vagón no se pinta en L1 y L3 + 3 dinámicas + Spray + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -65,17 +65,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const setMsg = (t) => el.msg.textContent = t;
   const shieldActive = () => Date.now() < shieldUntil;
 
-  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA =====
+  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA - v6.1 FIX display:none =====
   function paintGraffitiByLevel(pct, good){
     const L = LEVELS[idx];
     const text = current.graffiti;
     if(L.id === 1){
-      // NIVEL 1: letra por letra, no se llena el vagon
-      el.paint.style.height = "0%";
+      // NIVEL 1: NO se pinta el vagon, se apaga por completo
+      el.paint.style.display = "none";
       el.graffiti.style.opacity = "1";
       el.graffiti.style.fontSize = "30px";
       el.graffiti.style.color = "white";
-      // Cuantas letras del graffiti ya se pintaron segun el % tipeado
       const painted = Math.floor((pct/100) * text.length);
       let html = "";
       for(let i=0;i<text.length;i++){
@@ -84,8 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       el.graffiti.innerHTML = html;
     } else if(L.id === 3){
-      // NIVEL 3: crece mientras tipeas
-      el.paint.style.height = "0%";
+      // NIVEL 3: tampoco se pinta el vagon
+      el.paint.style.display = "none";
       el.graffiti.style.opacity = "1";
       el.graffiti.style.color = "white";
       const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
@@ -94,11 +93,12 @@ document.addEventListener('DOMContentLoaded', () => {
       el.graffiti.textContent = text;
     } else if(L.id === 2){
       // NIVEL 2: unico que llena el vagon
+      el.paint.style.display = "block";
       el.graffiti.style.opacity = "0";
       el.graffiti.textContent = "";
       el.paint.style.height = pct + "%";
     } else {
-      // Niveles 4-12 por ahora siguen con llenado, despues les damos su dinamica
+      el.paint.style.display = "block";
       el.graffiti.style.opacity = "0";
       el.graffiti.textContent = "";
       el.paint.style.height = pct + "%";
@@ -111,12 +111,14 @@ document.addEventListener('DOMContentLoaded', () => {
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
-    el.paint.style.height = "0%"; el.paint.style.background = current.paint;
+    el.paint.style.background = current.paint;
+    // FIX: en L1 y L3 apagamos el vagon, en los demas lo prendemos en 0%
+    if(L.id === 1 || L.id === 3){ el.paint.style.display = "none"; el.paint.style.height = "0%"; }
+    else { el.paint.style.display = "block"; el.paint.style.height = "0%"; }
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
     el.ej.textContent = `${exIdx} / 25`;
     el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
-    // Estado inicial por dinamica
     if(L.id === 1){
       el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "30px";
       paintGraffitiByLevel(0, 0);
@@ -194,7 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const val = el.input.value; let good = 0;
     while(good < val.length && val[good] === current.code[good]) good++;
     const pct = Math.min(100, (good / current.code.length)*100);
-    // AQUI ESTA EL CAMBIO: cada nivel pinta diferente
     paintGraffitiByLevel(pct, good);
     el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
     if(val.length>0){
@@ -229,6 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     el.input.disabled = true;
+    el.paint.style.display = "block";
     el.paint.style.background = "#ff2d55";
     el.paint.style.height = "100%";
     el.graffiti.textContent = "¡MORDIDA TE PINTÓ!";
@@ -248,18 +250,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!current || el.input.disabled || isGameOver) return;
     if(el.input.value.trim() === current.code){
       const gain = distance <= 20 ? 2 : 1; ink += gain; distance = Math.max(5, distance - 8);
-      // Final por dinamica
       if(LEVELS[idx].id === 1){
         el.graffiti.innerHTML = `<span style="color:${current.paint}">${current.graffiti}</span>`;
         el.graffiti.style.opacity="1"; el.graffiti.style.fontSize="30px";
-        el.paint.style.height="0%";
+        el.paint.style.display="none"; el.paint.style.height="0%";
       } else if(LEVELS[idx].id === 3){
         const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
         el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.fontSize=targetSize+"px"; el.graffiti.style.color="white";
-        el.paint.style.height="0%";
+        el.paint.style.display="none"; el.paint.style.height="0%";
       } else {
         el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
-        el.paint.style.height="100%";
+        el.paint.style.display="block"; el.paint.style.height="100%";
       }
       el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
