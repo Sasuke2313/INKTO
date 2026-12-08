@@ -371,8 +371,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=3500;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.08, t+0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.18);
+      g.gain.linearRampToValueAtTime(0.16, t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.24);
       src.connect(f); f.connect(g); g.connect(audioCtx.destination);
       src.start(t); src.stop(t+0.20);
     }catch(e){}
