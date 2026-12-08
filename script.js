@@ -1,4 +1,4 @@
-// INKTO - script.js v6.1 - FIX vagón no se pinta en L1 y L3 + 3 dinámicas + Spray + 8 Pistas
+// INKTO - script.js v6.2 - FIX COMPLETO: L1 y L3 sin vagon ni manchas + 3 dinamicas + Spray + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -64,14 +64,14 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const setMsg = (t) => el.msg.textContent = t;
   const shieldActive = () => Date.now() < shieldUntil;
+  const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
 
-  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA - v6.1 FIX display:none =====
+  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA =====
   function paintGraffitiByLevel(pct, good){
     const L = LEVELS[idx];
     const text = current.graffiti;
     if(L.id === 1){
-      // NIVEL 1: NO se pinta el vagon, se apaga por completo
-      el.paint.style.display = "none";
+      el.paint.style.display = "none"; el.paint.style.height = "0%";
       el.graffiti.style.opacity = "1";
       el.graffiti.style.fontSize = "30px";
       el.graffiti.style.color = "white";
@@ -83,8 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       el.graffiti.innerHTML = html;
     } else if(L.id === 3){
-      // NIVEL 3: tampoco se pinta el vagon
-      el.paint.style.display = "none";
+      el.paint.style.display = "none"; el.paint.style.height = "0%";
       el.graffiti.style.opacity = "1";
       el.graffiti.style.color = "white";
       const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
@@ -92,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
       el.graffiti.style.fontSize = size + "px";
       el.graffiti.textContent = text;
     } else if(L.id === 2){
-      // NIVEL 2: unico que llena el vagon
       el.paint.style.display = "block";
       el.graffiti.style.opacity = "0";
       el.graffiti.textContent = "";
@@ -112,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
     el.paint.style.background = current.paint;
-    // FIX: en L1 y L3 apagamos el vagon, en los demas lo prendemos en 0%
     if(L.id === 1 || L.id === 3){ el.paint.style.display = "none"; el.paint.style.height = "0%"; }
     else { el.paint.style.display = "block"; el.paint.style.height = "0%"; }
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
@@ -201,7 +198,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if(val.length>0){
       if(val.length > lastThrowLen && good === val.length){ throwSplat(); playSpray(); }
       lastThrowLen = val.length;
-      el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
+      // FIX MANCHAS: en L1 y L3 no salen manchas
+      if(isLetterLevel()){
+        el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; });
+      } else {
+        el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
+      }
       el.inkto.classList.add('pintando');
     } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); if(LEVELS[idx].id===1) paintGraffitiByLevel(0,0); if(LEVELS[idx].id===3) el.graffiti.style.fontSize="14px"; }
   }
@@ -262,7 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
         el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
         el.paint.style.display="block"; el.paint.style.height="100%";
       }
-      el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
+      // FIX MANCHAS en check: en L1 y L3 no salen
+      if(!isLetterLevel()){
+        el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
+      }
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
       playSpray(); setTimeout(playSpray, 130);
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
