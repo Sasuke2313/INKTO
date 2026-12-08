@@ -1,4 +1,4 @@
-// INKTO - script.js v5.0 - Spray real pssss + 8 Pistas + Música y Sonido separados
+// INKTO - script.js v6.0 - 3 DINAMICAS SEPARADAS: L1 letras, L2 fondo, L3 crece + Spray + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -22,9 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const LEVELS = [
-    { id:1, world:"PULPITO", title:"1: Color de letras", mission:"Pinta las <b>letras</b> de colores. Son 25 ejercicios.", make:colorLevel("color") },
+    { id:1, world:"PULPITO", title:"1: Color de letras", mission:"Pinta las <b>letras</b> letra por letra. Son 25 ejercicios.", make:colorLevel("color") },
     { id:2, world:"PULPITO", title:"2: Fondo del vagón", mission:"Pinta el <b>fondo</b> del vagón 25 veces.", make:colorLevel("background","FONDO") },
-    { id:3, world:"PULPITO", title:"3: Letras gigantes", mission:"Haz letras de diferentes tamaños. 25 ejercicios.", make:sizeLevel("font-size","#ffd93d") },
+    { id:3, world:"PULPITO", title:"3: Letras gigantes", mission:"Haz que la letra <b>crezca</b> mientras tipeas. 25 ejercicios.", make:sizeLevel("font-size","#ffd93d") },
     { id:4, world:"PULPITO", title:"4: Centra tu graffiti", mission:"Centra tu graffiti 25 veces.", make:()=>({ code:"text-align: center;", paint:"#c084fc", graffiti:"CENTRADO", hint:"text-align: center;" }) },
     { id:5, world:"TAGGER", title:"5: Ancho", mission:"Ancho del graffiti. 25 ejercicios.", make:sizeLevel("width","#ff9f00","ANCHO") },
     { id:6, world:"TAGGER", title:"6: Alto", mission:"Alto del graffiti. 25 ejercicios.", make:sizeLevel("height","#a55eea","ALTO") },
@@ -65,18 +65,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const setMsg = (t) => el.msg.textContent = t;
   const shieldActive = () => Date.now() < shieldUntil;
 
+  // ===== DIBUJA EL GRAFFITI SEGUN LA DINAMICA =====
+  function paintGraffitiByLevel(pct, good){
+    const L = LEVELS[idx];
+    const text = current.graffiti;
+    if(L.id === 1){
+      // NIVEL 1: letra por letra, no se llena el vagon
+      el.paint.style.height = "0%";
+      el.graffiti.style.opacity = "1";
+      el.graffiti.style.fontSize = "30px";
+      el.graffiti.style.color = "white";
+      // Cuantas letras del graffiti ya se pintaron segun el % tipeado
+      const painted = Math.floor((pct/100) * text.length);
+      let html = "";
+      for(let i=0;i<text.length;i++){
+        if(i < painted) html += `<span style="color:${current.paint};text-shadow:0 0 12px ${current.paint}">${text[i]}</span>`;
+        else html += `<span style="color:rgba(255,255,255,0.25)">${text[i]}</span>`;
+      }
+      el.graffiti.innerHTML = html;
+    } else if(L.id === 3){
+      // NIVEL 3: crece mientras tipeas
+      el.paint.style.height = "0%";
+      el.graffiti.style.opacity = "1";
+      el.graffiti.style.color = "white";
+      const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
+      const size = 14 + (pct/100) * (targetSize - 14);
+      el.graffiti.style.fontSize = size + "px";
+      el.graffiti.textContent = text;
+    } else if(L.id === 2){
+      // NIVEL 2: unico que llena el vagon
+      el.graffiti.style.opacity = "0";
+      el.graffiti.textContent = "";
+      el.paint.style.height = pct + "%";
+    } else {
+      // Niveles 4-12 por ahora siguen con llenado, despues les damos su dinamica
+      el.graffiti.style.opacity = "0";
+      el.graffiti.textContent = "";
+      el.paint.style.height = pct + "%";
+    }
+  }
+
   function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
     el.scene.dataset.theme = THEMES[idx % 6];
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
-    el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px"; el.graffiti.style.color = "white";
     el.paint.style.height = "0%"; el.paint.style.background = current.paint;
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
     el.ej.textContent = `${exIdx} / 25`;
     el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
+    // Estado inicial por dinamica
+    if(L.id === 1){
+      el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "30px";
+      paintGraffitiByLevel(0, 0);
+    } else if(L.id === 3){
+      el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "14px"; el.graffiti.style.color = "white";
+    } else {
+      el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px"; el.graffiti.style.color = "white";
+    }
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
     update(); renderShop(); el.input.focus();
@@ -146,14 +194,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const val = el.input.value; let good = 0;
     while(good < val.length && val[good] === current.code[good]) good++;
     const pct = Math.min(100, (good / current.code.length)*100);
-    el.paint.style.height = pct + "%";
+    // AQUI ESTA EL CAMBIO: cada nivel pinta diferente
+    paintGraffitiByLevel(pct, good);
     el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
     if(val.length>0){
       if(val.length > lastThrowLen && good === val.length){ throwSplat(); playSpray(); }
       lastThrowLen = val.length;
       el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
       el.inkto.classList.add('pintando');
-    } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); }
+    } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); if(LEVELS[idx].id===1) paintGraffitiByLevel(0,0); if(LEVELS[idx].id===3) el.graffiti.style.fontSize="14px"; }
   }
 
   function hint(){
@@ -199,8 +248,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!current || el.input.disabled || isGameOver) return;
     if(el.input.value.trim() === current.code){
       const gain = distance <= 20 ? 2 : 1; ink += gain; distance = Math.max(5, distance - 8);
-      el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
-      el.paint.style.height="100%";
+      // Final por dinamica
+      if(LEVELS[idx].id === 1){
+        el.graffiti.innerHTML = `<span style="color:${current.paint}">${current.graffiti}</span>`;
+        el.graffiti.style.opacity="1"; el.graffiti.style.fontSize="30px";
+        el.paint.style.height="0%";
+      } else if(LEVELS[idx].id === 3){
+        const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
+        el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.fontSize=targetSize+"px"; el.graffiti.style.color="white";
+        el.paint.style.height="0%";
+      } else {
+        el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
+        el.paint.style.height="100%";
+      }
       el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
       playSpray(); setTimeout(playSpray, 130);
@@ -284,30 +344,25 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
-  // ===== SPRAY REAL - pssss, no pi-pi-pi =====
- // SPRAY REAL - ya no suena a bote, suena a aire
-function playSpray(){
-  try{
-    if(!sfxOn) return;
-    ensureAudio();
-    const now = Date.now();
-    if(now - lastSpray < 120) return;
-    lastSpray = now;
-    const t = audioCtx.currentTime;
-    const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-    // Filtro suave, no agresivo
-    const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1200;
-    const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=3200; // más bajito, no tan chillón
-    const g = audioCtx.createGain();
-    // AQUÍ ESTABA EL PEDO: antes era de 0 a 0.22 de golpe = TON!
-    // Ahora sube suave, como aire
-    g.gain.setValueAtTime(0.001, t);
-    g.gain.exponentialRampToValueAtTime(0.14, t+0.03); // sube en 0.03s, suavecito
-    g.gain.exponentialRampToValueAtTime(0.001, t+0.28); // baja suave
-    src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
-    src.start(t); src.stop(t+0.3);
-  }catch(e){}
-}
+  function playSpray(){
+    try{
+      if(!sfxOn) return;
+      ensureAudio();
+      const now = Date.now();
+      if(now - lastSpray < 120) return;
+      lastSpray = now;
+      const t = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
+      const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1200;
+      const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=3200;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t+0.28);
+      src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
+      src.start(t); src.stop(t+0.3);
+    }catch(e){}
+  }
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
     musicTimer=setInterval(()=>{
@@ -353,7 +408,6 @@ function playSpray(){
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
   window.testSpray=playSpray; window.toggleSfx=toggleSfx;
 
-  // Animación patineta Glide <-> Push - archivos .png
   ['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
     const t = Date.now() % 800 < 400;
