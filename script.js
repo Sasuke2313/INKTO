@@ -1,4 +1,4 @@
-// INKTO - script.js v7.3 - Spray sin graves, sin bote + 3 dinamicas + 8 Pistas
+// INKTO - script.js v7.4 - Spray FUERTE sin bote + OPTIMIZADO + 3 dinamicas + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -265,7 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
         el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       }
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
-      // FIX BOTE: solo 1 spray, no doble
       playSpray();
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
@@ -323,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
   ];
   let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0, sprayBuffer=null;
-  // ===== SPRAY v7.3 - SIN GRAVES, SIN BOTE =====
+  // ===== SPRAY v7.4 - FUERTE sin bote + OPTIMIZADO =====
   function ensureAudio(){
     if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
@@ -335,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for(let i=0;i<len;i++){
         const white = Math.random()*2-1;
         last = (last + 0.02*white) / 1.02;
-        d[i] = last * 3.5;
+        d[i] = last * 6; // OPTIMIZADO: 3.5 -> 6, más fuerte de origen
       }
       const fade = Math.floor(audioCtx.sampleRate * 0.04);
       for(let i=0;i<fade;i++){
@@ -363,18 +362,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!sfxOn) return;
       ensureAudio();
       const now = Date.now();
-      if(now - lastSpray < 180) return;
+      if(now - lastSpray < 140) return;
       lastSpray = now;
       const t = audioCtx.currentTime;
       const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      // FIX BOTE: highpass 3500 quita los graves = quita el TOM de bote
-      const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=3500;
+      // OPTIMIZADO: highpass 3500 -> 2200, deja más cuerpo, se oye más fuerte sin bote
+      const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=2200;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.16, t+0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.24);
+      g.gain.linearRampToValueAtTime(0.30, t+0.03); // 0.16 -> 0.30, casi el doble
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.25);
       src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.20);
+      src.start(t); src.stop(t+0.27);
     }catch(e){}
   }
   function startMusicTimer(){
