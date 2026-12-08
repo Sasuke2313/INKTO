@@ -1,4 +1,4 @@
-// INKTO - script.js v7.0 - Spray REAL con spray.mp3 + 3 dinamicas + 8 Pistas
+// INKTO - script.js v7.1 - Spray mp3 + respaldo si falta el archivo + 3 dinamicas + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -340,15 +340,18 @@ document.addEventListener('DOMContentLoaded', () => {
     o.type="square"; o.frequency.value=freq; g.gain.value=vol;
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
-  // ===== SPRAY REAL - con archivo spray.mp3, NO con codigo =====
+  // ===== SPRAY v7.1 - mp3 + respaldo =====
   let sprayPool = [];
   let sprayIdx = 0;
+  let sprayMp3Ok = true;
+  let sprayWarned = false;
   function getSpray(){
     if(sprayPool.length === 0){
       for(let i=0;i<3;i++){
         const a = new Audio('spray.mp3');
         a.preload = 'auto';
-        a.volume = 0.35;
+        a.volume = 0.4;
+        a.onerror = ()=>{ sprayMp3Ok = false; };
         sprayPool.push(a);
       }
     }
@@ -362,9 +365,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const now = Date.now();
       if(now - lastSpray < 120) return;
       lastSpray = now;
-      const a = getSpray();
-      a.currentTime = 0;
-      a.play().catch(()=>{});
+      if(sprayMp3Ok){
+        const a = getSpray();
+        a.currentTime = 0;
+        a.play().then(()=>{}).catch(()=>{ sprayMp3Ok = false; playSprayFallback(); });
+      } else {
+        if(!sprayWarned){ sprayWarned = true; setMsg("⚠️ Falta spray.mp3 en la carpeta, usando respaldo. Pon spray.mp3 junto a index.html"); }
+        playSprayFallback();
+      }
+    }catch(e){ playSprayFallback(); }
+  }
+  function playSprayFallback(){
+    try{
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * 0.28);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const f = audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2200;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.08, t+0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.28);
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      src.start(t);
     }catch(e){}
   }
   function startMusicTimer(){
