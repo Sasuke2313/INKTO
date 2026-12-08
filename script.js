@@ -1,4 +1,3 @@
-// INKTO - script.js v6.2 - FIX COMPLETO: L1 y L3 sin vagon ni manchas + 3 dinamicas + Spray + 8 Pistas
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -326,17 +325,29 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
   ];
   let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, sprayBuffer=null, lastSpray=0;
-  function ensureAudio(){
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    if(!sprayBuffer){
-      const len = Math.floor(audioCtx.sampleRate * 0.3);
-      sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = sprayBuffer.getChannelData(0);
-      for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+ function ensureAudio(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  if(!sprayBuffer){
+    const len = Math.floor(audioCtx.sampleRate * 0.4);
+    sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = sprayBuffer.getChannelData(0);
+    // Ruido rosado, más suave que el blanco, no tan chillón
+    let last = 0;
+    for(let i=0;i<len;i++){
+      const white = Math.random()*2-1;
+      last = (last + 0.02*white) / 1.02;
+      d[i] = last * 3.5;
     }
-    return audioCtx;
+    // AQUÍ ESTABA EL BOTE: le suavizamos la entrada y la salida para que no haga CLACK
+    const fade = Math.floor(audioCtx.sampleRate * 0.05);
+    for(let i=0;i<fade;i++){
+      d[i] *= i / fade;
+      d[len-1-i] *= i / fade;
+    }
   }
+  return audioCtx;
+}
   function playDrum(type){
     if(!audioCtx) return;
     const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
@@ -351,24 +362,24 @@ document.addEventListener('DOMContentLoaded', () => {
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
   function playSpray(){
-    try{
-      if(!sfxOn) return;
-      ensureAudio();
-      const now = Date.now();
-      if(now - lastSpray < 120) return;
-      lastSpray = now;
-      const t = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1200;
-      const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=3200;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.exponentialRampToValueAtTime(0.14, t+0.03);
-      g.gain.exponentialRampToValueAtTime(0.001, t+0.28);
-      src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.3);
-    }catch(e){}
-  }
+  try{
+    if(!sfxOn) return;
+    ensureAudio();
+    const now = Date.now();
+    if(now - lastSpray < 150) return;
+    lastSpray = now;
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
+    // Un solo filtro ancho, no 2 filtros que lo hacen metálico
+    const f = audioCtx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=4500; f.Q.value=0.4;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.07, t+0.05); // sube en 0.05s, no de golpe, y bajito 0.07
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.35); // dura 0.35s, como psssss largo
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t); src.stop(t+0.4);
+  }catch(e){}
+}
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
     musicTimer=setInterval(()=>{
