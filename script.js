@@ -285,23 +285,29 @@ document.addEventListener('DOMContentLoaded', () => {
     o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
   }
   // ===== SPRAY REAL - pssss, no pi-pi-pi =====
-  function playSpray(){
-    try{
-      if(!sfxOn) return;
-      ensureAudio();
-      const now = Date.now();
-      if(now - lastSpray < 100) return;
-      lastSpray = now;
-      const t = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1800;
-      const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=7000;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.28);
-      src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.3);
-    }catch(e){}
-  }
+ // SPRAY REAL - ya no suena a bote, suena a aire
+function playSpray(){
+  try{
+    if(!sfxOn) return;
+    ensureAudio();
+    const now = Date.now();
+    if(now - lastSpray < 120) return;
+    lastSpray = now;
+    const t = audioCtx.currentTime;
+    const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
+    // Filtro suave, no agresivo
+    const high = audioCtx.createBiquadFilter(); high.type='highpass'; high.frequency.value=1200;
+    const low = audioCtx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=3200; // más bajito, no tan chillón
+    const g = audioCtx.createGain();
+    // AQUÍ ESTABA EL PEDO: antes era de 0 a 0.22 de golpe = TON!
+    // Ahora sube suave, como aire
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t+0.03); // sube en 0.03s, suavecito
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.28); // baja suave
+    src.connect(high); high.connect(low); low.connect(g); g.connect(audioCtx.destination);
+    src.start(t); src.stop(t+0.3);
+  }catch(e){}
+}
   function startMusicTimer(){
     const track = TRACKS[currentTrack];
     musicTimer=setInterval(()=>{
