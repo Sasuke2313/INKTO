@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div class="top">
@@ -47,7 +47,7 @@
   <canvas id="runner" width="700" height="220"></canvas>
   <div id="runnerHud">
     <span id="banco">🏦 banco: </span>
-    <span id="runnerMsg">👆 toca pa brincar · desliza ⬇ pa agacharte</span>
+    <span id="runnerMsg">👆 toca pa brincar · desliza ⬇ pa agacharte · agarra el 🫟 = +1 tinta</span>
   </div>
 </div>
 </div>
@@ -65,9 +65,10 @@
       <button type="button" data-modo="ia">🤖 MODO IA</button>
     </div>
     <div id="modoZona"></div>
+    <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
     <div class="learnRow"><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
     <div class="msg" id="msg">MORDIDA MARTILLO está lejos... por ahora.</div>
-    <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false" style="display:none">
     <span id="vagones" style="display:none"></span>
     <span id="ejercicios" style="display:none"></span>
     <span id="levelName" style="display:none"></span>
@@ -77,6 +78,6 @@
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=13"></script>
+<script src="script.js?v=14"></script>
 </body>
 </html>
