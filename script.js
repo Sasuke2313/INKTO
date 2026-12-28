@@ -182,6 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
     el.input.disabled=false;el.input.focus();
     setMsg('🎨 ¡Lo alcanzaste! Pinta el vagón');
   }
+  // Dibuja solo si la imagen sí cargó, pa que no truene el loop
+  const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
   // Loop de la persecución
   function loopRunner(){
@@ -202,12 +204,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*era.vel%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     // Tren adelante, escapándose
-    ctx.drawImage($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
+    dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
-    ctx.drawImage(frame%24<12?imgMordida:imgMordidaPush,distance*0.55,suelo-68,78,78);
+    dibujar(frame%24<12?imgMordida:imgMordidaPush,distance*0.55,suelo-68,78,78);
     // Pulpito
     const px=110,pyy=suelo+py;
-    ctx.drawImage(frame%24<12?imgInkto:imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
+    dibujar(frame%24<12?imgInkto:imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
