@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setMsg(pausado?'⏸️ Pausa':'▶️ ¡Sigue corriendo!');
   }
   btnPausa.addEventListener('click',e=>{e.stopPropagation();togglePausa();});
-   // Arranca la persecución
+  // Arranca la persecución
   function iniciarRunner(){
     const era=eraDe();
     el.scene.dataset.era=era.id;
@@ -181,7 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let abajo=false;
   function brincar(){ if(corriendo && !pausado && py===0 && !abajo) vy=-11.5; }
   function agachar(){ if(corriendo && !pausado) abajo=true; }
-  function soltarAbajo(){ abajo=false; agachado=0; }fault(); agachar(); }
+  function soltarAbajo(){ abajo=false; agachado=0; }
+
+  document.addEventListener('keydown',e=>{
+    if(!corriendo) return;
+    if(e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); togglePausa(); return; }
+    if(pausado) return;
+    if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'){ e.preventDefault(); if(!e.repeat)brincar(); }
+    if(e.key==='ArrowDown'||e.key==='s'){ e.preventDefault(); agachar(); }
   });
   document.addEventListener('keyup',e=>{
     if(e.key==='ArrowDown'||e.key==='s') soltarAbajo();
