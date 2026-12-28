@@ -1,4 +1,4 @@
-// INKTO - script.js v7.4 - Spray FUERTE sin bote + 3 dinamicas + 8 Pistas
+
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
   const COLORS = ["red","blue","green","yellow","pink","orange","purple","black","white","brown"];
@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let shieldUntil = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
   let currentTrack = 0;
+  let modoPopup = 'typing';
 
   const el = {
     input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
@@ -54,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lives:$('lives'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
     caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
     btnMusic:$('btnMusic'), btnSfx:$('btnSfx'), btnReset:$('btnReset'),
+    banco:$('banco'), popup:$('popupPintar'), preview:$('previewPaint'), modoZona:$('modoZona'),
     manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
   };
 
@@ -65,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setMsg = (t) => el.msg.textContent = t;
   const shieldActive = () => Date.now() < shieldUntil;
   const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
+  const palabra = () => current.code.replace(' ','');
   function paintGraffitiByLevel(pct, good){
     const L = LEVELS[idx];
     const text = current.graffiti;
@@ -88,11 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const size = 14 + (pct/100) * (targetSize - 14);
       el.graffiti.style.fontSize = size + "px";
       el.graffiti.textContent = text;
-    } else if(L.id === 2){
-      el.paint.style.display = "block";
-      el.graffiti.style.opacity = "0";
-      el.graffiti.textContent = "";
-      el.paint.style.height = pct + "%";
     } else {
       el.paint.style.display = "block";
       el.graffiti.style.opacity = "0";
@@ -112,7 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
     el.ej.textContent = `${exIdx} / 25`;
-    el.input.value = ""; el.input.disabled = false; lastThrowLen = 0;
+    el.input.value = ""; el.input.disabled = true; lastThrowLen = 0;
+    if(el.popup) el.popup.style.display = "none";
     if(L.id === 1){
       el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "30px";
       paintGraffitiByLevel(0, 0);
@@ -124,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
     update(); renderShop();
-    if(exIdx===0) iniciarRunner(); else el.input.disabled=false;
+    iniciarRunner();
   }
 /* ===== Runner: persecución por épocas ===== */
   const ERAS=[
@@ -144,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const imgLlanta=new Image(); imgLlanta.src='imagenes/llanta.png';
   const imgMurcielago=new Image(); imgMurcielago.src='imagenes/murcielago.png';
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
+  let banco=[],letraT=50,turbo=0;
   let pausado=false,pausaDibujada=false;
   const btnPausa=document.createElement('button');
   btnPausa.textContent='⏸️';
@@ -151,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if(getComputedStyle(el.scene).position==='static')el.scene.style.position='relative';
   el.scene.appendChild(btnPausa);
   btnPausa.addEventListener('pointerdown',e=>e.stopPropagation());
-  btnPausa.onclick=togglePausa;
   function togglePausa(){
     if(!corriendo)return;
     pausado=!pausado;pausaDibujada=false;
@@ -161,6 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setMsg(pausado?'⏸️ Pausa':'▶️ ¡Sigue corriendo!');
   }
   btnPausa.addEventListener('click',e=>{e.stopPropagation();togglePausa();});
+  function pintarBanco(){
+    if(!el.banco||!current) return;
+    const p=palabra();
+    el.banco.textContent='🏦 '+p.split('').map((ch,i)=>i<banco.length?ch:'_').join(' ');
+  }
   // Arranca la persecución
   function iniciarRunner(){
     const era=eraDe();
@@ -170,14 +174,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
     cv.width=el.scene.clientWidth;cv.height=320;
-    corriendo=true;bote=0;py=0;vy=0;agachado=0;cosas=[];spawn=70;cazaT=0;pausado=false;pausaDibujada=false;btnPausa.textContent='⏸️';btnPausa.style.display='block';
+    corriendo=true;bote=0;py=0;vy=0;agachado=0;cosas=[];spawn=70;cazaT=0;banco=[];letraT=50;turbo=0;pausado=false;pausaDibujada=false;btnPausa.textContent='⏸️';btnPausa.style.display='block';
     el.input.disabled=true;
-    pintarBote();
-    setMsg(era.nombre+': junta 3 latas pa alcanzar el vagón');
+    pintarBanco();
+    setMsg(era.nombre+': junta las letras de '+palabra());
     requestAnimationFrame(loopRunner);
   }
 
-  // Controles tipo Dino: mantener abajo = agachado siempre, abajo en el aire = cae rápido
+   // Controles tipo Dino: mantener abajo = agachado siempre, abajo en el aire = cae rápido
   let abajo=false;
   function brincar(){ if(corriendo && !pausado && py===0 && !abajo) vy=-11.5; }
   function agachar(){ if(corriendo && !pausado) abajo=true; }
@@ -205,30 +209,109 @@ document.addEventListener('DOMContentLoaded', () => {
     toqueY=null;
   });
   cv.addEventListener('pointercancel',()=>{ soltarAbajo(); toqueY=null; });
-  // Pinta bote en HUD
-  function pintarBote(){
-    $('bote').textContent='🫙 bote: '+'●'.repeat(bote)+'○'.repeat(3-bote);
-  }
-  // Llegaste al vagón
+
+  // Llegaste al vagón: se abre el popup de pintar
   function alcanzarVagon(){
     corriendo=false;pausado=false;btnPausa.style.display='none';
     el.scene.classList.remove('corriendo');
-    el.input.disabled=false;el.input.focus();
     setMsg('🎨 ¡Lo alcanzaste! Pinta el vagón');
+    abrirPopup();
   }
+  function pintarPrevia(pct){
+    if(!el.preview) return;
+    el.preview.style.background=`linear-gradient(90deg, ${current.paint} ${pct}%, rgba(255,255,255,.08) ${pct}%)`;
+    el.preview.textContent=current.graffiti;
+  }
+  function abrirPopup(){
+    if(!el.popup){ el.input.disabled=false; el.input.focus(); return; }
+    el.popup.style.display='flex';
+    pintarPrevia(0);
+    document.querySelectorAll('#popupPintar [data-modo]').forEach(b=>{
+      b.onclick=()=>{ modoPopup=b.dataset.modo; pintarModo(); };
+    });
+    pintarModo();
+  }
+  function cerrarPopup(){ if(el.popup) el.popup.style.display='none'; }
+  function pintarModo(){
+    if(modoPopup==='bloques') modoBloques();
+    else if(modoPopup==='ia') modoIA();
+    else modoTyping();
+  }
+  function botonPintar(){
+    const b=document.createElement('button');
+    b.className='btn-paint'; b.textContent='🎨 PINTAR'; b.onclick=check;
+    return b;
+  }
+  function modoTyping(){
+    el.modoZona.innerHTML='';
+    el.input.value=''; el.input.disabled=false;
+    el.modoZona.appendChild(el.input);
+    el.modoZona.appendChild(botonPintar());
+    pintarPrevia(0);
+    el.input.focus();
+  }
+  function modoBloques(){
+    const partes=current.code.replace(';',' ;').replace(':',' :').split(' ').filter(Boolean);
+    let paso=0;
+    el.input.value=''; el.input.disabled=false;
+    el.modoZona.innerHTML='<div id="bloqueLinea" style="min-height:34px;font-weight:900;font-size:20px"></div>';
+    const linea=el.modoZona.querySelector('#bloqueLinea');
+    const revueltos=[...partes].sort(()=>Math.random()-0.5);
+    revueltos.forEach(tok=>{
+      const b=document.createElement('button');
+      b.textContent=tok;
+      b.style.cssText='margin:4px;padding:12px 16px;border:none;border-radius:12px;font-weight:900;font-size:18px;cursor:pointer;background:#334155;color:white';
+      b.onclick=()=>{
+        if(tok===partes[paso]){
+          paso++; b.disabled=true; b.style.opacity='.3';
+          linea.textContent=partes.slice(0,paso).join(' ').replace(' :',':').replace(' ;',';');
+          pintarPrevia(paso/partes.length*100);
+          if(paso>=partes.length) el.input.value=current.code;
+        }else{
+          b.style.background='#ff2d55';
+          setTimeout(()=>b.style.background='#334155',300);
+        }
+      };
+      el.modoZona.appendChild(b);
+    });
+    el.modoZona.appendChild(botonPintar());
+  }
+  function modoIA(){
+    const malo=current.code.replace(/: ([a-z]+)/,(m,v)=>': '+v.split('').reverse().join(''));
+    el.input.value=''; el.input.disabled=false;
+    el.modoZona.innerHTML=`<div style="font-size:14px;opacity:.85">🤖 La IA puso esto, ¿está bien?</div>
+      <div style="font-weight:900;font-size:22px;margin:8px 0">${malo}</div>
+      <div id="iaBtns"></div><div id="iaZona"></div>`;
+    const btns=el.modoZona.querySelector('#iaBtns');
+    const zona=el.modoZona.querySelector('#iaZona');
+    const bBien=document.createElement('button'); bBien.textContent='✅ ESTÁ BIEN';
+    const bMal=document.createElement('button'); bMal.textContent='❌ ESTÁ MAL';
+    [bBien,bMal].forEach(b=>b.style.cssText='margin:4px;padding:12px 16px;border:none;border-radius:12px;font-weight:900;cursor:pointer;background:#334155;color:white');
+    bBien.onclick=()=>setMsg('🤖 Revísalo bien, algo huele mal ahí...');
+    bMal.onclick=()=>{
+      btns.innerHTML='';
+      zona.innerHTML='<div style="font-size:14px;opacity:.85">Corrígelo tú:</div>';
+      zona.appendChild(el.input);
+      zona.appendChild(botonPintar());
+      el.input.focus();
+    };
+    btns.appendChild(bBien); btns.appendChild(bMal);
+  }
+
   // Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
   function dibujarCosa(c){
     ctx.save();ctx.translate(c.x,c.y);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';
-    if(c.t==='lata'){
-      ctx.shadowColor='#22d3ee';ctx.shadowBlur=12;
-      ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.roundRect(-11,-26,22,34,5);ctx.fill();ctx.stroke();
+    if(c.t==='letra'){
+      ctx.shadowColor=current.paint;ctx.shadowBlur=14;
+      ctx.fillStyle=current.paint;
+      ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.shadowBlur=0;
-      ctx.fillStyle='#ff2d55';ctx.fillRect(-11,-12,22,12);
-      ctx.fillStyle='#334155';ctx.fillRect(-7,-34,14,8);
-      ctx.fillStyle='#94a3b8';ctx.fillRect(3,-38,8,5);
+      ctx.fillStyle='#fff';ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(c.ch.toUpperCase(),0,1);
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';
     }else if(c.e==='caja'){
       dibujar(imgCaja,-38,-46,76,54);
     }else if(c.e==='llanta'){
@@ -264,15 +347,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
-    if(typeof turbo==='undefined')turbo=0;
-    if(typeof lataT==='undefined')lataT=900;
     if(cazaT>0&&--cazaT===0){distance=Math.max(15,distance-30);update();setMsg('Se cansó, MORDIDA se aleja');}
     vy+=0.5;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(abajo){agachado=2;if(py<0)vy+=1.8;}else if(agachado>0)agachado--;
-    // Lata: primera a los 15s, luego cada 18-25s
-    if(--lataT<=0&&!turbo){
-      lataT=1080+Math.random()*420;
-      cosas.push({t:'lata',x:W+40,y:suelo-(Math.random()<0.5?8:64)});
+    // Letra siguiente de la palabra, si se te pasa vuelve a salir
+    if(!turbo&&banco.length<palabra().length&&!cosas.some(c=>c.t==='letra')&&--letraT<=0){
+      letraT=55;
+      cosas.push({t:'letra',ch:palabra()[banco.length],x:W+40,y:suelo-(Math.random()<0.5?26:96)});
     }
     if(--spawn<=0){
       const hueco=340-era.vel*18+Math.random()*220;
@@ -283,18 +364,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
-    // Vías moviéndose
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     ctx.fillStyle='#ffffff';
-    // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
-    // MORDIDA detrás según distancia, con IA básica
     if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=distance*1.4;}
     mxActual+=(distance*1.4-mxActual)*0.04;
     const mx=mxActual+44;
     cosas.forEach(c=>{
-      if(c.pegoM||c.t==='lata')return;
+      if(c.pegoM||c.t==='letra')return;
       const dist=c.x-mx;
       if(c.t==='obs'&&dist>65&&dist<120&&pyM===0){c.pegoM=true;vyM=-11;}
       if(c.t==='alto'&&dist>40&&dist<95){c.pegoM=true;agachadoM=38;}
@@ -303,39 +381,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if(agachadoM>0)agachadoM--;
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
     dibujar(frame%36<18?imgMordida:imgMordidaPush,mxActual,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
-    // Pulpito, en turbo avanza hacia el tren
     if(turbo)turbo++;
     const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
     dibujar(frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.shadowBlur=0;
     if(turbo&&px>=W-215){turbo=0;alcanzarVagon();return;}
-    // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-60);
     cosas.forEach(c=>{
       c.x-=era.vel+(turbo?3:0);
       ctx.globalAlpha=1;
       dibujarCosa(c);
       const cerca=Math.abs(c.x-px)<34;
-      if(cerca&&c.t==='lata'&&Math.abs(c.y-pyy)<52){
-        c.x=-99;bote++;pintarBote();playSpray();
-        if(bote>=3){turbo=1;setMsg('¡TURBO! Alcanza el vagón, no choques');}
+      if(cerca&&c.t==='letra'&&Math.abs(c.y-(pyy-54))<60){
+        c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
+        if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego){
         c.pego=true;
-        if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
+        if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
       if(cerca&&c.t==='alto'&&!agachado&&py>-78&&!c.pego){
         c.pego=true;
-        if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
+        if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
     });
     if(corriendo)requestAnimationFrame(loopRunner);
   }
+
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
@@ -378,9 +455,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function setTrack(i){
     if(!unlockedTracks.includes(i)){ setMsg("🔒 Esa pista está bloqueada. Cómprala con 15 tinta."); return; }
-    currentTrack = i; noteIdx = 0;
+    currentTrack = i; noteIdx = 0; musicOn = true; pintarMusic();
     setMsg("🎵 Pista: " + TRACKS[i].name);
-    if(musicOn){ clearInterval(musicTimer); startMusicTimer(); }
+    playTrack();
   }
 
   function throwSplat(){
@@ -400,9 +477,10 @@ document.addEventListener('DOMContentLoaded', () => {
     while(good < val.length && val[good] === current.code[good]) good++;
     const pct = Math.min(100, (good / current.code.length)*100);
     paintGraffitiByLevel(pct, good);
+    pintarPrevia(pct);
     el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
     if(val.length>0){
-      if(val.length > lastThrowLen && good === val.length){ throwSplat(); playSpray(); }
+      if(val.length > lastThrowLen && good === val.length) throwSplat();
       lastThrowLen = val.length;
       if(isLetterLevel()){
         el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; });
@@ -434,8 +512,9 @@ document.addEventListener('DOMContentLoaded', () => {
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
 
- function gameOverByMordida(){
+  function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
+    corriendo=false; cerrarPopup();
     el.input.disabled = true;
     el.paint.style.display = "block";
     el.paint.style.background = "#ff2d55";
@@ -472,12 +551,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!isLetterLevel()){
         el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
       }
+      pintarPrevia(100);
       throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
       playSpray();
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
       el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
       setTimeout(()=>{
+        cerrarPopup();
         if(exIdx >= 25){
           if(!done.includes(LEVELS[idx].id)) done.push(LEVELS[idx].id);
           setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25.`); save(); update();
@@ -486,7 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else { idx++; exIdx=0; lives=3; distance=30; save(); render(); }
           },1200);
         } else render();
-      },500);
+      },700);
     } else {
       if(shieldActive()){
         setMsg("🛡️ ¡Escudo te salvó! MORDIDA no se acerca.");
@@ -515,6 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!confirm("¿Seguro que quieres borrar todo tu progreso y empezar de cero?")) return;
     ['inkto_idx','inkto_ex','inkto_ink','inkto_done','inkto_tracks'].forEach(k=>localStorage.removeItem(k));
     idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30; unlockedTracks=[0]; currentTrack=0;
+    cerrarPopup();
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
   // ---------- MÚSICA MP3 - 4 PISTAS ----------
@@ -524,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { name:"Night Theme", src:"music/night-theme.mp3" },
     { name:"Graffiti Theme", src:"music/graffiti-theme.mp3" },
   ];
-  let musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0;
+  let musicOn=true, sfxOn=true, noteIdx=0, lastSpray=0, sprayT=0;
   const musicAudio = new Audio();
   musicAudio.loop = true;
   musicAudio.preload = 'auto';
@@ -532,7 +614,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const sprayAudio = new Audio('music/spray.mp3');
   sprayAudio.preload = 'auto';
   sprayAudio.volume = 0.8;
-  function ensureAudio(){ return true; }
+  function ensureAudio(){
+    if(musicOn && musicAudio.paused && !pausado){
+      if(musicAudio.src && musicAudio.src.includes(TRACKS[currentTrack].src)) musicAudio.play().catch(()=>{});
+      else playTrack();
+    }
+    return true;
+  }
   function playSpray(){
     try{
       if(!sfxOn) return;
@@ -548,13 +636,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function playTrack(){
     musicAudio.src = TRACKS[currentTrack].src;
     musicAudio.currentTime = 0;
+    musicAudio.volume = 0.55;
     musicAudio.play().catch(()=>{});
   }
-function startMusicTimer(){ playTrack(); }
+  function pintarMusic(){
+    if(el.btnMusic){ el.btnMusic.textContent = musicOn ? "🔊 MÚSICA: ON" : "🔇 MÚSICA: OFF"; el.btnMusic.classList.toggle('off', !musicOn); }
+  }
   function toggleMusic(){
     musicOn=!musicOn;
+    pintarMusic();
     if(musicOn){
-      el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
       musicAudio.onerror=()=>setMsg('🔇 No cargó el archivo: '+TRACKS[currentTrack].src);
       if(!musicAudio.src || !musicAudio.src.includes(TRACKS[currentTrack].src)){
         musicAudio.src=TRACKS[currentTrack].src;
@@ -563,8 +654,9 @@ function startMusicTimer(){ playTrack(); }
       musicAudio.volume=0.55;
       const p=musicAudio.play();
       if(p)p.catch(err=>setMsg('🔇 No sonó ('+err.name+'): '+TRACKS[currentTrack].src));
-    } else { musicAudio.pause(); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
+    } else { musicAudio.pause(); }
   }
+  pintarMusic();
   function pintarSfx(){
     if(el.btnSfx){ el.btnSfx.textContent = sfxOn ? "🔊 SONIDO: ON" : "🔇 SONIDO: OFF"; el.btnSfx.classList.toggle('off', !sfxOn); }
   }
@@ -580,7 +672,7 @@ function startMusicTimer(){ playTrack(); }
     if(e.key==='Enter'){ check(); return; }
     if((e.ctrlKey||e.metaKey) && ['v','c','x'].includes(e.key.toLowerCase())){ e.preventDefault(); setMsg("🚫 ¡Anticheat! Tipea, no pegues."); }
   });
-const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
+  const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
   el.input.addEventListener('paste',block); el.input.addEventListener('copy',block);
   el.input.addEventListener('cut',(e)=>e.preventDefault()); el.input.addEventListener('drop',(e)=>e.preventDefault());
   el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
@@ -588,9 +680,9 @@ const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes 
   el.btnMusic.addEventListener('click',toggleMusic);
   if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
-  document.addEventListener('pointerdown', ()=>{ ensureAudio(); });
-  document.addEventListener('touchstart', ()=>{ ensureAudio(); }, { passive:true });
-  document.addEventListener('keydown', ()=>{ ensureAudio(); });
+  document.addEventListener('pointerdown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
+  document.addEventListener('touchstart', e=>{ if(e.target!==el.btnMusic) ensureAudio(); }, { passive:true });
+  document.addEventListener('keydown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
   window.testSpray=playSpray; window.toggleSfx=toggleSfx;
