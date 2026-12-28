@@ -455,6 +455,26 @@ function dibujarCosa(c){
     });
     if(corriendo)requestAnimationFrame(loopRunner);
   }
+  
+    function renderShop(){
+    let shop = $('inktoShop');
+    if(!shop){
+      shop = document.createElement('div');
+      shop.id = 'inktoShop';
+      shop.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      $('shopMenu').appendChild(shop);
+    }
+    const trackBtns = TRACKS.map((t,i)=>{
+      if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
+      const unlocked = unlockedTracks.includes(i);
+      return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · 15 tinta`}</button>`;
+    }).join('');
+    shop.innerHTML = `
+      <button onclick="buyShield()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#0ea5e9;color:white">🛡️ Escudo 10 tinta ${shieldActive()?'· ACTIVO':''}</button>
+      <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
+      ${trackBtns}
+    `;
+  }
   function toggleTienda(){
     const m=$('shopMenu');
     m.style.display = m.style.display==='none' ? 'block' : 'none';
@@ -469,9 +489,9 @@ function dibujarCosa(c){
   }
   function buyLife(){
     if(lives >= 4){ setMsg("❤️ Ya tienes el máximo de 4 vidas."); return; }
-    if(ink < 15){ setMsg("❤️ Te faltan tinta. Necesitas 15, tienes " + ink); return; }
-    ink -= 15; lives = Math.min(4, lives + 1); save(); update(); renderShop();
-    setMsg("❤️ ¡+1 vida! Ahora tienes " + lives + " vidas.");
+    if(ink < 15){ setMsg("❌ Te faltan tinta. Necesitas 15, tienes " + ink); return; }
+    ink -= 15; lives = Math.min(4, lives + 1); sincronizarDistancia(); save(); update(); renderShop();
+    setMsg("❤️ ¡+1 vida! Ahora tienes " + lives + " vidas, Mordida se aleja.");
   }
   function buyTrack(i){
     if(unlockedTracks.includes(i)){ setTrack(i); return; }
