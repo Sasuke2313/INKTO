@@ -187,7 +187,7 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   // Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
-  function dibujarCosa(c){
+function dibujarCosa(c){
     ctx.save();ctx.translate(c.x,c.y);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';
     if(c.t==='lata'){
@@ -211,13 +211,19 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
       ctx.moveTo(0,-30);ctx.lineTo(16,8);ctx.lineTo(-16,8);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle='#fff';ctx.fillRect(-9,-12,18,7);
       ctx.fillStyle='#c2410c';ctx.fillRect(-20,8,40,6);
-    }else{
-      ctx.strokeStyle='#475569';ctx.lineWidth=4;
-      ctx.beginPath();ctx.moveTo(-26,-70);ctx.lineTo(-26,-18);ctx.moveTo(26,-70);ctx.lineTo(26,-18);ctx.stroke();
-      ctx.fillStyle='#facc15';ctx.beginPath();ctx.roundRect(-34,-20,68,30,6);ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=3;ctx.stroke();
-      ctx.fillStyle='#111827';ctx.font='bold 20px sans-serif';ctx.textAlign='center';
-      ctx.fillText('!',0,3);
+    }else{ // ave, pa agacharse
+      const ala=Math.sin(frame/4)*10;
+      ctx.fillStyle='#38bdf8';
+      ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(-18,-6,9,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#2563eb';
+      ctx.beginPath();ctx.moveTo(-2,-4);ctx.quadraticCurveTo(8,-22-ala,24,-14-ala);ctx.quadraticCurveTo(10,-2,2,4);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#f59e0b';
+      ctx.beginPath();ctx.moveTo(-26,-8);ctx.lineTo(-38,-4);ctx.lineTo(-26,-1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-20,-8,3.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(-21,-8,1.8,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(-4,11);ctx.lineTo(-6,18);ctx.moveTo(4,11);ctx.lineTo(2,18);ctx.stroke();
     }
     ctx.restore();
   }
@@ -240,7 +246,7 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
       spawn=100+Math.random()*70;
       const tipo=Math.random();
       if(tipo<0.55)cosas.push({t:'obs',x:W,y:suelo-6,e:['piedra','caja','cono'][Math.floor(Math.random()*3)]});
-      else cosas.push({t:'alto',x:W,y:suelo-58,e:'letrero'});
+      else cosas.push({t:'alto',x:W,y:suelo-58,e:'ave'});
     }
     ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
@@ -250,9 +256,19 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     ctx.fillStyle='#ffffff';
     // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
-    // MORDIDA detrás según distancia
+   // MORDIDA detrás según distancia, con IA básica
+    if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;}
+    const mx=distance*0.55+44;
+    cosas.forEach(c=>{
+      if(c.pegoM||c.t==='lata')return;
+      const dist=c.x-mx;
+      if(c.t==='obs'&&dist>40&&dist<85&&pyM===0){c.pegoM=true;vyM=-11.5;}
+      if(c.t==='alto'&&dist>40&&dist<95){c.pegoM=true;agachadoM=38;}
+    });
+    vyM+=0.7;pyM=Math.min(0,pyM+vyM);if(pyM===0)vyM=0;
+    if(agachadoM>0)agachadoM--;
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
-    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo-108+Math.abs(Math.sin(frame/6))*-3,88,115);
+    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
     // Pulpito, en turbo avanza hacia el tren
     if(turbo)turbo++;
     const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
