@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { id:9, world:"WRITER", title:"9: Margin", mission:"Sepáralo. 25 ejercicios.", make:stepLevel("margin","#eb3b5a","AIRE") },
     { id:10, world:"WRITER", title:"10: Padding", mission:"Aire adentro. 25 ejercicios.", make:stepLevel("padding","#f7b731","PADDING") },
     { id:11, world:"WRITER", title:"11: Jefe Color", mission:"Jefe: 25 colores rápidos.", make:colorLevel("color","JEFE") },
-    { id:12, world:"LEYENDA", title:"12: JEFE FINAL", mission:"Jefe final contra MORDIDA MARTILLO. 25 tamaños.", make:(i)=>{ const s = 40 + (i % 4) * 10; return { code:`font-size: ${s}px;`, paint:"#c084fc", graffiti:"LEYENDA", hint:`font-size: ${s}px;` }; } },
+    { id:12, world:"LEYENDA", title:"12: JEFE FINAL", mission:"Jefe final contra MORDIDA . 25 tamaños.", make:(i)=>{ const s = 40 + (i % 4) * 10; return { code:`font-size: ${s}px;`, paint:"#c084fc", graffiti:"LEYENDA", hint:`font-size: ${s}px;` }; } },
   ];
 
   const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
@@ -157,22 +157,32 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     requestAnimationFrame(loopRunner);
   }
 
-  // Controles: espacio/click brinca, flecha abajo se agacha
-  function brincar(){ if(corriendo && py===0) vy=-13; }
-  function agachar(){ if(corriendo) agachado=22; }
+  // Controles tipo Dino: mantener abajo = agachado siempre, abajo en el aire = cae rápido
+  let abajo=false;
+  function brincar(){ if(corriendo && py===0 && !abajo) vy=-13; }
+  function agachar(){ if(corriendo) abajo=true; }
+  function soltarAbajo(){ abajo=false; agachado=0; }
 
   document.addEventListener('keydown',e=>{
     if(!corriendo) return;
-    if(e.code==='Space'){ e.preventDefault(); brincar(); }
-    if(e.key==='ArrowDown'){ e.preventDefault(); agachar(); }
+    if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'){ e.preventDefault(); if(!e.repeat)brincar(); }
+    if(e.key==='ArrowDown'||e.key==='s'){ e.preventDefault(); agachar(); }
+  });
+  document.addEventListener('keyup',e=>{
+    if(e.key==='ArrowDown'||e.key==='s') soltarAbajo();
   });
   let toqueY=null;
   cv.addEventListener('pointerdown',e=>{ toqueY=e.clientY; });
+  cv.addEventListener('pointermove',e=>{
+    if(toqueY!==null && e.clientY-toqueY>30) agachar();
+  });
   cv.addEventListener('pointerup',e=>{
     if(toqueY===null) return;
-    if(e.clientY-toqueY>30) agachar(); else brincar();
+    if(!abajo && Math.abs(e.clientY-toqueY)<=30) brincar();
+    soltarAbajo();
     toqueY=null;
   });
+  cv.addEventListener('pointercancel',()=>{ soltarAbajo(); toqueY=null; });
   // Pinta bote en HUD
   function pintarBote(){
     $('bote').textContent='🫙 bote: '+'●'.repeat(bote)+'○'.repeat(3-bote);
@@ -236,7 +246,7 @@ function dibujarCosa(c){
     if(typeof turbo==='undefined')turbo=0;
     if(typeof lataT==='undefined')lataT=900;
     vy+=0.7;py=Math.min(0,py+vy);if(py===0)vy=0;
-    if(agachado>0)agachado--;
+    if(abajo){agachado=2;if(py<0)vy+=1.8;}else if(agachado>0)agachado--;
     // Lata: primera a los 15s, luego cada 18-25s
     if(--lataT<=0&&!turbo){
       lataT=1080+Math.random()*420;
@@ -256,19 +266,20 @@ function dibujarCosa(c){
     ctx.fillStyle='#ffffff';
     // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
-   // MORDIDA detrás según distancia, con IA básica
-    if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;}
-    const mx=distance*0.55+44;
+// MORDIDA detrás según distancia, con IA básica
+    if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=distance*1.4;}
+    mxActual+=(distance*1.4-mxActual)*0.04;
+    const mx=mxActual+44;
     cosas.forEach(c=>{
       if(c.pegoM||c.t==='lata')return;
       const dist=c.x-mx;
-      if(c.t==='obs'&&dist>40&&dist<85&&pyM===0){c.pegoM=true;vyM=-11.5;}
+      if(c.t==='obs'&&dist>55&&dist<105&&pyM===0){c.pegoM=true;vyM=-12.5;}
       if(c.t==='alto'&&dist>40&&dist<95){c.pegoM=true;agachadoM=38;}
     });
     vyM+=0.7;pyM=Math.min(0,pyM+vyM);if(pyM===0)vyM=0;
     if(agachadoM>0)agachadoM--;
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
-    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
+    dibujar(frame%36<18?imgMordida:imgMordidaPush,mxActual,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
     // Pulpito, en turbo avanza hacia el tren
     if(turbo)turbo++;
     const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
