@@ -210,10 +210,13 @@ ctx.clearRect(0,0,W,H);
     // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
-    dibujar(imgMordidaPush,distance*0.55,suelo-68,78,78);
+    ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
+    dibujar(imgMordidaPush,distance*0.55,suelo-108,88,115);
     // Pulpito
-    const px=210,pyy=suelo+py;
-    dibujar(imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
+    const px=230,pyy=suelo+py;
+    ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
+    dibujar(imgInktoPush,px-44,pyy-(agachado?62:108),88,agachado?70:115);
+    ctx.shadowBlur=0;
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
