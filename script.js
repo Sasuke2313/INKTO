@@ -142,7 +142,8 @@ const el = {
   const imgCaja=new Image(); imgCaja.src='imagenes/caja.png';
   const imgLlanta=new Image(); imgLlanta.src='imagenes/llanta.png';
   const imgMurcielago=new Image(); imgMurcielago.src='imagenes/murcielago.png';
-   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
+  const imgTren=$('trainImg');
+  let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let murcielagos=0,cosasCount=0;
   let banco=[],letraT=50,turbo=0;
   let pausado=false,pausaDibujada=false;
@@ -306,7 +307,7 @@ function dibujarCosa(c){
     ctx.save();ctx.translate(c.x,c.y);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';
     if(c.t==='letra'){
-      ctx.shadowColor=current.paint;ctx.shadowBlur=14;
+      ctx.shadowColor=current.paint;ctx.shadowBlur=6;
       ctx.fillStyle=current.paint;
       ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.shadowBlur=0;
@@ -314,7 +315,7 @@ function dibujarCosa(c){
       ctx.fillText(c.ch.toUpperCase(),0,1);
       ctx.textAlign='left';ctx.textBaseline='alphabetic';
     }else if(c.e==='splat'){
-      ctx.shadowColor='#a855f7';ctx.shadowBlur=14;
+      ctx.shadowColor='#a855f7';ctx.shadowBlur=6;
       ctx.font='38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText('🫟',0,0);
       ctx.shadowBlur=0;
@@ -336,7 +337,6 @@ function dibujarCosa(c){
     distance=Math.min(85,distance+30);update();
     setMsg('¡MODO CAZA! Aguanta 9 segundos sin fallar');
   }
-
   // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
@@ -375,7 +375,7 @@ function dibujarCosa(c){
         else{
           murcielagos++;
           const arriba=(murcielagos%5===4||murcielagos%5===0); // 3 como la foto, 2 arriba pa agacharte a huevo
-          cosas.push({t:'alto',x:W+40,y:arriba?suelo-82:suelo-58,e:'murcielago'});
+          cosas.push({t:'alto',x:W+40,y:arriba?suelo-82:suelo-58,e:'murcielago',arriba:arriba});
         }
       }
     }
@@ -384,7 +384,7 @@ function dibujarCosa(c){
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     ctx.fillStyle='#ffffff';
-    dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
+    dibujar(imgTren,W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=distance*1.4;}
     mxActual+=(distance*1.4-mxActual)*0.04;
     const mx=mxActual+44;
@@ -396,11 +396,11 @@ function dibujarCosa(c){
     });
     vyM+=0.5;pyM=Math.min(0,pyM+vyM);if(pyM===0)vyM=0;
     if(agachadoM>0)agachadoM--;
-    ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
+    ctx.shadowColor='#ff2d55';ctx.shadowBlur=6;
     dibujar(frame%36<18?imgMordida:imgMordidaPush,mxActual,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
     if(turbo)turbo++;
     const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
-    ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
+    ctx.shadowColor='#ff8fab';ctx.shadowBlur=6;
     dibujar(frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.shadowBlur=0;
     if(turbo&&px>=W-215){turbo=0;alcanzarVagon();return;}
@@ -431,25 +431,6 @@ function dibujarCosa(c){
       }
     });
     if(corriendo)requestAnimationFrame(loopRunner);
-  }
-  function renderShop(){
-    let shop = $('inktoShop');
-    if(!shop){
-      shop = document.createElement('div');
-      shop.id = 'inktoShop';
-      shop.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-      $('shopMenu').appendChild(shop);
-    }
-    const trackBtns = TRACKS.map((t,i)=>{
-      if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
-      const unlocked = unlockedTracks.includes(i);
-      return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · 15 tinta`}</button>`;
-    }).join('');
-    shop.innerHTML = `
-      <button onclick="buyShield()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#0ea5e9;color:white">🛡️ Escudo 10 tinta ${shieldActive()?'· ACTIVO':''}</button>
-      <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
-      ${trackBtns}
-    `;
   }
   function toggleTienda(){
     const m=$('shopMenu');
@@ -531,6 +512,7 @@ function dibujarCosa(c){
     if(shieldActive()) el.dist.textContent = "DISTANCIA: 🛡️ ESCUDO ACTIVO";
     else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
     el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,4-lives));
+  const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,4-lives));
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
