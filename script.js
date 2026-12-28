@@ -128,20 +128,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ===== Runner: persecución por épocas ===== */
   const ERAS=[
-    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',vel:3,obs:['🪨','🪵','🛢️']},
-    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',vel:4,obs:['🪨','🚧','💡']},
-    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',vel:5,obs:['🚧','🧳','🪨']},
-    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',vel:6,obs:['🚧','📦','🛢️']},
-    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',vel:7.5,obs:['📦','🚧','🪨']}
+    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',img:'imagenes/tren-vapor.png',vel:3,obs:['🪨','🪵','🛢️']},
+    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',img:'imagenes/tren-tranvia.png',vel:4,obs:['🪨','🚧','💡']},
+    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',img:'imagenes/tren-metro.png',vel:5,obs:['🚧','🧳','🪨']},
+    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',img:'imagenes/tren-neon.png',vel:6,obs:['🚧','📦','🛢️']},
+    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',img:'imagenes/tren-bala.png',vel:7.5,obs:['📦','🚧','🪨']}
   ];
   const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0;
-
   // Arranca la persecución
   function iniciarRunner(){
     const era=eraDe();
     el.scene.dataset.era=era.id;
+    $('trainImg').src=era.img;
     el.scene.classList.add('corriendo');
     cv.width=el.scene.clientWidth;cv.height=320;
     corriendo=true;bote=0;py=0;vy=0;cosas=[];spawn=0;
@@ -150,6 +150,24 @@ document.addEventListener('DOMContentLoaded', () => {
     setMsg(era.nombre+': junta 3 latas pa alcanzar el vagón');
     requestAnimationFrame(loopRunner);
   }
+
+  // Controles: espacio/click brinca, flecha abajo se agacha
+  function brincar(){ if(corriendo && py===0) vy=-13; }
+  function agachar(){ if(corriendo && py===0) agachado=18; }
+
+  document.addEventListener('keydown',e=>{
+    if(!corriendo) return;
+    if(e.code==='Space'){ e.preventDefault(); brincar(); }
+    if(e.key==='ArrowDown'){ e.preventDefault(); agachar(); }
+  });
+
+  let toqueY=null;
+  cv.addEventListener('pointerdown',e=>{ toqueY=e.clientY; });
+  cv.addEventListener('pointerup',e=>{
+    if(toqueY===null) return;
+    if(e.clientY-toqueY>30) agachar(); else brincar();
+    toqueY=null;
+  });
   // Pinta bote en HUD
   function pintarBote(){
     $('bote').textContent='🫙 bote: '+'●'.repeat(bote)+'○'.repeat(3-bote);
@@ -497,7 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
       noteIdx=0; startMusicTimer();
     } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
-  function toggleSfx(){
+function toggleSfx(){
     sfxOn=!sfxOn;
     if(el.btnSfx){ el.btnSfx.textContent = sfxOn ? "🔊 SONIDO: ON" : "🔇 SONIDO: OFF"; el.btnSfx.classList.toggle('off', !sfxOn); }
     if(sfxOn) playSpray();
@@ -523,11 +541,11 @@ document.addEventListener('DOMContentLoaded', () => {
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
   window.testSpray=playSpray; window.toggleSfx=toggleSfx;
 
-  ['inkto.png','inkto-push.png','mordida.png','mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
+  ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
     const t = Date.now() % 800 < 400;
-    if(el.inkto) el.inkto.src = t ? 'inkto.png' : 'inkto-push.png';
-    if(el.shark) el.shark.src = t ? 'mordida.png' : 'mordida-push.png';
+    if(el.inkto) el.inkto.src = t ? 'imagenes/inkto.png' : 'imagenes/inkto-push.png';
+    if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
   },400);
 
   render();
