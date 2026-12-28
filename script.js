@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
     localStorage.setItem('inkto_tracks',JSON.stringify(unlockedTracks));
   };
-  const setMsg = (t) => el.msg.textContent = t;
+  const setMsg = (t) => { el.msg.textContent = t; const r=$('runnerMsg'); if(r) r.textContent=t; };
   const shieldActive = () => Date.now() < shieldUntil;
   const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
   const palabra = () => current.code.replace(' ','');
@@ -412,15 +412,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if(corriendo)requestAnimationFrame(loopRunner);
   }
-
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
       shop = document.createElement('div');
       shop.id = 'inktoShop';
-      shop.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
-      const panel = document.querySelector('.panel') || document.querySelector('.card');
-      if(panel) panel.appendChild(shop);
+      shop.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      $('shopMenu').appendChild(shop);
     }
     const trackBtns = TRACKS.map((t,i)=>{
       if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
@@ -432,6 +430,11 @@ document.addEventListener('DOMContentLoaded', () => {
       <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
       ${trackBtns}
     `;
+  }
+  function toggleTienda(){
+    const m=$('shopMenu');
+    m.style.display = m.style.display==='none' ? 'block' : 'none';
+    renderShop();
   }
   function buyShield(){
     if(shieldActive()){ setMsg("🛡️ Ya tienes escudo activo."); return; }
@@ -680,6 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
   el.btnMusic.addEventListener('click',toggleMusic);
   if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
+  $('btnTienda').addEventListener('click',toggleTienda);
   document.addEventListener('pointerdown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
   document.addEventListener('touchstart', e=>{ if(e.target!==el.btnMusic) ensureAudio(); }, { passive:true });
   document.addEventListener('keydown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
