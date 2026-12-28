@@ -65,7 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const setMsg = (t) => el.msg.textContent = t;
   const shieldActive = () => Date.now() < shieldUntil;
   const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
-
   function paintGraffitiByLevel(pct, good){
     const L = LEVELS[idx];
     const text = current.graffiti;
@@ -104,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
-    el.scene.dataset.theme = THEMES[idx % 6];
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
@@ -125,8 +123,113 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
-    update(); renderShop(); el.input.focus();
+    update(); renderShop(); iniciarRunner();
   }
+
+  /* ===== Runner: persecución por épocas ===== */
+  const ERAS=[
+    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',vel:3,obs:['🪨','🪵','🛢️']},
+    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',vel:4,obs:['🪨','🚧','💡']},
+    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',vel:5,obs:['🚧','🧳','🪨']},
+    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',vel:6,obs:['🚧','📦','🛢️']},
+    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',vel:7.5,obs:['📦','🚧','🪨']}
+  ];
+  const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
+  const cv=$('runner'),ctx=cv.getContext('2d');
+  let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0;
+
+  // Arranca la persecución
+  function iniciarRunner(){
+    const era=eraDe();
+    el.scene.dataset.era=era.id;
+    el.scene.classList.add('corriendo');
+    cv.width=el.scene.clientWidth;cv.height=320;
+    corriendo=true;bote=0;py=0;vy=0;cosas=[];spawn=0;
+    el.input.disabled=true;
+    pintarBote();
+    setMsg(era.nombre+': junta 3 latas pa alcanzar el vagón');
+    requestAnimationFrame(loopRunner);
+  }
+  // Pinta bote en HUD
+  function pintarBote(){
+    $('bote').textContent='🫙 bote: '+'●'.repeat(bote)+'○'.repeat(3-bote);
+  }
+  // Llegaste al vagón
+  function alcanzarVagon(){
+    corriendo=false;
+    el.scene.classList.remove('corriendo');
+    el.input.disabled=false;el.input.focus();
+    setMsg('🎨 ¡Lo alcanzaste! Pinta el vagón');
+  }
+  // Brinca si está suelo
+  function brincar(){ if(py===0&&corriendo) vy=-13; }
+  // Se agacha un rato
+  function agacharse(){ if(corriendo) agachado=22; }
+
+  // Loop de la persecución
+  function loopRunner(){
+    if(!corriendo) return;
+    const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
+    frame++;
+    vy+=0.7;py=Math.min(0,py+vy);if(py===0)vy=0;
+    if(agachado>0)agachado--;
+    if(--spawn<=0){
+      spawn=55+Math.random()*50;
+      const tipo=Math.random();
+      if(tipo<0.45)for(let i=0;i<3;i++)cosas.push({t:'lata',x:W+i*34,y:suelo-(Math.random()<0.5?8:64)});
+      else if(tipo<0.75)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
+      else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
+    }
+    ctx.clearRect(0,0,W,H);
+    ctx.font='28px serif';
+    // Vías moviéndose
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
+    for(let x=-(frame*era.vel%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
+    // Tren adelante, escapándose
+    ctx.font='64px serif';ctx.fillText(era.tren,W-92,suelo+8+Math.sin(frame/6)*2);
+    // MORDIDA detrás según distancia
+    ctx.font='52px serif';ctx.fillText('🦈',-10+distance*0.55,suelo+10);
+    // Pulpito
+    const px=110,pyy=suelo+py;
+    ctx.font=(agachado?'30px':'44px')+' serif';
+    ctx.fillText('🐙',px,pyy+(agachado?14:6));
+    // Cosas que vienen
+    cosas=cosas.filter(c=>c.x>-50);
+    cosas.forEach(c=>{
+      c.x-=era.vel;
+      ctx.font='30px serif';
+      ctx.fillText(c.t==='lata'?'🧴':c.e,c.x,c.y+24);
+      const cerca=Math.abs(c.x-px)<30;
+      if(cerca&&c.t==='lata'&&Math.abs(c.y-pyy)<52){
+        c.x=-99;bote++;pintarBote();playSpray();
+        if(bote>=3)alcanzarVagon();
+      }
+      if(cerca&&c.t==='obs'&&py>-26&&!c.pego){
+        c.pego=true;distance=Math.min(100,distance+12);update();
+        setMsg('💥 ¡Te tropezaste! MORDIDA se acerca');
+        if(distance>=100){corriendo=false;gameOverByMordida();}
+      }
+      if(cerca&&c.t==='alto'&&!agachado&&py===0&&!c.pego){
+        c.pego=true;distance=Math.min(100,distance+12);update();
+        setMsg('💥 ¡Era pa agacharte! Desliza ⬇');
+        if(distance>=100){corriendo=false;gameOverByMordida();}
+      }
+    });
+    if(corriendo)requestAnimationFrame(loopRunner);
+  }
+
+  let toqueY=null;
+  cv.addEventListener('touchstart',e=>{toqueY=e.touches[0].clientY;},{passive:true});
+  cv.addEventListener('touchend',e=>{
+    const dy=e.changedTouches[0].clientY-toqueY;
+    if(dy>28)agacharse();else brincar();
+  },{passive:true});
+  cv.addEventListener('mousedown',brincar);
+  document.addEventListener('keydown',e=>{
+    if(!corriendo)return;
+    if(e.key==='ArrowUp'||e.key===' '){e.preventDefault();brincar();}
+    if(e.key==='ArrowDown'){e.preventDefault();agacharse();}
+  });
 
   function renderShop(){
     let shop = $('inktoShop');
