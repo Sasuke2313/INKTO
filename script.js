@@ -123,7 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
-    update(); renderShop(); iniciarRunner();
+    update(); renderShop();
+    if(exIdx===0) iniciarRunner(); else el.input.disabled=false;
   }
 /* ===== Runner: persecución por épocas ===== */
   const ERAS=[
@@ -185,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
-  // Loop de la persecución
+// Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
     const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
@@ -195,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(--spawn<=0){
       spawn=55+Math.random()*50;
       const tipo=Math.random();
-      if(tipo<0.45)for(let i=0;i<3;i++)cosas.push({t:'lata',x:W+i*34,y:suelo-(Math.random()<0.5?8:64)});
+      if(tipo<0.45)cosas.push({t:'lata',x:W,y:suelo-(Math.random()<0.5?8:64)});
       else if(tipo<0.75)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
       else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
     }
