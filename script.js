@@ -125,8 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.inkto.classList.remove('pintando');
     update(); renderShop(); iniciarRunner();
   }
-
-  /* ===== Runner: persecución por épocas ===== */
+/* ===== Runner: persecución por épocas ===== */
   const ERAS=[
     {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',img:'imagenes/tren-vapor.png',vel:3,obs:['🪨','🪵','🛢️']},
     {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',img:'imagenes/tren-tranvia.png',vel:4,obs:['🪨','🚧','💡']},
@@ -153,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Controles: espacio/click brinca, flecha abajo se agacha
   function brincar(){ if(corriendo && py===0) vy=-13; }
-  function agachar(){ if(corriendo && py===0) agachado=18; }
+  function agachar(){ if(corriendo) agachado=22; }
 
   document.addEventListener('keydown',e=>{
     if(!corriendo) return;
@@ -179,10 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
     el.input.disabled=false;el.input.focus();
     setMsg('🎨 ¡Lo alcanzaste! Pinta el vagón');
   }
-  // Brinca si está suelo
-  function brincar(){ if(py===0&&corriendo) vy=-13; }
-  // Se agacha un rato
-  function agacharse(){ if(corriendo) agachado=22; }
 
   // Loop de la persecución
   function loopRunner(){
@@ -235,7 +230,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if(corriendo)requestAnimationFrame(loopRunner);
   }
-
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
