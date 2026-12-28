@@ -264,6 +264,18 @@ function dibujarCosa(c){
 // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
+    if(pausado){
+      if(!pausaDibujada){
+        pausaDibujada=true;
+        ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,cv.width,cv.height);
+        ctx.fillStyle='#fff';ctx.font='900 42px sans-serif';ctx.textAlign='center';
+        ctx.fillText('⏸️ PAUSA',cv.width/2,cv.height/2);
+        ctx.font='700 16px sans-serif';
+        ctx.fillText('Toca ▶️ o presiona P pa seguir',cv.width/2,cv.height/2+34);
+        ctx.textAlign='left';
+      }
+      requestAnimationFrame(loopRunner);return;
+    }
     const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
     if(typeof turbo==='undefined')turbo=0;
@@ -550,13 +562,19 @@ function dibujarCosa(c){
     musicAudio.currentTime = 0;
     musicAudio.play().catch(()=>{});
   }
-  function startMusicTimer(){ playTrack(); }
+function startMusicTimer(){ playTrack(); }
   function toggleMusic(){
     musicOn=!musicOn;
     if(musicOn){
       el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
-      if(musicAudio.src && musicAudio.src.includes(TRACKS[currentTrack].src)) musicAudio.play().catch(()=>{});
-      else playTrack();
+      musicAudio.onerror=()=>setMsg('🔇 No cargó el archivo: '+TRACKS[currentTrack].src);
+      if(!musicAudio.src || !musicAudio.src.includes(TRACKS[currentTrack].src)){
+        musicAudio.src=TRACKS[currentTrack].src;
+        musicAudio.load();
+      }
+      musicAudio.volume=0.55;
+      const p=musicAudio.play();
+      if(p)p.catch(err=>setMsg('🔇 No sonó ('+err.name+'): '+TRACKS[currentTrack].src));
     } else { musicAudio.pause(); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
 function toggleSfx(){
