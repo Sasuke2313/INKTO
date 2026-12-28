@@ -4,16 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div class="top">
-  <div class="logo"><b>INKTO <span>• MORADO</span></b><div class="pill">🎨 <span id="inkCount">0</span> tinta</div></div>
+  <div class="logo"><b>INKTO <span>• MORADO</span></b></div>
   <div class="top-controls">
     <button id="btnMusic" type="button">🔊 MÚSICA: ON</button>
-    <button id="btnSfx" type="button">🔊 SONIDO: ON</button>
-    <button type="button" onclick="showMap()">🗺️ NIVELES</button>
-    <button id="btnTienda" type="button">🖌️ TIENDA</button>
+    <button type="button" onclick="showMap()">🛤️ NIVELES</button>
+    <button id="btnTienda" type="button">🖌️ TIENDA · 🎨 <span id="inkCount">0</span> tinta</button>
     <button id="btnReset" type="button">🔄 RESET</button>
   </div>
   <div id="shopMenu" style="display:none"></div>
@@ -78,6 +77,6 @@
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=12"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>
