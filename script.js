@@ -48,13 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentTrack = 0;
   let modoPopup = 'typing';
 
-  const el = {
+const el = {
     input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
     target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
     ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
     lives:$('lives'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
     caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
-    btnMusic:$('btnMusic'), btnSfx:$('btnSfx'), btnReset:$('btnReset'),
+    btnMusic:$('btnMusic'), btnReset:$('btnReset'),
     banco:$('banco'), popup:$('popupPintar'), preview:$('previewPaint'), modoZona:$('modoZona'),
     manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
   };
@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const imgMurcielago=new Image(); imgMurcielago.src='imagenes/murcielago.png';
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let banco=[],letraT=50,turbo=0;
+  let murcielagos=0,cosasCount=0;
   let pausado=false,pausaDibujada=false;
   const btnPausa=document.createElement('button');
   btnPausa.textContent='⏸️';
@@ -345,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       requestAnimationFrame(loopRunner);return;
     }
-    const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
+  const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
     if(cazaT>0&&--cazaT===0){distance=Math.max(15,distance-30);update();setMsg('Se cansó, MORDIDA se aleja');}
     vy+=0.5;py=Math.min(0,py+vy);if(py===0)vy=0;
@@ -358,9 +359,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if(--spawn<=0){
       const hueco=340-era.vel*18+Math.random()*220;
       spawn=Math.max(48,hueco/(era.vel+(turbo?3:0)));
-      const tipo=Math.random();
-      if(tipo<0.65)cosas.push({t:'obs',x:W+40,y:suelo-6,e:Math.random()<0.5?'caja':'llanta'});
-      else cosas.push({t:'alto',x:W+40,y:suelo-58,e:'murcielago'});
+      cosasCount++;
+      // 🫟 cada 8 cosas: +1 tinta al agarrarlo
+      if(cosasCount%8===0){
+        cosas.push({t:'splat',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'splat'});
+      }else{
+        const tipo=Math.random();
+        if(tipo<0.65)cosas.push({t:'obs',x:W+40,y:suelo-6,e:Math.random()<0.5?'caja':'llanta'});
+        else{
+          murcielagos++;
+          const arriba=(murcielagos%5===4||murcielagos%5===0); // 3 como la foto, 2 arriba pa agacharte a huevo
+          cosas.push({t:'alto',x:W+40,y:arriba?suelo-82:suelo-58,e:'murcielago'});
+        }
+      }
     }
     ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
