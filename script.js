@@ -135,6 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
+  const imgInkto=new Image(); imgInkto.src='imagenes/inkto.png';
+  const imgInktoPush=new Image(); imgInktoPush.src='imagenes/inkto-push.png';
+  const imgMordida=new Image(); imgMordida.src='imagenes/mordida.png';
+  const imgMordidaPush=new Image(); imgMordidaPush.src='imagenes/mordida-push.png';
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0;
   // Arranca la persecución
   function iniciarRunner(){
@@ -194,18 +198,16 @@ document.addEventListener('DOMContentLoaded', () => {
       else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
     }
     ctx.clearRect(0,0,W,H);
-    ctx.font='28px serif';
     // Vías moviéndose
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*era.vel%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     // Tren adelante, escapándose
-    ctx.font='64px serif';ctx.fillText(era.tren,W-92,suelo+8+Math.sin(frame/6)*2);
+    ctx.drawImage($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
-    ctx.font='52px serif';ctx.fillText('🦈',-10+distance*0.55,suelo+10);
+    ctx.drawImage(frame%24<12?imgMordida:imgMordidaPush,distance*0.55,suelo-68,78,78);
     // Pulpito
     const px=110,pyy=suelo+py;
-    ctx.font=(agachado?'30px':'44px')+' serif';
-    ctx.fillText('🐙',px,pyy+(agachado?14:6));
+    ctx.drawImage(frame%24<12?imgInkto:imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
