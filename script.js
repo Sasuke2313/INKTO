@@ -238,6 +238,12 @@ function dibujarCosa(c){
     ctx.restore();
   }
 
+  function activarCaza(){
+    if(typeof cazaT!=='undefined'&&cazaT>0){corriendo=false;gameOverByMordida();return;}
+    cazaT=540;
+    distance=Math.min(85,distance+30);update();
+    setMsg('¡MODO CAZA! Aguanta 9 segundos sin fallar');
+  }
 // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
@@ -245,6 +251,8 @@ function dibujarCosa(c){
     frame++;
     if(typeof turbo==='undefined')turbo=0;
     if(typeof lataT==='undefined')lataT=900;
+    if(typeof cazaT==='undefined')cazaT=0;
+    if(cazaT>0&&--cazaT===0){distance=Math.max(15,distance-30);update();setMsg('Se cansó, MORDIDA se aleja');}
     vy+=0.7;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(abajo){agachado=2;if(py<0)vy+=1.8;}else if(agachado>0)agachado--;
     // Lata: primera a los 15s, luego cada 18-25s
@@ -301,13 +309,13 @@ function dibujarCosa(c){
       if(cerca&&c.t==='obs'&&py>-26&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
-        else{distance=Math.min(100,distance+12);update();setMsg('¡Te tropezaste! MORDIDA se acerca');}
+        else{activarCaza();}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
       if(cerca&&c.t==='alto'&&!agachado&&py===0&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
-        else{distance=Math.min(100,distance+12);update();setMsg('¡Era pa agacharte! Desliza hacia abajo');}
+        else{activarCaza();}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
     });
@@ -494,90 +502,45 @@ function dibujarCosa(c){
     idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30; unlockedTracks=[0]; currentTrack=0;
     hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
   }
-
-  // ---------- MÚSICA 8-BIT - 8 PISTAS ----------
+  // ---------- MÚSICA MP3 - 4 PISTAS ----------
   const TRACKS = [
-    { name:"Megaman 140 BPM", bpm:160, melody:[440,523,659,880,659,523,440,523,440,523,659,880,1046,880,659,523,440,523,659,880,659,523,440,349,440,523,659,880,1046,880,659,440], bass:[110,110,131,131,110,110,131,164,110,110,131,131,110,110,131,164] },
-    { name:"Mario 113 BPM", bpm:199, melody:[659,784,1046,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,880,1046,880,1046,880,784,659,880,1046,880,784,659,523,659,784], bass:[262,330,392,523,392,330,262,330,262,330,392,523,523,392,330,262] },
-    { name:"Techno 145 BPM", bpm:155, melody:[262,262,392,523,392,262,392,523,262,392,523,659,523,392,262,392,262,392,523,659,784,659,523,392,262,262,392,523,392,262,196,262], bass:[65,65,98,98,87,87,98,131,65,65,98,98,87,98,131,98] },
-    { name:"Megaman 2 - 150 BPM", bpm:150, melody:[523,659,784,1046,784,659,523,659,523,659,784,1046,1046,784,659,523,659,784,1046,784,659,523,440,523,659,784,1046,880,659,523,659,784], bass:[131,131,164,164,131,131,164,196,131,131,164,164,131,131,164,196] },
-    { name:"Castlevania 130 BPM", bpm:173, melody:[330,392,523,659,523,392,330,392,330,392,523,659,784,659,523,392,330,392,523,659,523,392,330,262,330,392,523,659,784,659,523,392], bass:[82,82,98,98,82,82,98,123,82,82,98,98,82,82,98,123] },
-    { name:"Sonic 135 BPM", bpm:166, melody:[784,880,1046,880,1046,1318,1046,880,784,880,1046,880,1046,1318,1046,880,784,880,1046,1318,1046,880,784,659,784,880,1046,880,784,659,784,880], bass:[392,392,523,523,392,392,523,659,392,392,523,523,392,392,523,659] },
-    { name:"Kirby 120 BPM", bpm:187, melody:[523,659,784,659,784,880,784,659,523,659,784,880,880,784,659,523,659,784,880,1046,880,784,659,784,880,1046,1046,880,784,659,784,659], bass:[196,262,330,392,330,262,196,262,196,262,330,392,392,330,262,196] },
-    { name:"Techno Hard 152 BPM", bpm:148, melody:[196,196,294,392,294,196,294,392,196,294,392,523,392,294,196,294,196,294,392,523,659,523,392,294,196,196,294,392,294,196,131,196], bass:[49,49,73,73,65,65,73,98,49,49,73,73,65,73,98,73] },
+    { name:"Base Theme", src:"music/base-theme.mp3" },
+    { name:"8-Bit Theme", src:"music/8-bit-theme.mp3" },
+    { name:"Night Theme", src:"music/night-theme.mp3" },
+    { name:"Graffiti Theme", src:"music/graffiti-theme.mp3" },
   ];
-  let audioCtx=null, musicTimer=null, musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0, sprayBuffer=null;
-  function ensureAudio(){
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    if(!sprayBuffer){
-      const len = Math.floor(audioCtx.sampleRate * 0.35);
-      sprayBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = sprayBuffer.getChannelData(0);
-      let last = 0;
-      for(let i=0;i<len;i++){
-        const white = Math.random()*2-1;
-        last = (last + 0.02*white) / 1.02;
-        d[i] = last * 6;
-      }
-      const fade = Math.floor(audioCtx.sampleRate * 0.04);
-      for(let i=0;i<fade;i++){
-        d[i] *= i / fade;
-        d[len-1-i] *= i / fade;
-      }
-    }
-    return audioCtx;
-  }
-  function playDrum(type){
-    if(!audioCtx) return;
-    const t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    if(type==='kick'){ o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.12); }
-    else { o.type='square'; o.frequency.value=1200; g.gain.setValueAtTime(0.05,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05); }
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.13);
-  }
-  function playNote(freq, vol=0.05, dur=0.14){
-    ensureAudio();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type="square"; o.frequency.value=freq; g.gain.value=vol;
-    o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur+0.02);
-  }
+  let musicOn=false, sfxOn=true, noteIdx=0, lastSpray=0;
+  const musicAudio = new Audio();
+  musicAudio.loop = true;
+  musicAudio.preload = 'auto';
+  musicAudio.volume = 0.55;
+  const sprayAudio = new Audio('music/spray.mp3');
+  sprayAudio.preload = 'auto';
+  sprayAudio.volume = 0.8;
+  function ensureAudio(){ return true; }
   function playSpray(){
     try{
       if(!sfxOn) return;
-      ensureAudio();
       const now = Date.now();
       if(now - lastSpray < 140) return;
       lastSpray = now;
-      const t = audioCtx.currentTime;
-      const src = audioCtx.createBufferSource(); src.buffer = sprayBuffer;
-      const f = audioCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=2200;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.30, t+0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.25);
-      src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-      src.start(t); src.stop(t+0.27);
+      sprayAudio.currentTime = 0;
+      sprayAudio.play().catch(()=>{});
     }catch(e){}
   }
-  function startMusicTimer(){
-    const track = TRACKS[currentTrack];
-    musicTimer=setInterval(()=>{
-      const step=noteIdx%32;
-      playNote(track.melody[step],0.05,0.14);
-      if(step%2===0) playNote(track.bass[(step/2)%16],0.07,0.16);
-      if(step%8===0) playDrum('kick');
-      if(step%8===4) playDrum('snare');
-      if(step%2===1) playDrum('snare');
-      noteIdx++;
-    }, track.bpm);
+  function playTrack(){
+    musicAudio.src = TRACKS[currentTrack].src;
+    musicAudio.currentTime = 0;
+    musicAudio.play().catch(()=>{});
   }
+  function startMusicTimer(){ playTrack(); }
   function toggleMusic(){
     musicOn=!musicOn;
     if(musicOn){
-      ensureAudio();
       el.btnMusic.textContent="🔊 MÚSICA: ON"; el.btnMusic.classList.remove('off');
-      noteIdx=0; startMusicTimer();
-    } else { clearInterval(musicTimer); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
+      if(musicAudio.src && musicAudio.src.includes(TRACKS[currentTrack].src)) musicAudio.play().catch(()=>{});
+      else playTrack();
+    } else { musicAudio.pause(); el.btnMusic.textContent="🔇 MÚSICA: OFF"; el.btnMusic.classList.add('off'); }
   }
 function toggleSfx(){
     sfxOn=!sfxOn;
