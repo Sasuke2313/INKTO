@@ -142,7 +142,8 @@ const el = {
   const imgCaja=new Image(); imgCaja.src='imagenes/caja.png';
   const imgLlanta=new Image(); imgLlanta.src='imagenes/llanta.png';
   const imgMurcielago=new Image(); imgMurcielago.src='imagenes/murcielago.png';
-  let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
+   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
+  let murcielagos=0,cosasCount=0;
   let banco=[],letraT=50,turbo=0;
   let murcielagos=0,cosasCount=0;
   let pausado=false,pausaDibujada=false;
@@ -302,7 +303,7 @@ const el = {
   // Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
-  function dibujarCosa(c){
+function dibujarCosa(c){
     ctx.save();ctx.translate(c.x,c.y);
     ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';
     if(c.t==='letra'){
@@ -312,6 +313,12 @@ const el = {
       ctx.shadowBlur=0;
       ctx.fillStyle='#fff';ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(c.ch.toUpperCase(),0,1);
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    }else if(c.e==='splat'){
+      ctx.shadowColor='#a855f7';ctx.shadowBlur=14;
+      ctx.font='38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('🫟',0,0);
+      ctx.shadowBlur=0;
       ctx.textAlign='left';ctx.textBaseline='alphabetic';
     }else if(c.e==='caja'){
       dibujar(imgCaja,-38,-46,76,54);
@@ -373,7 +380,7 @@ const el = {
         }
       }
     }
-    ctx.clearRect(0,0,W,H);
+  ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
@@ -383,7 +390,7 @@ const el = {
     mxActual+=(distance*1.4-mxActual)*0.04;
     const mx=mxActual+44;
     cosas.forEach(c=>{
-      if(c.pegoM||c.t==='letra')return;
+      if(c.pegoM||c.t==='letra'||c.t==='splat')return;
       const dist=c.x-mx;
       if(c.t==='obs'&&dist>65&&dist<120&&pyM===0){c.pegoM=true;vyM=-11;}
       if(c.t==='alto'&&dist>40&&dist<95){c.pegoM=true;agachadoM=38;}
@@ -408,13 +415,16 @@ const el = {
         c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
         if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
+      if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
+        c.x=-99;ink++;save();update();playSpray();setMsg('🫟 +1 tinta');
+      }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
-      if(cerca&&c.t==='alto'&&!agachado&&py>-78&&!c.pego){
+      if(cerca&&c.t==='alto'&&!agachado&&(c.arriba||py>-78)&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
