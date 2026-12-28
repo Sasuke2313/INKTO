@@ -187,6 +187,41 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   // Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
+  function dibujarCosa(c){
+    ctx.save();ctx.translate(c.x,c.y);
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';
+    if(c.t==='lata'){
+      ctx.shadowColor='#22d3ee';ctx.shadowBlur=12;
+      ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.roundRect(-11,-26,22,34,5);ctx.fill();ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.fillStyle='#ff2d55';ctx.fillRect(-11,-12,22,12);
+      ctx.fillStyle='#334155';ctx.fillRect(-7,-34,14,8);
+      ctx.fillStyle='#94a3b8';ctx.fillRect(3,-38,8,5);
+    }else if(c.e==='piedra'){
+      ctx.fillStyle='#64748b';ctx.beginPath();
+      ctx.moveTo(-20,8);ctx.lineTo(-12,-14);ctx.lineTo(4,-22);ctx.lineTo(20,-6);ctx.lineTo(16,8);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();
+      ctx.moveTo(-12,-14);ctx.lineTo(4,-22);ctx.lineTo(8,-8);ctx.lineTo(-4,-4);ctx.closePath();ctx.fill();
+    }else if(c.e==='caja'){
+      ctx.fillStyle='#b45309';ctx.fillRect(-18,-24,36,32);ctx.strokeRect(-18,-24,36,32);
+      ctx.strokeStyle='rgba(0,0,0,.35)';
+      ctx.beginPath();ctx.moveTo(-18,-24);ctx.lineTo(18,8);ctx.moveTo(18,-24);ctx.lineTo(-18,8);ctx.stroke();
+    }else if(c.e==='cono'){
+      ctx.fillStyle='#f97316';ctx.beginPath();
+      ctx.moveTo(0,-30);ctx.lineTo(16,8);ctx.lineTo(-16,8);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.fillRect(-9,-12,18,7);
+      ctx.fillStyle='#c2410c';ctx.fillRect(-20,8,40,6);
+    }else{
+      ctx.strokeStyle='#475569';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(-26,-70);ctx.lineTo(-26,-18);ctx.moveTo(26,-70);ctx.lineTo(26,-18);ctx.stroke();
+      ctx.fillStyle='#facc15';ctx.beginPath();ctx.roundRect(-34,-20,68,30,6);ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle='#111827';ctx.font='bold 20px sans-serif';ctx.textAlign='center';
+      ctx.fillText('!',0,3);
+    }
+    ctx.restore();
+  }
+
 // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
@@ -204,8 +239,8 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     if(--spawn<=0){
       spawn=100+Math.random()*70;
       const tipo=Math.random();
-      if(tipo<0.55)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
-      else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
+      if(tipo<0.55)cosas.push({t:'obs',x:W,y:suelo-6,e:['piedra','caja','cono'][Math.floor(Math.random()*3)]});
+      else cosas.push({t:'alto',x:W,y:suelo-58,e:'letrero'});
     }
     ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
@@ -229,65 +264,23 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
       c.x-=era.vel+(turbo?3:0);
-      ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
-      ctx.font='30px serif';
-      ctx.fillText(c.t==='lata'?'🧴':c.e,c.x,c.y+24);
+      ctx.globalAlpha=1;
+      dibujarCosa(c);
       const cerca=Math.abs(c.x-px)<30;
       if(cerca&&c.t==='lata'&&Math.abs(c.y-pyy)<52){
         c.x=-99;bote++;pintarBote();playSpray();
-        if(bote>=3){turbo=1;setMsg('🔥 ¡TURBO! Alcanza el vagón, no choques');}
+        if(bote>=3){turbo=1;setMsg('¡TURBO! Alcanza el vagón, no choques');}
       }
       if(cerca&&c.t==='obs'&&py>-26&&!c.pego){
         c.pego=true;
-        if(turbo){turbo=0;bote=2;pintarBote();setMsg('💥 ¡Perdiste el turbo y una lata!');}
-        else{distance=Math.min(100,distance+12);update();setMsg('💥 ¡Te tropezaste! MORDIDA se acerca');}
+        if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
+        else{distance=Math.min(100,distance+12);update();setMsg('¡Te tropezaste! MORDIDA se acerca');}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
       if(cerca&&c.t==='alto'&&!agachado&&py===0&&!c.pego){
         c.pego=true;
-        if(turbo){turbo=0;bote=2;pintarBote();setMsg('💥 ¡Perdiste el turbo y una lata!');}
-        else{distance=Math.min(100,distance+12);update();setMsg('💥 ¡Era pa agacharte! Desliza ⬇');}
-        if(distance>=100){corriendo=false;gameOverByMordida();}
-      }
-    });
-    if(corriendo)requestAnimationFrame(loopRunner);
-  }
-ctx.clearRect(0,0,W,H);
-    ctx.globalAlpha=1;
-    // Vías moviéndose
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
-    for(let x=-(frame*era.vel%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
-    ctx.fillStyle='#ffffff';
-    // Tren adelante, escapándose
-    dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
-    // MORDIDA detrás según distancia
-    ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
-    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo-108+Math.abs(Math.sin(frame/6))*-3,88,115);
-    // Pulpito
-    const px=230,pyy=suelo+py;
-    ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
-    dibujar(frame%36<18?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
-    ctx.shadowBlur=0;
-    // Cosas que vienen
-    cosas=cosas.filter(c=>c.x>-50);
-    cosas.forEach(c=>{
-      c.x-=era.vel;
-      ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
-      ctx.font='30px serif';
-      ctx.fillText(c.t==='lata'?'🧴':c.e,c.x,c.y+24);
-      const cerca=Math.abs(c.x-px)<30;
-      if(cerca&&c.t==='lata'&&Math.abs(c.y-pyy)<52){
-        c.x=-99;bote++;pintarBote();playSpray();
-        if(bote>=3)alcanzarVagon();
-      }
-      if(cerca&&c.t==='obs'&&py>-26&&!c.pego){
-        c.pego=true;distance=Math.min(100,distance+12);update();
-        setMsg('💥 ¡Te tropezaste! MORDIDA se acerca');
-        if(distance>=100){corriendo=false;gameOverByMordida();}
-      }
-      if(cerca&&c.t==='alto'&&!agachado&&py===0&&!c.pego){
-        c.pego=true;distance=Math.min(100,distance+12);update();
-        setMsg('💥 ¡Era pa agacharte! Desliza ⬇');
+        if(turbo){turbo=0;bote=2;pintarBote();setMsg('¡Perdiste el turbo y una lata!');}
+        else{distance=Math.min(100,distance+12);update();setMsg('¡Era pa agacharte! Desliza hacia abajo');}
         if(distance>=100){corriendo=false;gameOverByMordida();}
       }
     });
