@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="top">
   <div class="logo"><b>INKTO <span>• MORADO</span></b><div class="pill">🎨 <span id="inkCount">0</span> tinta</div></div>
   <div class="top-controls">
-  <button id="btnMusic" type="button">🔊 MÚSICA: OFF</button>
+  <button id="btnMusic" type="button">🔊 MÚSICA: ON</button>
   <button id="btnSfx" type="button">🔊 SONIDO: ON</button>
   <button id="btnReset" type="button">🔄 RESET</button>
 </div>
@@ -44,7 +44,8 @@
   <!-- La persecución: corre encima de la escena -->
   <canvas id="runner" width="700" height="220"></canvas>
   <div id="runnerHud">
-    <span id="bote">🫙 bote: ○○○</span>
+    <span id="banco">🏦 banco: </span>
+    <span id="bote" style="display:none">🫙 bote: ○○○</span>
     <span id="runnerMsg">👆 toca pa brincar · desliza ⬇ pa agacharte</span>
   </div>
 </div>
@@ -62,9 +63,22 @@
 </div></div>
 </div>
 
+<!-- Popup de pintar: se abre al alcanzar el vagón -->
+<div id="popupPintar" style="display:none">
+  <div class="popupCard">
+    <div id="previewPaint"></div>
+    <div class="modos">
+      <button type="button" data-modo="typing">⌨️ TYPING</button>
+      <button type="button" data-modo="bloques">🧩 BLOQUES</button>
+      <button type="button" data-modo="ia">🤖 MODO IA</button>
+    </div>
+    <div id="modoZona"></div>
+  </div>
+</div>
+
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
