@@ -194,23 +194,23 @@ document.addEventListener('DOMContentLoaded', () => {
     vy+=0.7;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(agachado>0)agachado--;
     if(--spawn<=0){
-      spawn=55+Math.random()*50;
+      spawn=100+Math.random()*70;
       const tipo=Math.random();
       if(tipo<0.45)cosas.push({t:'lata',x:W,y:suelo-(Math.random()<0.5?8:64)});
       else if(tipo<0.75)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
       else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
     }
-    ctx.clearRect(0,0,W,H);
+     ctx.clearRect(0,0,W,H);
     // Vías moviéndose
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*era.vel%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
-    dibujar(frame%24<12?imgMordida:imgMordidaPush,distance*0.55,suelo-68,78,78);
+    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo-68,78,78);
     // Pulpito
-    const px=110,pyy=suelo+py;
-    dibujar(frame%24<12?imgInkto:imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
+    const px=210,pyy=suelo+py;
+    dibujar(frame%36<18?imgInkto:imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
 
-  function gameOverByMordida(){
+ function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     el.input.disabled = true;
     el.paint.style.display = "block";
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     save();
     setTimeout(()=>{
       if(el.shark) el.shark.classList.remove('Jump');
-      exIdx = 0; lives = 3; distance = 30;
+      exIdx = 0; lives = 3; distance = 30; corriendo=false;
       save(); render();
       setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
     }, 1800);
