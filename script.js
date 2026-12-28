@@ -211,11 +211,11 @@ ctx.clearRect(0,0,W,H);
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
-    dibujar(imgMordidaPush,distance*0.55,suelo-108,88,115);
+    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo-108+Math.abs(Math.sin(frame/6))*-3,88,115);
     // Pulpito
     const px=230,pyy=suelo+py;
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
-    dibujar(imgInktoPush,px-44,pyy-(agachado?62:108),88,agachado?70:115);
+    dibujar(frame%36<18?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.shadowBlur=0;
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
