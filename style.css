@@ -122,3 +122,13 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .scene[data-theme="bosque"]{background:linear-gradient(180deg,#0f2027 0%,#203a43 50%,#ff4b1f 100%)}
 .scene[data-theme="bosque"] .ciudad:before{filter:brightness(.7) hue-rotate(120deg)}
 .scene[data-theme="bosque"] .ciudad:after{filter:brightness(.8)}
+/* Runner y épocas */
+#runner{position:absolute;inset:0;width:100%;height:100%;z-index:8;touch-action:none}
+#runnerHud{position:absolute;top:8px;left:10px;right:10px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
+.scene.corriendo .trainWrap,.scene.corriendo .inktoImg,.scene.corriendo .hammerImg{visibility:hidden}
+.scene:not(.corriendo) #runner,.scene:not(.corriendo) #runnerHud{display:none}
+.scene[data-era="vapor"]{background:linear-gradient(180deg,#f7c873,#e88f4a 60%,#8a5a2b)}
+.scene[data-era="tranvia"]{background:linear-gradient(180deg,#8fb8d8,#d8c9a3 60%,#6b6257)}
+.scene[data-era="metro"]{background:linear-gradient(180deg,#3a3a4a,#5a5a6e 60%,#2a2a33)}
+.scene[data-era="neon"]{background:linear-gradient(180deg,#0a0a2e,#2e0a4a 60%,#0a2e4a)}
+.scene[data-era="bala"]{background:linear-gradient(180deg,#cfe8ff,#8fd8ff 60%,#e8f7ff)}
