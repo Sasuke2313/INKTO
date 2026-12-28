@@ -36,23 +36,28 @@ document.addEventListener('DOMContentLoaded', () => {
     { id:12, world:"LEYENDA", title:"12: JEFE FINAL", mission:"Jefe final contra MORDIDA . 25 tamaños.", make:(i)=>{ const s = 40 + (i % 4) * 10; return { code:`font-size: ${s}px;`, paint:"#c084fc", graffiti:"LEYENDA", hint:`font-size: ${s}px;` }; } },
   ];
 
-  const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
+ const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
   let idx = Math.min(Math.max(num('inkto_idx',0),0), LEVELS.length-1);
   let exIdx = Math.min(Math.max(num('inkto_ex',0),0),24);
   let ink = Math.max(num('inkto_ink',0),0);
   let done = [];
   try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
-  let lives = 3, distance = 30, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
+  let lives = 4, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
   let shieldUntil = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
   let currentTrack = 0;
   let modoPopup = 'typing';
+// UN SOLO SISTEMA: la distancia SALE de las vidas
+  // 4 vidas = 0 lejos, 3 = 25, 2 = 50, 1 = 75, 0 = 100 te comió
+  function sincronizarDistancia(){
+    distance = Math.max(0, Math.min(100, (4 - lives) * 25));
+  }
 
 const el = {
     input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
     target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
     ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
-    lives:$('lives'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
+    lives:$('lives'), livesTop:$('livesTop'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
     caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
     btnMusic:$('btnMusic'), btnReset:$('btnReset'),
     banco:$('banco'), popup:$('popupPintar'), preview:$('previewPaint'), modoZona:$('modoZona'),
@@ -300,7 +305,7 @@ const el = {
     btns.appendChild(bBien); btns.appendChild(bMal);
   }
 
-  // Dibuja solo si la imagen sí cargó, pa que no truene el loop
+// Dibuja solo si la imagen sí cargó, pa que no truene el loop
   const dibujar=(img,x,y,w,h)=>{ if(img && img.complete && img.naturalWidth) ctx.drawImage(img,x,y,w,h); };
 
 function dibujarCosa(c){
@@ -320,6 +325,13 @@ function dibujarCosa(c){
       ctx.fillText('🫟',0,0);
       ctx.shadowBlur=0;
       ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    }else if(c.e==='corazon'){
+      const pulso=1+Math.sin(frame/4)*0.15;
+      ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
+      ctx.font=(42*pulso)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('❤️',0,0);
+      ctx.shadowBlur=0;
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';
     }else if(c.e==='caja'){
       dibujar(imgCaja,-38,-46,76,54);
     }else if(c.e==='llanta'){
@@ -331,11 +343,15 @@ function dibujarCosa(c){
     ctx.restore();
   }
 
-  function activarCaza(){
-    if(cazaT>0){corriendo=false;gameOverByMordida();return;}
+ function activarCaza(){
+    // Chocar = perder 1 vida. Mordida se acerca según las vidas que te quedan.
+    if(shieldActive()){ setMsg('🛡️ ¡El escudo te salvó del golpe!'); return; }
+    lives--;
+    sincronizarDistancia();
+    update();
+    if(lives<=0){ corriendo=false; gameOverByMordida(); return; }
     cazaT=540;
-    distance=Math.min(85,distance+30);update();
-    setMsg('¡MODO CAZA! Aguanta 9 segundos sin fallar');
+    setMsg('💔 ¡Te pegó! Te quedan ' + lives + ' ❤️ ¡MODO CAZA!');
   }
   // Loop de la persecución
   function loopRunner(){
@@ -354,7 +370,7 @@ function dibujarCosa(c){
     }
   const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
-    if(cazaT>0&&--cazaT===0){distance=Math.max(15,distance-30);update();setMsg('Se cansó, MORDIDA se aleja');}
+    if(cazaT>0&&--cazaT===0){update();setMsg('Se cansó del modo caza, pero sigue a ' + distance + '%');}
     vy+=0.5;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(abajo){agachado=2;if(py<0)vy+=1.8;}else if(agachado>0)agachado--;
     // Letra siguiente de la palabra, si se te pasa vuelve a salir
@@ -366,15 +382,20 @@ function dibujarCosa(c){
       const hueco=340-era.vel*18+Math.random()*220;
       spawn=Math.max(48,hueco/(era.vel+(turbo?3:0)));
       cosasCount++;
+      // 🎲 DADO DEL CORAZÓN: menos vidas = más chance
+      const chanceCorazon=[0,35,20,10,5][lives]; // 1❤️=35% 2❤️=20% 3❤️=10% 4❤️=5%
+      if(lives<4 && Math.random()*100 < chanceCorazon){
+        cosas.push({t:'corazon',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'corazon'});
+      }
       // 🫟 cada 8 cosas: +1 tinta al agarrarlo
-      if(cosasCount%8===0){
+      else if(cosasCount%8===0){
         cosas.push({t:'splat',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'splat'});
       }else{
         const tipo=Math.random();
         if(tipo<0.65)cosas.push({t:'obs',x:W+40,y:suelo-6,e:Math.random()<0.5?'caja':'llanta'});
         else{
           murcielagos++;
-          const arriba=(murcielagos%5===4||murcielagos%5===0); // 3 como la foto, 2 arriba pa agacharte a huevo
+          const arriba=(murcielagos%5===4||murcielagos%5===0);
           cosas.push({t:'alto',x:W+40,y:arriba?suelo-82:suelo-58,e:'murcielago',arriba:arriba});
         }
       }
@@ -389,7 +410,7 @@ function dibujarCosa(c){
     mxActual+=(distance*1.4-mxActual)*0.04;
     const mx=mxActual+44;
     cosas.forEach(c=>{
-      if(c.pegoM||c.t==='letra'||c.t==='splat')return;
+      if(c.pegoM||c.t==='letra'||c.t==='splat'||c.t==='corazon')return;
       const dist=c.x-mx;
       if(c.t==='obs'&&dist>65&&dist<120&&pyM===0){c.pegoM=true;vyM=-11;}
       if(c.t==='alto'&&dist>40&&dist<95){c.pegoM=true;agachadoM=38;}
@@ -417,39 +438,22 @@ function dibujarCosa(c){
       if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;ink++;save();update();playSpray();setMsg('🫟 +1 tinta');
       }
+      if(cerca&&c.t==='corazon'&&Math.abs(c.y-(pyy-54))<60){
+        c.x=-99;lives=Math.min(4,lives+1);sincronizarDistancia();save();update();playSpray();
+        setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
+      }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
-        if(distance>=100){corriendo=false;gameOverByMordida();}
       }
       if(cerca&&c.t==='alto'&&!agachado&&(c.arriba||py>-78)&&!c.pego){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
-        if(distance>=100){corriendo=false;gameOverByMordida();}
       }
     });
     if(corriendo)requestAnimationFrame(loopRunner);
-  }
-   function renderShop(){
-    let shop = $('inktoShop');
-    if(!shop){
-      shop = document.createElement('div');
-      shop.id = 'inktoShop';
-      shop.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-      $('shopMenu').appendChild(shop);
-    }
-    const trackBtns = TRACKS.map((t,i)=>{
-      if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
-      const unlocked = unlockedTracks.includes(i);
-      return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · 15 tinta`}</button>`;
-    }).join('');
-    shop.innerHTML = `
-      <button onclick="buyShield()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#0ea5e9;color:white">🛡️ Escudo 10 tinta ${shieldActive()?'· ACTIVO':''}</button>
-      <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
-      ${trackBtns}
-    `;
   }
   function toggleTienda(){
     const m=$('shopMenu');
