@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',img:'imagenes/tren-neon.png',vel:6,obs:['🚧','📦','🛢️']},
     {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',img:'imagenes/tren-bala.png',vel:7.5,obs:['📦','🚧','🪨']}
   ];
-  const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
+const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
   const imgInkto=new Image(); imgInkto.src='imagenes/inkto.png';
   const imgInktoPush=new Image(); imgInktoPush.src='imagenes/inkto-push.png';
@@ -146,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const era=eraDe();
     el.scene.dataset.era=era.id;
     $('trainImg').src=era.img;
+    if(el.inkto) el.inkto.src='imagenes/inkto.png';
+    if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
     cv.width=el.scene.clientWidth;cv.height=320;
     corriendo=true;bote=0;py=0;vy=0;cosas=[];spawn=0;
@@ -164,7 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if(e.code==='Space'){ e.preventDefault(); brincar(); }
     if(e.key==='ArrowDown'){ e.preventDefault(); agachar(); }
   });
-
   let toqueY=null;
   cv.addEventListener('pointerdown',e=>{ toqueY=e.clientY; });
   cv.addEventListener('pointerup',e=>{
@@ -515,7 +516,7 @@ function toggleSfx(){
     if(e.key==='Enter'){ check(); return; }
     if((e.ctrlKey||e.metaKey) && ['v','c','x'].includes(e.key.toLowerCase())){ e.preventDefault(); setMsg("🚫 ¡Anticheat! Tipea, no pegues."); }
   });
-  const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
+const block=(e)=>{ e.preventDefault(); setMsg("🚫 ¡No se puede pegar! Tienes que tipearlo."); };
   el.input.addEventListener('paste',block); el.input.addEventListener('copy',block);
   el.input.addEventListener('cut',(e)=>e.preventDefault()); el.input.addEventListener('drop',(e)=>e.preventDefault());
   el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
@@ -532,6 +533,7 @@ function toggleSfx(){
 
   ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
+    if(corriendo) return;
     const t = Date.now() % 800 < 400;
     if(el.inkto) el.inkto.src = t ? 'imagenes/inkto.png' : 'imagenes/inkto-push.png';
     if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
