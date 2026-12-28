@@ -135,10 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
-  const imgInkto=new Image(); imgInkto.src='imagenes/inkto.webp';
-  const imgInktoPush=new Image(); imgInktoPush.src='imagenes/inkto-push.webp';
-  const imgMordida=new Image(); imgMordida.src='imagenes/mordida.webp';
-  const imgMordidaPush=new Image(); imgMordidaPush.src='imagenes/mordida-push.webp';
+  const imgInkto=new Image(); imgInkto.src='imagenes/inkto.png';
+  const imgInktoPush=new Image(); imgInktoPush.src='imagenes/inkto-push.png';
+  const imgMordida=new Image(); imgMordida.src='imagenes/mordida.png';
+  const imgMordidaPush=new Image(); imgMordidaPush.src='imagenes/mordida-push.png';
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0;
   // Arranca la persecución
   function iniciarRunner(){
