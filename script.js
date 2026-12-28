@@ -201,7 +201,7 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
       else if(tipo<0.75)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
       else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
     }
-     ctx.clearRect(0,0,W,H);
+ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
     // Vías moviéndose
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
@@ -210,10 +210,10 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     // Tren adelante, escapándose
     dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
     // MORDIDA detrás según distancia
-    dibujar(el.shark,distance*0.55,suelo-68,78,78);
+    dibujar(imgMordidaPush,distance*0.55,suelo-68,78,78);
     // Pulpito
     const px=210,pyy=suelo+py;
-    dibujar(el.inkto,px-39,pyy-(agachado?48:74),78,agachado?52:78);
+    dibujar(imgInktoPush,px-39,pyy-(agachado?48:74),78,agachado?52:78);
     // Cosas que vienen
     cosas=cosas.filter(c=>c.x>-50);
     cosas.forEach(c=>{
