@@ -236,19 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if(corriendo)requestAnimationFrame(loopRunner);
   }
 
-  let toqueY=null;
-  cv.addEventListener('touchstart',e=>{toqueY=e.touches[0].clientY;},{passive:true});
-  cv.addEventListener('touchend',e=>{
-    const dy=e.changedTouches[0].clientY-toqueY;
-    if(dy>28)agacharse();else brincar();
-  },{passive:true});
-  cv.addEventListener('mousedown',brincar);
-  document.addEventListener('keydown',e=>{
-    if(!corriendo)return;
-    if(e.key==='ArrowUp'||e.key===' '){e.preventDefault();brincar();}
-    if(e.key==='ArrowDown'){e.preventDefault();agacharse();}
-  });
-
   function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
