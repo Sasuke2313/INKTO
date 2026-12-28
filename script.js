@@ -645,7 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function pintarMusic(){
     if(el.btnMusic){ el.btnMusic.textContent = musicOn ? "🔊 MÚSICA: ON" : "🔇 MÚSICA: OFF"; el.btnMusic.classList.toggle('off', !musicOn); }
   }
-  function toggleMusic(){
+   function toggleMusic(){
     musicOn=!musicOn;
     pintarMusic();
     if(musicOn){
@@ -660,15 +660,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } else { musicAudio.pause(); }
   }
   pintarMusic();
-  function pintarSfx(){
-    if(el.btnSfx){ el.btnSfx.textContent = sfxOn ? "🔊 SONIDO: ON" : "🔇 SONIDO: OFF"; el.btnSfx.classList.toggle('off', !sfxOn); }
-  }
-  function toggleSfx(){
-    sfxOn=!sfxOn;
-    pintarSfx();
-    if(sfxOn) playSpray();
-  }
-  pintarSfx();
 
   el.input.addEventListener('input', onType);
   el.input.addEventListener('keydown', (e)=>{
@@ -681,7 +672,6 @@ document.addEventListener('DOMContentLoaded', () => {
   el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
   el.btnHint.addEventListener('click',(e)=>{ e.preventDefault(); hint(); });
   el.btnMusic.addEventListener('click',toggleMusic);
-  if(el.btnSfx) el.btnSfx.addEventListener('click',toggleSfx);
   el.btnReset.addEventListener('click',resetGame);
   $('btnTienda').addEventListener('click',toggleTienda);
   document.addEventListener('pointerdown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
@@ -689,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyShield=buyShield; window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
-  window.testSpray=playSpray; window.toggleSfx=toggleSfx;
+  window.testSpray=playSpray;
 
   ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
