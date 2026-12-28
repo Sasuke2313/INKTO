@@ -145,7 +145,6 @@ const el = {
    let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let murcielagos=0,cosasCount=0;
   let banco=[],letraT=50,turbo=0;
-  let murcielagos=0,cosasCount=0;
   let pausado=false,pausaDibujada=false;
   const btnPausa=document.createElement('button');
   btnPausa.textContent='⏸️';
