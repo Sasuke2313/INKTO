@@ -192,15 +192,66 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     if(!corriendo) return;
     const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
+    if(typeof turbo==='undefined')turbo=0;
+    if(typeof lataT==='undefined')lataT=900;
     vy+=0.7;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(agachado>0)agachado--;
+    // Lata: primera a los 15s, luego cada 18-25s
+    if(--lataT<=0&&!turbo){
+      lataT=1080+Math.random()*420;
+      cosas.push({t:'lata',x:W,y:suelo-(Math.random()<0.5?8:64)});
+    }
     if(--spawn<=0){
       spawn=100+Math.random()*70;
       const tipo=Math.random();
-      if(tipo<0.45)cosas.push({t:'lata',x:W,y:suelo-(Math.random()<0.5?8:64)});
-      else if(tipo<0.75)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
+      if(tipo<0.55)cosas.push({t:'obs',x:W,y:suelo-6,e:era.obs[Math.floor(Math.random()*3)]});
       else cosas.push({t:'alto',x:W,y:suelo-58,e:'🚇'});
     }
+    ctx.clearRect(0,0,W,H);
+    ctx.globalAlpha=1;
+    // Vías moviéndose
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
+    for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
+    ctx.fillStyle='#ffffff';
+    // Tren adelante, escapándose
+    dibujar($('trainImg'),W-200,suelo-100+Math.sin(frame/6)*2,190,115);
+    // MORDIDA detrás según distancia
+    ctx.shadowColor='#ff2d55';ctx.shadowBlur=14;
+    dibujar(frame%36<18?imgMordida:imgMordidaPush,distance*0.55,suelo-108+Math.abs(Math.sin(frame/6))*-3,88,115);
+    // Pulpito, en turbo avanza hacia el tren
+    if(turbo)turbo++;
+    const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
+    ctx.shadowColor='#ff8fab';ctx.shadowBlur=14;
+    dibujar(frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
+    ctx.shadowBlur=0;
+    if(turbo&&px>=W-215){turbo=0;alcanzarVagon();return;}
+    // Cosas que vienen
+    cosas=cosas.filter(c=>c.x>-50);
+    cosas.forEach(c=>{
+      c.x-=era.vel+(turbo?3:0);
+      ctx.globalAlpha=1;ctx.fillStyle='#ffffff';
+      ctx.font='30px serif';
+      ctx.fillText(c.t==='lata'?'🧴':c.e,c.x,c.y+24);
+      const cerca=Math.abs(c.x-px)<30;
+      if(cerca&&c.t==='lata'&&Math.abs(c.y-pyy)<52){
+        c.x=-99;bote++;pintarBote();playSpray();
+        if(bote>=3){turbo=1;setMsg('🔥 ¡TURBO! Alcanza el vagón, no choques');}
+      }
+      if(cerca&&c.t==='obs'&&py>-26&&!c.pego){
+        c.pego=true;
+        if(turbo){turbo=0;bote=2;pintarBote();setMsg('💥 ¡Perdiste el turbo y una lata!');}
+        else{distance=Math.min(100,distance+12);update();setMsg('💥 ¡Te tropezaste! MORDIDA se acerca');}
+        if(distance>=100){corriendo=false;gameOverByMordida();}
+      }
+      if(cerca&&c.t==='alto'&&!agachado&&py===0&&!c.pego){
+        c.pego=true;
+        if(turbo){turbo=0;bote=2;pintarBote();setMsg('💥 ¡Perdiste el turbo y una lata!');}
+        else{distance=Math.min(100,distance+12);update();setMsg('💥 ¡Era pa agacharte! Desliza ⬇');}
+        if(distance>=100){corriendo=false;gameOverByMordida();}
+      }
+    });
+    if(corriendo)requestAnimationFrame(loopRunner);
+  }
 ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
     // Vías moviéndose
