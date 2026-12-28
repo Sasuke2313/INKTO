@@ -141,6 +141,21 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const imgMordida=new Image(); imgMordida.src='imagenes/mordida.png';
   const imgMordidaPush=new Image(); imgMordidaPush.src='imagenes/mordida-push.png';
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0;
+  let pausado=false,pausaDibujada=false;
+  const btnPausa=document.createElement('button');
+  btnPausa.textContent='⏸️';
+  btnPausa.style.cssText='position:absolute;top:8px;right:8px;z-index:20;width:44px;height:44px;border:none;border-radius:12px;background:rgba(15,23,42,.75);color:white;font-size:20px;cursor:pointer;display:none';
+  if(getComputedStyle(el.scene).position==='static')el.scene.style.position='relative';
+  el.scene.appendChild(btnPausa);
+  function togglePausa(){
+    if(!corriendo)return;
+    pausado=!pausado;pausaDibujada=false;
+    btnPausa.textContent=pausado?'▶️':'⏸️';
+    soltarAbajo();
+    try{ if(musicOn){ pausado?musicAudio.pause():musicAudio.play().catch(()=>{}); } }catch(e){}
+    setMsg(pausado?'⏸️ Pausa':'▶️ ¡Sigue corriendo!');
+  }
+  btnPausa.addEventListener('click',e=>{e.stopPropagation();togglePausa();});
   // Arranca la persecución
   function iniciarRunner(){
     const era=eraDe();
@@ -150,7 +165,7 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
     if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
     cv.width=el.scene.clientWidth;cv.height=320;
-    corriendo=true;bote=0;py=0;vy=0;cosas=[];spawn=0;
+    corriendo=true;bote=0;py=0;vy=0;cosas=[];spawn=0;cazaT=0;pausado=false;btnPausa.textContent='⏸️';btnPausa.style.display='block';
     el.input.disabled=true;
     pintarBote();
     setMsg(era.nombre+': junta 3 latas pa alcanzar el vagón');
@@ -159,12 +174,14 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
 
   // Controles tipo Dino: mantener abajo = agachado siempre, abajo en el aire = cae rápido
   let abajo=false;
-  function brincar(){ if(corriendo && py===0 && !abajo) vy=-13; }
-  function agachar(){ if(corriendo) abajo=true; }
+  function brincar(){ if(corriendo && !pausado && py===0 && !abajo) vy=-13; }
+  function agachar(){ if(corriendo && !pausado) abajo=true; }
   function soltarAbajo(){ abajo=false; agachado=0; }
 
   document.addEventListener('keydown',e=>{
     if(!corriendo) return;
+    if(e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); togglePausa(); return; }
+    if(pausado) return;
     if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'){ e.preventDefault(); if(!e.repeat)brincar(); }
     if(e.key==='ArrowDown'||e.key==='s'){ e.preventDefault(); agachar(); }
   });
@@ -189,7 +206,7 @@ const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   }
   // Llegaste al vagón
   function alcanzarVagon(){
-    corriendo=false;
+    corriendo=false;pausado=false;btnPausa.style.display='none';
     el.scene.classList.remove('corriendo');
     el.input.disabled=false;el.input.focus();
     setMsg('🎨 ¡Lo alcanzaste! Pinta el vagón');
