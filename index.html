@@ -4,16 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="top">
   <div class="logo"><b>INKTO <span>• MORADO</span></b><div class="pill">🎨 <span id="inkCount">0</span> tinta</div></div>
   <div class="top-controls">
-  <button id="btnMusic" type="button">🔊 MÚSICA: ON</button>
-  <button id="btnSfx" type="button">🔊 SONIDO: ON</button>
-  <button id="btnReset" type="button">🔄 RESET</button>
-</div>
+    <button id="btnMusic" type="button">🔊 MÚSICA: ON</button>
+    <button id="btnSfx" type="button">🔊 SONIDO: ON</button>
+    <button type="button" onclick="showMap()">🗺️ NIVELES</button>
+    <button id="btnTienda" type="button">🖌️ TIENDA</button>
+    <button id="btnReset" type="button">🔄 RESET</button>
+  </div>
+  <div id="shopMenu" style="display:none"></div>
   <div class="hunt"><div class="hunt-label"><span>🐙 INKTO</span><span id="distLabel">DISTANCIA: SEGURA</span><span></span></div>
   <div class="track"><div id="mordidaBar"></div></div></div>
   <div class="progress25"><div id="bar25"></div></div>
@@ -45,40 +48,36 @@
   <canvas id="runner" width="700" height="220"></canvas>
   <div id="runnerHud">
     <span id="banco">🏦 banco: </span>
-    <span id="bote" style="display:none">🫙 bote: ○○○</span>
     <span id="runnerMsg">👆 toca pa brincar · desliza ⬇ pa agacharte</span>
   </div>
 </div>
-
-<div class="panel"><div class="card">
-  <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
-  <div class="mission" id="mission"></div>
-  <div class="learnRow"><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
-  <div class="target"><span id="targetCode"></span></div>
-  <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
-  <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
-  <div class="row"><button class="btn-map" onclick="showMap()">🗺️ VER NIVELES</button></div>
-  <div class="msg" id="msg">MORDIDA MARTILLO está lejos... por ahora.</div>
-  <div class="stats"><div class="stat"><b id="vagones">0 / 12</b><span>NIVELES</span></div><div class="stat"><b id="ejercicios">0 / 25</b><span>ESTE NIVEL</span></div><div class="stat"><b id="levelName">PULPITO</b><span>RANGO</span></div></div>
-</div></div>
 </div>
 
 <!-- Popup de pintar: se abre al alcanzar el vagón -->
 <div id="popupPintar" style="display:none">
   <div class="popupCard">
+    <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
+    <div class="mission" id="mission"></div>
     <div id="previewPaint"></div>
+    <div class="target"><span id="targetCode"></span></div>
     <div class="modos">
       <button type="button" data-modo="typing">⌨️ TYPING</button>
       <button type="button" data-modo="bloques">🧩 BLOQUES</button>
       <button type="button" data-modo="ia">🤖 MODO IA</button>
     </div>
     <div id="modoZona"></div>
+    <div class="learnRow"><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
+    <div class="msg" id="msg">MORDIDA MARTILLO está lejos... por ahora.</div>
+    <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false" style="display:none">
+    <span id="vagones" style="display:none"></span>
+    <span id="ejercicios" style="display:none"></span>
+    <span id="levelName" style="display:none"></span>
   </div>
 </div>
 
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=11"></script>
+<script src="script.js?v=12"></script>
 </body>
 </html>
