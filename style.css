@@ -105,30 +105,15 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .map-btn b{display:block;font-size:18px}
 .footer{text-align:center;padding:18px 10px 22px;font-size:12px;opacity:.7;letter-spacing:.5px}
 .footer b{color:var(--morado)}
-/* 6 ESCENARIOS */
-.scene[data-theme="campo"]{background:linear-gradient(180deg,#7ec8f7 0%,#a8e063 60%,#56ab2f 100%)}
-.scene[data-theme="campo"] .ciudad:before{filter:hue-rotate(80deg) brightness(1.1)}
-.scene[data-theme="campo"] .ciudad:after{filter:hue-rotate(40deg)}
-.scene[data-theme="ciudad"]{background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%)}
-.scene[data-theme="nieve"]{background:linear-gradient(180deg,#a8d8ea 0%,#e0f7ff 60%,#ffffff 100%)}
-.scene[data-theme="nieve"] .ciudad:before{filter:grayscale(1) brightness(1.6)}
-.scene[data-theme="nieve"] .ciudad:after{filter:grayscale(1) brightness(1.8)}
-.scene[data-theme="desierto"]{background:linear-gradient(180deg,#ff9a3d 0%,#ffd93d 50%,#e8a04c 100%)}
-.scene[data-theme="desierto"] .ciudad:before{filter:hue-rotate(-30deg) brightness(1.2) sepia(.6)}
-.scene[data-theme="desierto"] .ciudad:after{filter:hue-rotate(-20deg) sepia(.7)}
-.scene[data-theme="playa"]{background:linear-gradient(180deg,#00c9ff 0%,#00e5ff 50%,#ffe98a 100%)}
-.scene[data-theme="playa"] .ciudad:before{filter:hue-rotate(160deg) brightness(1.1)}
-.scene[data-theme="playa"] .ciudad:after{filter:hue-rotate(140deg)}
-.scene[data-theme="bosque"]{background:linear-gradient(180deg,#0f2027 0%,#203a43 50%,#ff4b1f 100%)}
-.scene[data-theme="bosque"] .ciudad:before{filter:brightness(.7) hue-rotate(120deg)}
-.scene[data-theme="bosque"] .ciudad:after{filter:brightness(.8)}
 /* Runner y épocas */
 #runner{position:absolute;inset:0;width:100%;height:100%;z-index:8;touch-action:none}
 #runnerHud{position:absolute;top:8px;left:10px;right:10px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
 .scene.corriendo .trainWrap,.scene.corriendo .inktoImg,.scene.corriendo .hammerImg{visibility:hidden}
 .scene:not(.corriendo) #runner,.scene:not(.corriendo) #runnerHud{display:none}
-.scene[data-era="vapor"]{background:linear-gradient(180deg,#f7c873,#e88f4a 60%,#8a5a2b)}
-.scene[data-era="tranvia"]{background:linear-gradient(180deg,#8fb8d8,#d8c9a3 60%,#6b6257)}
-.scene[data-era="metro"]{background:linear-gradient(180deg,#3a3a4a,#5a5a6e 60%,#2a2a33)}
-.scene[data-era="neon"]{background:linear-gradient(180deg,#0a0a2e,#2e0a4a 60%,#0a2e4a)}
-.scene[data-era="bala"]{background:linear-gradient(180deg,#cfe8ff,#8fd8ff 60%,#e8f7ff)}
+.scene[data-era]{background-size:cover;background-position:center bottom}
+.scene[data-era] .ciudad{display:none}
+.scene[data-era="vapor"]{background-image:url('imagenes/fondo-vapor.png')}
+.scene[data-era="tranvia"]{background-image:url('imagenes/fondo-tranvia.png')}
+.scene[data-era="metro"]{background-image:url('imagenes/fondo-metro.png')}
+.scene[data-era="neon"]{background-image:url('imagenes/fondo-neon.png')}
+.scene[data-era="bala"]{background-image:url('imagenes/fondo-bala.png')}
