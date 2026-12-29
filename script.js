@@ -950,12 +950,4 @@ function update(){
     if(el.inkto) el.inkto.src = t ? 'imagenes/inkto.png' : 'imagenes/inkto-push.png';
     if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
   },400);
-  // Guarda el progreso: siempre en el celular, y si hay sesión, en la nube
-  const save = () => {
-    localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
-    localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
-    localStorage.setItem('inkto_tracks',JSON.stringify(unlockedTracks));
-    // Si hay sesión de Google, también sube a Firestore
-    if (window.inktoGuardar) window.inktoGuardar({ idx, exIdx, ink, done, unlockedTracks });
-  };
   render();
