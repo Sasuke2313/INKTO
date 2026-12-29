@@ -53,7 +53,7 @@ try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done
   let lives = 3, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
   let burbuja = false, fantasmaHasta = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
-  let currentTrack = 0;
+let currentTrack = unlockedTracks[Math.floor(Math.random()*unlockedTracks.length)];
   let modoPopup = 'typing';
   let enMenu = true; // true = estás en el menú, la corrida no arranca sola
 // UN SOLO SISTEMA: la distancia SALE de las vidas
@@ -422,8 +422,8 @@ function dibujarCosa(c){
         const powers=['burbuja','mancha','bomba','fantasma','pincel'];
         cosas.push({t:'power',e:powers[Math.floor(Math.random()*powers.length)],x:W+40,y:suelo-(Math.random()<0.5?40:105)});
       }
-      // 🎲 DADO DEL CORAZÓN: menos vidas = más chance, nunca seguidos
-      else if(lives<4 && corazonT<=0 && !cosas.some(c=>c.t==='corazon') && Math.random()*100 < [0,35,20,10,5][lives]){
+     // 🎲 DADO DEL CORAZÓN: menos vidas = más chance, nunca seguidos
+      else if(lives<3 && corazonT<=0 && !cosas.some(c=>c.t==='corazon') && Math.random()*100 < [0,35,20][lives]){
         corazonT=480; // 8 segundos sin otro corazón
         cosas.push({t:'corazon',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'corazon'});
       }
@@ -486,11 +486,12 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;lives=Math.min(3,lives+1);sincronizarDistancia();save();update();playSpray();
         setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
       }
-      if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
+   if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;playSpray();
+        localStorage.setItem('inkto_powers',(+localStorage.getItem('inkto_powers')||0)+1);
         if(c.e==='burbuja'){burbuja=true;setMsg('🫧 ¡Burbuja de tinta! Aguantas 1 golpe.');}
-        if(c.e==='mancha'){resbalaT=95;setMsg('🫟 ¡MORDIDA se resbaló!');}
-        if(c.e==='bomba'){cosas=cosas.filter(o=>o.t!=='obs'&&o.t!=='alto');setMsg('💥 ¡Bomba de pintura! Pantalla limpia.');}
+        if(c.e==='mancha'){resbalaT=95;setMsg('🪣 ¡MORDIDA se resbaló!');}
+        if(c.e==='bomba'){cosas=cosas.filter(o=>o.t!=='obs'&&o.t!=='alto');new Audio('music/explosion.mp3').play().catch(()=>{});setMsg('💥 ¡Bomba de pintura! Pantalla limpia.');}
         if(c.e==='fantasma'){fantasmaHasta=Date.now()+8000;setMsg('👻 ¡Pintura fantasma! 8s invencible, atraviesas todo.');}
         if(c.e==='pincel'&&banco.length<palabra().length){
           banco.push(palabra()[banco.length]);pintarBanco();
@@ -808,10 +809,12 @@ function update(){
   // Pa que los onclick del HTML las puedan llamar
   window.jugar=jugar; window.volverAlMenu=volverAlMenu;
 
-  // ---------- 🏆 LOGROS DE PROGRESO ----------
+// ---------- 🏆 LOGROS DE PROGRESO ----------
   let logrosCobrados=[];
   try{ logrosCobrados=JSON.parse(localStorage.getItem('inkto_logros')||"[]"); }catch{ logrosCobrados=[]; }
   const LOGROS=[
+    {id:'primer-trazo',icono:'🐙',nombre:'Primer trazo',desc:'Completa tu primer ejercicio',tinta:5,ok:()=>done.length*25+exIdx>=1},
+    {id:'primer-power',icono:'🪣',nombre:'¡A volar, Mordida!',desc:'Activa tu primer power up',tinta:10,ok:()=>(+localStorage.getItem('inkto_powers')||0)>=1},
     {id:'primer-nivel',icono:'🚂',nombre:'Primer vagón',desc:'Completa tu primer nivel',tinta:20,ok:()=>done.length>=1},
     {id:'tres-niveles',icono:'🎨',nombre:'Tagger',desc:'Completa 3 niveles',tinta:30,ok:()=>done.length>=3},
     {id:'seis-niveles',icono:'🖌️',nombre:'Writer',desc:'Completa 6 niveles',tinta:50,ok:()=>done.length>=6},
