@@ -608,7 +608,7 @@ function update(){
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
   
-// Mordida te atrapa, reinicia
+// Mordida te atrapa, reinicia vidas pero NO el ejercicio
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     corriendo=false; btnPausa.style.display='none'; cerrarPopup();
@@ -619,13 +619,12 @@ function update(){
     el.graffiti.textContent = "¡MORDIDA TE PINTÓ!";
     el.graffiti.style.opacity = "1"; el.graffiti.style.color = "#ff2d55";
     if(el.shark) el.shark.classList.add('Jump');
-    setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo. Pierdes el nivel.");
-    save();
+    setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo.");
     setTimeout(()=>{
       if(el.shark) el.shark.classList.remove('Jump');
-      exIdx = 0; lives = 3; sincronizarDistancia(); corriendo=false; isGameOver=false;
+      lives = 3; sincronizarDistancia(); corriendo=false; isGameOver=false;
       save(); render();
-      setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
+      setMsg("🔄 MORDIDA te pintó. Sigues en el ejercicio " + (exIdx+1) + "/25");
     }, 1800);
   }
   // Revisa respuesta, premia o castiga
@@ -692,7 +691,16 @@ function update(){
     LEVELS.forEach((l,i)=>{
       const d = document.createElement('div'); d.className="map-btn"+(done.includes(l.id)?" done":"");
       d.innerHTML=`<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`;
-      d.onclick=()=>{ idx=i; lives=3; sincronizarDistancia(); save(); hideMap(); };
+      d.onclick=()=>{
+        // Guarda dónde ibas en este nivel antes de cambiar
+        let prog={}; try{ prog=JSON.parse(localStorage.getItem('inkto_prog')||"{}"); }catch{ prog={}; }
+        prog[idx]=exIdx;
+        idx=i;
+        // Regresa al ejercicio donde dejaste ese nivel, no al 1
+        exIdx = Number.isFinite(prog[idx]) ? Math.min(Math.max(prog[idx],0),24) : 0;
+        localStorage.setItem('inkto_prog',JSON.stringify(prog));
+        lives=3; inkNivel=0; sincronizarDistancia(); save(); hideMap();
+      };
       g.appendChild(d);
     });
   }
