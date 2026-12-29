@@ -408,6 +408,12 @@ const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
     if(corazonT>0)corazonT--;
     if(resbalaT>0)resbalaT--;
+    // Un poder a la vez: al perderlo, 8s sin que salga otro power-up
+    if(typeof powerT==='undefined'){powerT=0;poderAntes=false;}
+    if(powerT>0)powerT--;
+    const poderActivo = burbuja || Date.now()<fantasmaHasta;
+    if(poderAntes && !poderActivo) powerT=480;
+    poderAntes = poderActivo;
     if(cazaT>0&&--cazaT===0){update();setMsg('Se cansó del modo caza, pero sigue a ' + distance + '%');}
     vy+=0.5;py=Math.min(0,py+vy);if(py===0)vy=0;
     if(abajo){agachado=2;if(py<0)vy+=1.8;}else if(agachado>0)agachado--;
@@ -420,9 +426,11 @@ if(--spawn<=0){
       const hueco=340-era.vel*18+Math.random()*220;
       spawn=Math.max(48,hueco/(era.vel+(turbo?3:0)));
       cosasCount++;
+      // Si traes poder o estás en los 8s de espera, el power-up se pospone
+      if((cosasCount===1 || cosasCount%12===0) && (burbuja || Date.now()<fantasmaHasta || powerT>0)) cosasCount--;
       // 🪣 PRIMER power-up a huevo: bote, pa testear que Mordida se resbale
       // ⚡ Después, power-up garantizado cada 12 cosas
-      if(cosasCount===1 || cosasCount%12===0){
+      if((cosasCount===1 || cosasCount%12===0) && !burbuja && Date.now()>=fantasmaHasta && powerT<=0){
         const powers=['burbuja','mancha','mancha','bomba','fantasma','pincel'];
         const e = cosasCount===1 ? 'mancha' : powers[Math.floor(Math.random()*powers.length)];
         cosas.push({t:'power',e:e,x:W+40,y:suelo-40});
@@ -512,12 +520,14 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
   }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego&&!fantasma){
         c.pego=true;
-        if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
+        if(burbuja){burbuja=false;setMsg('🫧 ¡La burbuja aguantó el golpe!');}
+        else if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
       }
       if(cerca&&c.t==='alto'&&!agachado&&(!c.enMedio||py>-34)&&!c.pego&&!fantasma){
         c.pego=true;
-        if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
+        if(burbuja){burbuja=false;setMsg('🫧 ¡La burbuja aguantó el golpe!');}
+        else if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
       }
     });
