@@ -185,6 +185,7 @@ const el = {
     ['mapView','logrosView','lienzoView','escuelaView'].forEach(v=>{ const e=$(v); if(e)e.style.display='none'; });
     $('gameView').style.display='block';
     burbuja=false; fantasmaHasta=0; resbalaT=0; corazonT=0;
+    isGameOver=false; pausado=false;
     sincronizarDistancia();
     const era=eraDe();
     el.scene.dataset.era=era.id;
@@ -416,7 +417,7 @@ function dibujarCosa(c){
         }
       }
     }
- ctx.clearRect(0,0,W,H);
+ctx.clearRect(0,0,W,H);
     ctx.globalAlpha=1;
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
@@ -463,12 +464,12 @@ function dibujarCosa(c){
         c.x=-99;lives=Math.min(4,lives+1);sincronizarDistancia();save();update();playSpray();
         setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
       }
-if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
+      if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;playSpray();
         if(c.e==='burbuja'){burbuja=true;setMsg('🫧 ¡Burbuja de tinta! Aguantas 1 golpe.');}
         if(c.e==='mancha'){resbalaT=95;setMsg('🫟 ¡MORDIDA se resbaló!');}
         if(c.e==='bomba'){cosas=cosas.filter(o=>o.t!=='obs'&&o.t!=='alto');setMsg('💥 ¡Bomba de pintura! Pantalla limpia.');}
-        if(c.e==='fantasma'){fantasmaHasta=Date.now()+6000;setMsg('👻 ¡Pintura fantasma! 6s invisible.');}
+        if(c.e==='fantasma'){fantasmaHasta=Date.now()+8000;setMsg('👻 ¡Pintura fantasma! 8s invencible, atraviesas todo.');}
         if(c.e==='pincel'&&banco.length<palabra().length){
           banco.push(palabra()[banco.length]);pintarBanco();
           cosas=cosas.filter(o=>o.t!=='letra');
@@ -478,12 +479,12 @@ if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
         }
         update();
       }
-      if(cerca&&c.t==='obs'&&py>-34&&!c.pego){
+      if(cerca&&c.t==='obs'&&py>-34&&!c.pego&&!fantasma){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
       }
-      if(cerca&&c.t==='alto'&&!agachado&&(c.arriba||py>-78)&&!c.pego){
+      if(cerca&&c.t==='alto'&&!agachado&&(c.arriba||py>-78)&&!c.pego&&!fantasma){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
@@ -587,7 +588,7 @@ function update(){
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
-  // Mordida te atrapa, reinicia
+   // Mordida te atrapa, reinicia
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     corriendo=false; cerrarPopup();
@@ -602,12 +603,13 @@ function update(){
     save();
     setTimeout(()=>{
       if(el.shark) el.shark.classList.remove('Jump');
-      exIdx = 0; lives = 3; sincronizarDistancia(); corriendo=false;
+      exIdx = 0; lives = 3; sincronizarDistancia(); corriendo=false; isGameOver=false;
       save(); render();
       setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
     }, 1800);
   }
 
+  // Revisa respuesta, premia o castiga
   function check(){
     if(!current || el.input.disabled || isGameOver) return;
     if(el.input.value.trim() === current.code){
@@ -640,11 +642,16 @@ function update(){
           setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25.`); save(); update();
           setTimeout(()=>{
             if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
-            else { idx++; exIdx=0; lives=3; distance=30; save(); render(); }
+            else { idx++; exIdx=0; lives=3; sincronizarDistancia(); save(); render(); }
           },1200);
         } else render();
       },700);
     } else {
+      if(Date.now()<fantasmaHasta){
+        setMsg("👻 ¡Fantasma! Mordida no te ve, no pierdes vida.");
+        update();
+        return;
+      }
       const salvado=consumirBurbuja();
       if(salvado){
         setMsg(salvado + " MORDIDA no se acerca.");
