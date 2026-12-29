@@ -552,16 +552,32 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
       ${trackBtns}
     `;
   }
-  function toggleTienda(){
+ function toggleTienda(){
     const m=$('shopMenu');
     m.style.display = m.style.display==='none' ? 'block' : 'none';
     renderShop();
   }
   function buyLife(){
-    if(lives >= 4){ setMsg("❤️ Ya tienes el máximo de 4 vidas."); return; }
+    if(lives >= 5){ alert("❤️ Máximo 5 vidas pa empezar un ejercicio."); setMsg("❤️ Máximo 5 vidas pa empezar un ejercicio."); return; }
     if(ink < 15){ setMsg("❌ Te faltan tinta. Necesitas 15, tienes " + ink); return; }
-    ink -= 15; lives = Math.min(4, lives + 1); sincronizarDistancia(); save(); update(); renderShop();
+    ink -= 15; lives = Math.min(5, lives + 1); sincronizarDistancia(); save(); update(); renderShop();
     setMsg("❤️ ¡+1 vida! Ahora tienes " + lives + " vidas, Mordida se aleja.");
+  }
+  // Ventajas de un solo uso: se guardan y se gastan en la corrida
+  const VENTAJAS = {
+    burbuja:{precio:20, nombre:'🫧 Empezar con burbuja'},
+    pincel:{precio:25, nombre:'🖌️ Empezar con 1 letra'},
+    doble:{precio:30, nombre:'🫟 Tinta doble x2 este nivel'},
+    revivir:{precio:40, nombre:'❤️ Revivir sin reiniciar'}
+  };
+  function buyVentaja(tipo){
+    const v = VENTAJAS[tipo]; if(!v) return;
+    if(localStorage.getItem('inkto_vent_'+tipo)){ setMsg(v.nombre + " ya lo traes guardado, úsalo primero."); return; }
+    if(ink < v.precio){ setMsg("❌ Te faltan tinta. Necesitas " + v.precio + ", tienes " + ink); return; }
+    ink -= v.precio;
+    localStorage.setItem('inkto_vent_'+tipo, tipo==='doble' ? String(idx) : '1');
+    save(); update(); renderShop();
+    setMsg(v.nombre + " guardado pa tu próxima corrida.");
   }
   function buyTrack(i){
     if(unlockedTracks.includes(i)){ setTrack(i); return; }
@@ -576,17 +592,6 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     setMsg("🎵 Pista: " + TRACKS[i].name);
     playTrack();
   }
-  function throwSplat(){
-    if(!current) return;
-    const s = el.scene.getBoundingClientRect(), o = el.overlay.getBoundingClientRect(), ik = el.inkto.getBoundingClientRect();
-    const splat = document.createElement('div'); splat.className='flying-splat';
-    splat.style.background = current.paint;
-    splat.style.left = (ik.left - s.left + ik.width*0.7)+'px'; splat.style.top = (ik.top - s.top + 10)+'px';
-    el.scene.appendChild(splat);
-    requestAnimationFrame(()=>{ splat.style.left=(o.left - s.left + Math.random()*o.width)+'px'; splat.style.top=(o.top - s.top + Math.random()*o.height)+'px'; splat.style.transform='scale(1.8)'; });
-    setTimeout(()=>splat.remove(),380);
-  }
-
   function onType(){
     if(!current || isGameOver) return;
     const val = el.input.value; let good = 0;
