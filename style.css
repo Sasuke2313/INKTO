@@ -12,10 +12,11 @@ button:active{transform:translateY(3px)}
 #btnMusic{background:var(--morado);color:#111}#btnMusic.off{background:#334155;color:white}
 #btnSfx{background:var(--amarillo);color:#111}#btnSfx.off{background:#334155;color:white}
 .hunt{margin-top:10px;padding:8px 12px;background:rgba(11,6,24,.35);border:none;border-radius:18px;box-shadow:none;backdrop-filter:blur(3px);transform:rotate(.8deg)}
-.hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 4px;flex-wrap:wrap}
+.hunt-label{font-family:'Permanent Marker',cursive;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 4px 4px;flex-wrap:nowrap;overflow:hidden}
 #distLabel{color:#ff8a00;transform:rotate(-2deg);display:inline-block;white-space:nowrap}
 #eraLabel{color:#22d3ee;white-space:nowrap}
-#livesTop{transform:rotate(3deg);display:inline-block}
+#livesTop{transform:rotate(3deg);display:inline-block;white-space:nowrap}
+#inkLabel{color:#ec4899;white-space:nowrap}
 .track{height:20px;border:3px solid #fff;border-radius:58% 42% 63% 37%/45% 58% 42% 55%;position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,#062033 0 14px,#0a2a44 14px 28px)}
 #mordidaBar{position:absolute;left:0;top:0;height:100%;width:30%;background:linear-gradient(90deg,#ff2d55,#ff8a00,#ffd93d);transition:width .4s}
 .progress25{height:12px;background:#062033;border:2px solid var(--tinta);border-radius:62% 38% 55% 45%/48% 62% 38% 52%;transform:rotate(.5deg);overflow:hidden;margin:8px 0 0}
@@ -95,7 +96,7 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .scene[data-era="neon"]{background-image:url('imagenes/fondo-neon.png')}
 .scene[data-era="bala"]{background-image:url('imagenes/fondo-bala.png')}
 #banco{background:rgba(11,6,24,.85);border:2px dashed var(--morado);border-radius:999px;padding:6px 12px;font-family:monospace;font-size:14px;letter-spacing:1px}
-#runnerMsg{background:rgba(11,6,24,.7);border-radius:999px;padding:4px 10px;font-size:11px;font-family:'Segoe UI',sans-serif;text-align:center}
+#runnerMsg{background:rgba(11,6,24,.7);border-radius:999px;padding:4px 10px;font-size:11px;font-family:'Segoe UI',sans-serif;text-align:center;max-width:22%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #runnerMsg:empty{display:none}
 #popupPintar{position:fixed;inset:0;z-index:50;background:rgba(2,10,20,.82);display:none;align-items:center;justify-content:center;padding:16px}
 .popupCard{background:rgba(11,6,24,.95);border:3px solid var(--tinta);border-radius:20px;padding:18px;width:100%;max-width:440px;box-shadow:0 6px 0 var(--tinta),0 0 40px rgba(192,132,252,.45);animation:popupEntra .25s ease-out;transform:rotate(-.5deg)}
