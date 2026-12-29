@@ -31,7 +31,7 @@
 "author":{"@type":"Person","name":"Christian Lagunes"},
 "offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"}}
 </script>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 
@@ -64,7 +64,7 @@
 <div id="gameView" style="display:none">
   <div class="hud">
     <button id="btnMenu" type="button" onclick="volverAlMenu()">⬅️ MENÚ</button>
-    <div class="hunt"><div class="hunt-label"><span id="distLabel">DISTANCIA: SEGURA</span><span id="livesTop">❤️❤️❤️🖤</span></div>
+    <div class="hunt"><div class="hunt-label"><span id="distLabel">DISTANCIA: SEGURA</span><span id="runnerMsg"></span><span id="livesTop">❤️❤️❤️</span></div>
     <div class="track"><div id="mordidaBar"></div></div></div>
   </div>
   <div class="progress25"><div id="bar25"></div></div>
@@ -87,9 +87,9 @@
     <img class="hammerImg" id="sharkChar" src="imagenes/mordida.png" alt="Mordida en patineta">
     <div class="rail"></div><div class="ground"></div>
     <canvas id="runner"></canvas>
+    <button id="btnPausa" type="button">⏸️</button>
     <div id="runnerHud">
       <span id="banco">🏦 banco: </span>
-      <span id="runnerMsg">👆 toca pa brincar · desliza ⬇ pa agacharte · agarra el 🫟 = +1 tinta</span>
     </div>
   </div>
 </div>
@@ -147,7 +147,7 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=20"></script>
+<script src="script.js?v=21"></script>
 
 <!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
 <script type="module">
