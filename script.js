@@ -700,15 +700,16 @@ function aplicarEra(){
         let prog={}; try{ prog=JSON.parse(localStorage.getItem('inkto_prog')||"{}"); }catch{ prog={}; }
         prog[idx]=exIdx;
         idx=i;
+        aplicarEra();
         // Regresa al ejercicio donde dejaste ese nivel, no al 1
         exIdx = Number.isFinite(prog[idx]) ? Math.min(Math.max(prog[idx],0),24) : 0;
         localStorage.setItem('inkto_prog',JSON.stringify(prog));
-        lives=3; inkNivel=0; sincronizarDistancia(); save(); hideMap();
+        lives=3; inkNivel=0; sincronizarDistancia(); save(); aplicarEra(); volverAlMenu();
       };
       g.appendChild(d);
     });
   }
-  function hideMap(){ volverAlJuego(); }
+  function hideMap(){ volverAlMenu(); }
   // ---------- MÚSICA MP3 - 5 PISTAS, SHUFFLE SIN REPETIR ----------
   const TRACKS = [
     { name:"Base Theme", src:"music/base-theme.mp3", price:0 },
