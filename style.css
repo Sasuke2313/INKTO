@@ -32,7 +32,7 @@ button:active{transform:translateY(3px)}
 .cloud{position:absolute;z-index:1;opacity:.85;animation:nube linear infinite;pointer-events:none;left:-120px}
 .c1{top:12px;font-size:38px;animation-duration:22s}.c2{top:52px;font-size:26px;animation-duration:32s;animation-delay:7s}
 @keyframes nube{from{transform:translateX(0)}to{transform:translateX(120vw)}}
-.trainWrap{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:88%;max-width:520px;z-index:2;animation:trenAvanzando .12s linear infinite}
+.trainWrap{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:min(72vw,760px);z-index:2;animation:trenAvanzando .12s linear infinite}
 @keyframes trenAvanzando{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 .graffitiOverlay{position:absolute;top:27%;left:6%;width:40%;height:53%;overflow:hidden;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;clip-path:polygon(0% 0%,100% 0%,96% 100%,4% 100%)}
@@ -45,10 +45,10 @@ button:active{transform:translateY(3px)}
 .rail{position:absolute;bottom:28px;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#333 0 18px,#666 18px 20px);border-top:3px solid #999;z-index:1;animation:rielMoviendose .25s linear infinite}
 @keyframes rielMoviendose{from{background-position:0 0}to{background-position:-20px 0}}
 .ground{position:absolute;bottom:0;left:0;right:0;height:28px;background:#1a2b3a}
-.inktoImg{position:absolute;left:22%;bottom:30px;width:135px;z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:skateBounce .4s ease-in-out infinite;transition:left .3s,transform .2s;background:transparent}
+.inktoImg{position:absolute;left:22%;bottom:6%;width:min(22vw,240px);z-index:6;filter:drop-shadow(0 0 10px #ff8fab);animation:skateBounce .4s ease-in-out infinite;transition:left .3s,transform .2s;background:transparent}
 .inktoImg.pintando{left:27%;transform:scale(1.08);filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
 .inktoImg.Jump{filter:drop-shadow(0 0 18px #ff8fab) brightness(1.2)}
-.hammerImg{position:absolute;left:2%;bottom:30px;width:135px;z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px var(--rojo));animation:skateBounce .4s ease-in-out infinite;background:transparent}
+.hammerImg{position:absolute;left:2%;bottom:6%;width:min(22vw,240px);z-index:4;transition:left .5s;filter:drop-shadow(0 0 6px var(--rojo));animation:skateBounce .4s ease-in-out infinite;background:transparent}
 .hammerImg.pintando,.hammerImg.Jump{filter:drop-shadow(0 0 18px var(--rojo)) brightness(1.2)}
 @keyframes skateBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .panel{padding:14px}
@@ -136,9 +136,9 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .menuTitulo span{display:inline-block;margin:0 -7px;-webkit-text-stroke:3px var(--tinta);text-shadow:4px 4px 0 var(--tinta),8px 8px 0 rgba(0,0,0,.5)}
 .menuTitulo span:nth-child(1){color:#ff8a00!important;font-family:'Luckiest Guy',Impact,sans-serif!important;transform:rotate(-16deg) translateY(18px) skewX(-12deg) scale(1.25)}
 .menuTitulo span:nth-child(2){color:#f97316!important;font-family:'Permanent Marker','Comic Sans MS',cursive!important;transform:rotate(11deg) translateY(-20px) skewX(9deg) scale(1.05)}
-.menuTitulo span:nth-child(3){color:#ea580c!important;font-family:'Rubik Wet Paint',Impact,sans-serif!important;transform:rotate(-9deg) translateY(14px) skewX(-10deg) scale(1.35)}
-.menuTitulo span:nth-child(4){color:#a3e635!important;font-family:'Bungee Shade',cursive!important;transform:rotate(10deg) translateY(-16px) skewX(8deg) scale(1.32)}
-.menuTitulo span:nth-child(5){color:#ff8a00!important;font-family:'Rubik Wet Paint',cursive!important;transform:rotate(-9deg) translateY(14px) skewX(-8deg) scale(1.18)}
+.menuTitulo span:nth-child(3){background:linear-gradient(90deg,#ea580c 50%,#a855f7 50%);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-family:'Rubik Wet Paint',Impact,sans-serif!important;transform:rotate(-9deg) translateY(14px) skewX(-10deg) scale(1.35)}
+.menuTitulo span:nth-child(4){color:#a855f7!important;font-family:'Bungee Shade',cursive!important;transform:rotate(10deg) translateY(-16px) skewX(8deg) scale(1.32)}
+.menuTitulo span:nth-child(5){color:#c084fc!important;font-family:'Rubik Wet Paint',cursive!important;transform:rotate(-9deg) translateY(14px) skewX(-8deg) scale(1.18)}
 .menuTituloRow:after{content:"";position:absolute;left:50%;top:96%;width:340px;height:44px;transform:translateX(-50%);background:linear-gradient(#22d3ee,#22d3ee) 8% 0/7px 38px no-repeat,linear-gradient(#ec4899,#ec4899) 30% 0/6px 26px no-repeat,linear-gradient(#a855f7,#a855f7) 52% 0/8px 44px no-repeat,linear-gradient(#a3e635,#a3e635) 74% 0/6px 30px no-repeat,linear-gradient(#ff8a00,#ff8a00) 94% 0/7px 40px no-repeat}
 #btnLogin{position:absolute;right:12px;top:12px;padding:10px 14px;border:3px solid var(--tinta);border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;background:#fff;color:#111;box-shadow:0 4px 0 var(--tinta)}
 #userLabel{display:none}
@@ -153,12 +153,20 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .menuSub span:nth-child(7){font-family:'Comic Sans MS',cursive;transform:rotate(-2deg);color:#c084fc}
 .menuSub span:nth-child(8){font-family:Algerian,Impact,serif;transform:rotate(3deg) scale(1.25);color:#ff8a00}
 .menuSub span:nth-child(9){font-family:Arial Black,Arial,sans-serif;transform:rotate(-3deg);color:#ff2d55}
-#btnJugar{width:116px;height:116px;border:5px solid var(--tinta);border-radius:58% 42% 63% 37%/42% 58% 42% 58%;font-size:54px;cursor:pointer;color:#fff;text-shadow:3px 3px 0 var(--tinta);background:radial-gradient(circle 16px at 20% 20%,#fff 98%,transparent),radial-gradient(circle 10px at 84% 78%,#2563eb 98%,transparent),radial-gradient(circle 8px at 70% 16%,var(--tinta) 98%,transparent),#ff8a00;margin:22px auto 18px;display:block;transform:rotate(-4deg) scale(1.08);box-shadow:inset -8px -10px 0 rgba(0,0,0,.3),inset 6px 7px 0 rgba(255,255,255,.55),7px 8px 0 var(--tinta);animation:latido 1.2s ease-in-out infinite}
+#btnJugar{width:116px;height:116px;border:5px solid var(--tinta);border-radius:58% 42% 63% 37%/42% 58% 42% 58%;font-size:0;cursor:pointer;color:#fff;background:radial-gradient(circle 16px at 20% 20%,#fff 98%,transparent),radial-gradient(circle 10px at 84% 78%,#2563eb 98%,transparent),radial-gradient(circle 8px at 70% 16%,var(--tinta) 98%,transparent),#ff8a00;margin:22px auto 18px;display:block;transform:rotate(-4deg) scale(1.08);box-shadow:inset -8px -10px 0 rgba(0,0,0,.3),inset 6px 7px 0 rgba(255,255,255,.55),7px 8px 0 var(--tinta);animation:latido 1.2s ease-in-out infinite}
+#btnJugar:after{content:"";display:block;width:52px;height:58px;margin:auto;background:#fff;clip-path:polygon(8% 4%,96% 50%,14% 96%,22% 50%);filter:drop-shadow(4px 4px 0 var(--tinta));transform:rotate(-4deg)}
 #btnJugar:active{transform:translateY(6px) rotate(-4deg) scale(1.08);box-shadow:0 2px 0 var(--tinta)}
 @keyframes latido{50%{scale:1.05}}
 .menuBotones{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:34px 22px;max-width:680px;margin:0 auto;background:radial-gradient(circle 14px at 8% 18%,#fff 98%,transparent),radial-gradient(circle 9px at 92% 26%,#38bdf8 98%,transparent),radial-gradient(circle 11px at 84% 88%,#ff8a00 98%,transparent),radial-gradient(circle 7px at 16% 90%,var(--tinta) 98%,transparent),radial-gradient(ellipse 62% 58% at 50% 50%,#6e3527 72%,transparent 73%),radial-gradient(ellipse 48% 44% at 38% 42%,#8a4a2b 72%,transparent 73%)}
 .menuBotones button{padding:16px 4px;border:4px solid var(--tinta);font-weight:900;font-size:13px;letter-spacing:.5px;cursor:pointer;color:var(--tinta);box-shadow:inset -6px -8px 0 rgba(0,0,0,.28),inset 5px 6px 0 rgba(255,255,255,.65),6px 7px 0 var(--tinta);position:relative;filter:drop-shadow(6px 7px 0 var(--tinta))}
-.menuBotones button span{display:block;font-size:28px;margin-bottom:4px;filter:drop-shadow(2px 2px 0 var(--tinta))}
+.menuBotones button>span{display:block;font-size:0;height:34px;margin:0 auto 6px;position:relative}
+.menuBotones button>span:before{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;transform:translate(-50%,-50%) rotate(-6deg);background:var(--tinta)}
+.menuBotones button:nth-child(1)>span:before{clip-path:polygon(50% 0,62% 18%,92% 8%,80% 36%,100% 52%,78% 64%,90% 92%,60% 80%,48% 100%,36% 78%,8% 90%,18% 60%,0 42%,20% 30%,10% 6%,36% 16%)}
+.menuBotones button:nth-child(2)>span:before{width:18px;height:34px;background:linear-gradient(#fff 0 22%,var(--tinta) 22% 34%,#ff8a00 34%);border-radius:4px 4px 6px 6px;transform:translate(-50%,-50%) rotate(8deg)}
+.menuBotones button:nth-child(3)>span:before{background:#ffd93d;clip-path:polygon(50% 0,63% 34%,100% 36%,70% 58%,82% 96%,50% 72%,16% 98%,28% 58%,0 34%,37% 32%)}
+.menuBotones button:nth-child(4)>span:before{background:radial-gradient(circle 8px at 35% 35%,#2563eb 98%,transparent),#fff;border:4px solid var(--tinta);border-radius:6px 14px 5px 12px;transform:translate(-50%,-50%) rotate(-9deg)}
+.menuBotones button:nth-child(5)>span:before{background:#fff;clip-path:polygon(50% 0,100% 42%,86% 42%,86% 100%,58% 100%,58% 68%,40% 68%,40% 100%,14% 100%,14% 42%,0 42%)}
+#menuView #btnMusic>span:before{width:26px;height:34px;background:radial-gradient(ellipse 11px 8px at 30% 86%,var(--tinta) 98%,transparent),linear-gradient(90deg,transparent 58%,var(--tinta) 58% 78%,transparent 78%),linear-gradient(115deg,transparent 40%,#ff8a00 41% 62%,transparent 63%);transform:translate(-50%,-50%) rotate(6deg)}
 .menuBotones button:nth-child(1){background:linear-gradient(115deg,transparent 42%,#2563eb 43% 52%,transparent 53%),radial-gradient(ellipse 34px 16px at 20% 24%,#ff8a00 98%,transparent),radial-gradient(ellipse 14px 30px at 84% 72%,var(--tinta) 98%,transparent),#fff;transform:rotate(-4deg) scale(1.12);border:none;border-radius:0;clip-path:polygon(50% 0,62% 14%,88% 6%,82% 30%,100% 46%,84% 60%,94% 86%,68% 80%,56% 100%,42% 84%,16% 96%,20% 70%,0 54%,16% 38%,6% 14%,32% 20%)}
 .menuBotones button:nth-child(2){background:linear-gradient(65deg,transparent 44%,#ff8a00 45% 54%,transparent 55%),radial-gradient(ellipse 30px 15px at 78% 22%,#fff 98%,transparent),radial-gradient(ellipse 12px 26px at 16% 78%,var(--tinta) 98%,transparent),#2563eb;color:#fff;transform:rotate(-6deg) scale(1);border-radius:8px 22px 6px 18px}
 .menuBotones button:nth-child(3){background:linear-gradient(120deg,transparent 40%,#ff8a00 41% 50%,transparent 51%),radial-gradient(ellipse 32px 16px at 22% 74%,#38bdf8 98%,transparent),radial-gradient(ellipse 13px 28px at 86% 28%,#fff 98%,transparent),var(--tinta);color:#fff;transform:rotate(3deg) scale(1.15,.92);border-radius:50%}
@@ -189,6 +197,6 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
   .scene{height:calc(100dvh - 104px)}#runnerHud{top:8px}.panel{padding:10px}
   .menuBotones{grid-template-columns:repeat(6,1fr);max-width:940px}
   .menuTitulo{font-size:clamp(44px,8vw,84px)}
-  #btnJugar{width:92px;height:92px;font-size:44px;margin:10px auto}
+  #btnJugar{width:92px;height:92px;margin:10px auto}
   .menuInkto{width:min(26vw,260px)}.menuMordida{width:min(22vw,220px)}
 }
