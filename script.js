@@ -749,7 +749,6 @@ function update(){
   el.input.addEventListener('contextmenu',(e)=>e.preventDefault());
   el.btnHint.addEventListener('click',(e)=>{ e.preventDefault(); hint(); });
   el.btnMusic.addEventListener('click',toggleMusic);
-  el.btnReset.addEventListener('click',resetGame);
   $('btnTienda').addEventListener('click',toggleTienda);
   document.addEventListener('pointerdown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
   document.addEventListener('touchstart', e=>{ if(e.target!==el.btnMusic) ensureAudio(); }, { passive:true });
