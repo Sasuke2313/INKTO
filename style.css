@@ -11,20 +11,16 @@ button:active{transform:translateY(3px)}
 .top-controls button{padding:7px 2px;border:none;border-radius:999px;font-weight:800;font-size:10px;cursor:pointer}
 #btnMusic{background:var(--morado);color:#111}#btnMusic.off{background:#334155;color:white}
 #btnSfx{background:var(--amarillo);color:#111}#btnSfx.off{background:#334155;color:white}
-.hunt{margin-top:10px;padding:8px 12px;background:radial-gradient(ellipse 60px 18px at 18% 30%,#ff8a00 98%,transparent),radial-gradient(ellipse 40px 14px at 84% 70%,#a855f7 98%,transparent),var(--tinta);border:3px solid var(--tinta);border-radius:62% 38% 55% 45%/48% 62% 38% 52%;box-shadow:inset -5px -6px 0 rgba(0,0,0,.4),5px 6px 0 var(--tinta);transform:rotate(.8deg)}
+.hunt{margin-top:10px;padding:8px 12px;background:rgba(11,6,24,.35);border:none;border-radius:18px;box-shadow:none;backdrop-filter:blur(3px);transform:rotate(.8deg)}
 .hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;margin:0 4px 4px}
 #distLabel{color:#ff8a00;transform:rotate(-2deg);display:inline-block}
 #livesTop{transform:rotate(3deg);display:inline-block}
 .track{height:20px;border:3px solid #fff;border-radius:58% 42% 63% 37%/45% 58% 42% 55%;position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,#062033 0 14px,#0a2a44 14px 28px)}
 #mordidaBar{position:absolute;left:0;top:0;height:100%;width:30%;background:linear-gradient(90deg,#ff2d55,#ff8a00,#ffd93d);transition:width .4s}
-.cazaAlert{display:none;text-align:center;background:var(--rojo);padding:8px;font-family:'Permanent Marker',cursive;transform:rotate(-1.5deg);border:3px solid var(--tinta);border-radius:58% 42% 55% 45%/45% 58% 42% 55%;box-shadow:5px 6px 0 var(--tinta);margin-top:10px;font-weight:800;animation:blink .6s infinite}
-@keyframes blink{50%{opacity:.6}}
 .progress25{height:12px;background:#062033;border:2px solid var(--tinta);border-radius:62% 38% 55% 45%/48% 62% 38% 52%;transform:rotate(.5deg);overflow:hidden;margin:8px 0 0}
 .progress25 div{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);width:0%;transition:width .3s}
 #progLabel{font-family:'Comic Sans MS',cursive;font-size:13px;text-align:center;transform:rotate(1deg);color:#facc15;margin-top:6px}
 .scene{position:relative;height:320px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
-.scene.danger{animation:shake .3s infinite}
-@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(2px)}50%{transform:translateX(-2px)}100%{transform:translateX(0)}}
 .ciudad{position:absolute;bottom:42px;left:0;right:0;height:170px;z-index:1;overflow:hidden;background:linear-gradient(180deg,transparent 0%,#0a2a44 70%)}
 .ciudad:before{content:"";position:absolute;bottom:28px;left:0;right:0;height:120px;background-image:radial-gradient(circle 3px at 15px 25px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 35px 45px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 85px 20px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 150px 40px,#ffd93d 100%,transparent 0),linear-gradient(#123a5e 0 0),linear-gradient(#1a4a73 0 0),linear-gradient(#0e2f4d 0 0),linear-gradient(#1e5a85 0 0);background-size:200px 120px,200px 120px,200px 120px,200px 120px,68px 88px,54px 118px,78px 68px,58px 102px;background-position:0 0,0 0,0 0,0 0,0 bottom,68px bottom,122px bottom,200px bottom;background-repeat:repeat,repeat,repeat,repeat,repeat-x,repeat-x,repeat-x,repeat-x}
 .ciudad:after{content:"";position:absolute;bottom:0;left:0;right:0;height:42px;background-image:radial-gradient(circle 14px at 22px 14px,#1e7a3c 100%,transparent 0),radial-gradient(circle 12px at 145px 16px,#2a9a4a 100%,transparent 0),radial-gradient(circle 14px at 285px 14px,#1e7a3c 100%,transparent 0),radial-gradient(circle 11px at 420px 16px,#2a9a4a 100%,transparent 0),linear-gradient(#7a4a1e 0 0),linear-gradient(#7a4a1e 0 0),linear-gradient(#e8b23a 0 0),linear-gradient(#c94f2e 0 0),linear-gradient(#f2d492 0 0),linear-gradient(#c94f2e 0 0),linear-gradient(#1a5a2a 0 0);background-size:160px 42px,160px 42px,160px 42px,160px 42px,4px 16px,4px 16px,46px 24px,50px 14px,46px 24px,50px 14px,100% 8px;background-position:0 0,0 0,0 0,0 0,20px bottom,143px bottom,60px bottom,58px 18px,330px bottom,328px 18px,0 bottom;background-repeat:repeat-x}
@@ -86,7 +82,7 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .footer{text-align:center;padding:18px 10px 22px;font-size:12px;opacity:.85;letter-spacing:.5px;text-shadow:1px 1px 0 #111}
 .footer b{color:var(--morado)}
 #runner{position:absolute;inset:0;width:100%;height:100%;z-index:8;touch-action:none}
-#runnerHud{position:absolute;top:8px;left:10px;right:10px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
+#runnerHud{position:absolute;top:8px;left:10px;right:64px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
 .scene.corriendo .trainWrap,.scene.corriendo .inktoImg,.scene.corriendo .hammerImg{display:none}
 .scene:not(.corriendo) #runner,.scene:not(.corriendo) #runnerHud{display:none}
 .scene[data-era]{background-size:cover;background-position:center bottom}
@@ -189,7 +185,6 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 #gameView{min-height:100dvh}
 #gameView .scene{height:calc(100dvh - 148px);min-height:340px}
 #gameView .progress25{margin:8px 12px 0}
-#gameView .cazaAlert{margin:8px 12px 0}
 @media (orientation:landscape) and (max-width:950px){
   .top{position:fixed;top:0;left:0;right:0;z-index:20;padding:6px 10px;background:linear-gradient(180deg,rgba(2,16,31,.88),rgba(2,16,31,0))}
   .logo b{font-size:15px}.pill{padding:3px 8px;font-size:10px}
@@ -200,7 +195,6 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
   .hunt{margin-top:5px;padding:4px}
   .hunt-label{font-size:11px;margin-bottom:2px}.track{height:14px}
   .progress25{display:none}
-  .cazaAlert{padding:4px;margin-top:5px;font-size:12px}
   .scene{height:calc(100dvh - 104px)}#runnerHud{top:8px}.panel{padding:10px}
   .menuBotones{grid-template-columns:repeat(6,1fr);max-width:940px}
   .menuTitulo{font-size:clamp(44px,8vw,84px)}
