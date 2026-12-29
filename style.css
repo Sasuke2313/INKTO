@@ -147,6 +147,10 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .diploma b{font-size:20px;color:var(--amarillo);display:block}
 /* MENÚ DOODLE CALLEJERO */
 #menuView{position:relative;min-height:100dvh;overflow:hidden;text-align:center;box-shadow:inset 0 0 180px 60px rgba(0,0,0,.85);background:linear-gradient(180deg,rgba(3,21,43,.05),rgba(3,21,43,.55) 70%,rgba(3,21,43,.9)),url('imagenes/fondo-vapor.png') center bottom/cover no-repeat,var(--fondo)}
+#menuView[data-era="tranvia"]{background-image:linear-gradient(180deg,rgba(3,21,43,.05),rgba(3,21,43,.55) 70%,rgba(3,21,43,.9)),url('imagenes/fondo-tranvia.png')}
+#menuView[data-era="metro"]{background-image:linear-gradient(180deg,rgba(3,21,43,.05),rgba(3,21,43,.55) 70%,rgba(3,21,43,.9)),url('imagenes/fondo-metro.png')}
+#menuView[data-era="neon"]{background-image:linear-gradient(180deg,rgba(3,21,43,.05),rgba(3,21,43,.55) 70%,rgba(3,21,43,.9)),url('imagenes/fondo-neon.png')}
+#menuView[data-era="bala"]{background-image:linear-gradient(180deg,rgba(3,21,43,.05),rgba(3,21,43,.55) 70%,rgba(3,21,43,.9)),url('imagenes/fondo-bala.png')}
 #menuView:before{content:"{ CSS }  INKTO  { }  PINTA  { CSS }";position:absolute;left:0;right:0;bottom:12%;font-family:'Permanent Marker',cursive;font-size:22px;letter-spacing:6px;color:rgba(255,255,255,.16);transform:rotate(-4deg);pointer-events:none;z-index:0;white-space:nowrap}
 .menuFondo{position:absolute;inset:0;z-index:0;pointer-events:none}
 .menuInkto{position:absolute;left:2px;bottom:0;width:min(44vw,320px);filter:drop-shadow(0 0 14px rgba(192,132,252,.9))}
