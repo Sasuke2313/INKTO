@@ -49,19 +49,18 @@ const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Numbe
   let exIdx = Math.min(Math.max(num('inkto_ex',0),0),24);
   let ink = Math.max(num('inkto_ink',0),0);
   let done = [];
-  try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
-  let lives = 4, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
+try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
+  let lives = 3, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
   let burbuja = false, fantasmaHasta = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
   let currentTrack = 0;
   let modoPopup = 'typing';
   let enMenu = true; // true = estás en el menú, la corrida no arranca sola
 // UN SOLO SISTEMA: la distancia SALE de las vidas
-  // 4 vidas = 0 lejos, 3 = 25, 2 = 50, 1 = 75, 0 = 100 te comió
+  // 3 vidas = 0 lejos, 2 = 33, 1 = 67, 0 = 100 te comió
   function sincronizarDistancia(){
-    distance = Math.max(0, Math.min(100, (4 - lives) * 25));
+    distance = Math.max(0, Math.min(100, Math.round((3 - lives) * 100 / 3)));
   }
-
 const el = {
     input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
     target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
@@ -476,7 +475,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
       ctx.globalAlpha=1;
       dibujarCosa(c);
       const cerca=Math.abs(c.x-px)<34;
-      if(cerca&&c.t==='letra'&&Math.abs(c.y-(pyy-54))<60){
+      if(cerca&&c.t==='letra'&&Math.abs(c.y-(pyy-54+(agachado?19:0)))<34){
         c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
         if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
@@ -484,7 +483,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;ink++;save();update();playSpray();setMsg('🫟 +1 tinta');
       }
       if(cerca&&c.t==='corazon'&&Math.abs(c.y-(pyy-54))<60){
-        c.x=-99;lives=Math.min(4,lives+1);sincronizarDistancia();save();update();playSpray();
+        c.x=-99;lives=Math.min(3,lives+1);sincronizarDistancia();save();update();playSpray();
         setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
       }
       if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
@@ -600,20 +599,19 @@ function update(){
     el.mordidaBar.style.width = distance + "%";
     if(el.shark) el.shark.style.left = (2 + distance * 0.20) + "%";
     const danger = distance >= 70 && !shieldActive();
-    el.caza.style.display = danger ? "block" : "none";
-    el.scene.classList.toggle('danger', danger);
     if(Date.now()<fantasmaHasta) el.dist.textContent = "DISTANCIA: 👻 FANTASMA";
     else if(burbuja) el.dist.textContent = "DISTANCIA: 🫧 BURBUJA ACTIVA";
     else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : "DISTANCIA: SEGURA";
-    el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,4-lives));
-    const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,4-lives));
+    el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,3-lives));
+    const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,3-lives));
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
-   // Mordida te atrapa, reinicia
+  
+// Mordida te atrapa, reinicia
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
-    corriendo=false; cerrarPopup();
+    corriendo=false; btnPausa.style.display='none'; cerrarPopup();
     el.input.disabled = true;
     el.paint.style.display = "block";
     el.paint.style.background = "#ff2d55";
@@ -630,7 +628,6 @@ function update(){
       setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
     }, 1800);
   }
-
   // Revisa respuesta, premia o castiga
   function check(){
     if(!current || el.input.disabled || isGameOver) return;
