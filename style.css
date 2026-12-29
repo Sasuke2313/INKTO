@@ -72,13 +72,21 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .map{display:none;padding:18px 14px;background:radial-gradient(ellipse 120px 50px at 12% 8%,rgba(163,230,53,.5) 98%,transparent),radial-gradient(ellipse 90px 60px at 90% 16%,rgba(236,72,153,.45) 98%,transparent),radial-gradient(ellipse 140px 60px at 70% 92%,rgba(34,211,238,.35) 98%,transparent)}
 .map h2{font-family:'Permanent Marker',cursive;font-size:34px;transform:rotate(-2.5deg);text-shadow:3px 3px 0 var(--tinta),6px 6px 0 #a855f7;display:inline-block}
 .map>p{font-family:'Comic Sans MS',cursive;transform:rotate(1deg);margin-top:6px}
-.map-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px;padding:26px 18px;background:radial-gradient(ellipse 62% 58% at 50% 50%,#6e3527 72%,transparent 73%),radial-gradient(ellipse 48% 44% at 38% 42%,#8a4a2b 72%,transparent 73%)}
-.map-btn{padding:20px 6px;border:4px solid var(--tinta);font-weight:900;font-size:12px;text-align:center;box-shadow:inset -5px -7px 0 rgba(0,0,0,.28),inset 4px 5px 0 rgba(255,255,255,.55),5px 6px 0 var(--tinta);position:relative;filter:drop-shadow(5px 6px 0 var(--tinta))}
+.map-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:18px auto 0;padding:26px 18px;max-width:900px;background:radial-gradient(ellipse 62% 58% at 50% 50%,#6e3527 72%,transparent 73%),radial-gradient(ellipse 48% 44% at 38% 42%,#8a4a2b 72%,transparent 73%)}
+.map-btn{padding:20px 14px;border:4px solid var(--tinta);font-weight:900;font-size:12px;text-align:center;box-shadow:inset -5px -7px 0 rgba(0,0,0,.28),inset 4px 5px 0 rgba(255,255,255,.55),5px 6px 0 var(--tinta);position:relative;filter:drop-shadow(5px 6px 0 var(--tinta));min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .map-btn b{display:block;font-size:28px;font-family:'Luckiest Guy',Impact,sans-serif}
-.map-btn:nth-child(4n+1){background:linear-gradient(115deg,transparent 42%,#2563eb 43% 52%,transparent 53%),radial-gradient(ellipse 30px 14px at 20% 24%,#ff8a00 98%,transparent),#fff;color:var(--tinta);border:none;border-radius:0;clip-path:polygon(50% 0,62% 14%,88% 6%,82% 30%,100% 46%,84% 60%,94% 86%,68% 80%,56% 100%,42% 84%,16% 96%,20% 70%,0 54%,16% 38%,6% 14%,32% 20%);transform:rotate(-4deg) scale(1.08)}
-.map-btn:nth-child(4n+2){background:linear-gradient(65deg,transparent 44%,#fff 45% 54%,transparent 55%),radial-gradient(ellipse 28px 14px at 78% 22%,#ff8a00 98%,transparent),#2563eb;color:#fff;border-radius:8px 22px 6px 18px;transform:rotate(5deg) scale(.94)}
-.map-btn:nth-child(4n+3){background:linear-gradient(120deg,transparent 40%,#ff8a00 41% 50%,transparent 51%),radial-gradient(ellipse 28px 14px at 22% 74%,#38bdf8 98%,transparent),var(--tinta);color:#fff;border-radius:50%;transform:rotate(-3deg) scale(1.12,.9)}
-.map-btn:nth-child(4n){background:radial-gradient(ellipse 26px 13px at 76% 76%,#fff 98%,transparent),radial-gradient(ellipse 12px 22px at 18% 24%,#a855f7 98%,transparent),#ff8a00;color:var(--tinta);border:none;border-radius:0;clip-path:polygon(4% 12%,92% 0,100% 78%,84% 100%,8% 92%,0 34%);transform:rotate(4deg) scale(1.02)}
+/* 1: mancha de pintura blanca */
+.map-btn:nth-child(6n+1){background:radial-gradient(ellipse 30px 14px at 18% 22%,#ff8a00 98%,transparent),#fff;color:var(--tinta);border:none;border-radius:58% 42% 63% 37%/45% 58% 42% 55%;transform:rotate(-3deg)}
+/* 2: rectángulo azul, sin franja blanca */
+.map-btn:nth-child(6n+2){background:radial-gradient(ellipse 26px 13px at 82% 20%,#ff8a00 98%,transparent),#2563eb;color:#fff;border-radius:10px;transform:rotate(2deg)}
+/* 3: óvalo negro */
+.map-btn:nth-child(6n+3){background:radial-gradient(ellipse 26px 13px at 20% 76%,#38bdf8 98%,transparent),var(--tinta);color:#fff;border-radius:50%;transform:rotate(-2deg)}
+/* 4: hexágono naranja */
+.map-btn:nth-child(6n+4){background:radial-gradient(ellipse 24px 12px at 80% 78%,#fff 98%,transparent),#ff8a00;color:var(--tinta);border:none;border-radius:0;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);transform:rotate(2deg);padding:20px 34px}
+/* 5: rombo morado */
+.map-btn:nth-child(6n+5){background:radial-gradient(ellipse 24px 12px at 50% 14%,#facc15 98%,transparent),#a855f7;color:#fff;border:none;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:rotate(-2deg);padding:26px 44px}
+/* 6: sticker verde rasgado */
+.map-btn:nth-child(6n){background:radial-gradient(ellipse 24px 12px at 18% 80%,#fff 98%,transparent),#22c55e;color:var(--tinta);border:none;border-radius:0;clip-path:polygon(3% 12%,96% 2%,100% 80%,90% 100%,5% 92%,0 34%);transform:rotate(3deg)}
 .map-btn.done{outline:4px dashed #00ff88;outline-offset:3px}
 .map-btn.done:after{content:"✓";position:absolute;top:2px;right:10px;font-size:24px;font-family:'Permanent Marker',cursive;color:#00ff88;text-shadow:2px 2px 0 var(--tinta);transform:rotate(12deg)}
 .footer{text-align:center;padding:18px 10px 22px;font-size:12px;opacity:.85;letter-spacing:.5px;text-shadow:1px 1px 0 #111}
