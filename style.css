@@ -184,3 +184,51 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
   #runnerHud{top:96px}
   .panel{padding:10px}
 }
+/* ---------- 🎮 MENÚ PRINCIPAL ---------- */
+#menuView{position:relative;min-height:100dvh;overflow:hidden;text-align:center;
+  background:linear-gradient(180deg,rgba(3,21,43,.35),rgba(3,21,43,.88)),
+  url('imagenes/fondo-vapor.png') center bottom/cover no-repeat,var(--fondo)}
+/* Inkto y Mordida de fondo, sin empujar el contenido */
+.menuFondo{position:absolute;inset:0;z-index:0;pointer-events:none}
+.menuInkto{position:absolute;left:-8px;bottom:0;width:min(44vw,320px)}
+.menuMordida{position:absolute;right:-8px;bottom:0;width:min(38vw,280px)}
+/* Todo el contenido va encima del fondo */
+.menuTituloRow,.menuSub,#btnJugar,.menuBotones,#shopMenu,#menuView .footer{position:relative;z-index:1}
+/* Título y botón de Google en la misma línea */
+.menuTituloRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0}
+.menuTitulo{font-size:clamp(26px,6.5vw,52px);font-weight:900;text-shadow:3px 3px 0 #111;white-space:nowrap}
+.menuTitulo span{color:var(--morado)}
+#btnLogin{flex:none;padding:10px 14px;border:none;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#userLabel{font-weight:800;font-size:13px;text-shadow:1px 1px 0 #111}
+.menuSub{color:var(--texto);font-size:14px;padding:6px 18px 0;text-shadow:1px 1px 0 #111}
+/* Botón gigante de jugar */
+#btnJugar{width:116px;height:116px;border:none;border-radius:30px;font-size:54px;cursor:pointer;
+  background:linear-gradient(180deg,#d8b4fe,var(--morado));color:#111;margin:22px auto 18px;display:block;
+  box-shadow:0 8px 0 #7e22ce,0 14px 28px rgba(0,0,0,.5);animation:latido 1.2s ease-in-out infinite}
+#btnJugar:active{transform:translateY(6px);box-shadow:0 2px 0 #7e22ce}
+@keyframes latido{50%{transform:scale(1.05)}}
+/* Fila de iconos: 3x2 en vertical, 6 en acostado */
+.menuBotones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px;max-width:640px;margin:0 auto}
+.menuBotones button{padding:12px 4px;border:2px solid var(--borde);border-radius:16px;font-weight:900;font-size:12px;cursor:pointer;background:rgba(10,35,58,.88);color:white}
+.menuBotones button span{display:block;font-size:28px;margin-bottom:4px}
+.menuBotones button:active{background:var(--morado);color:#111}
+#btnMusic{background:var(--morado);color:#111}
+#btnMusic.off{background:rgba(10,35,58,.88);color:white}
+#shopMenu{max-width:640px;margin:12px auto 0;padding:0 14px}
+
+/* ---------- 🏃 HUD de la corrida ---------- */
+.hud{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+#btnMenu{flex:none;padding:10px 14px;border:none;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;background:var(--amarillo);color:#111}
+.hud .hunt{flex:1;margin-top:0}
+#gameView .progress25{margin:8px 12px 0}
+#gameView .cazaAlert,#gameView .frenesiAlert{margin:8px 12px 0}
+
+/* 📱 Acostado: menú en una fila y corrida casi completa */
+@media (orientation:landscape) and (max-width:950px){
+  .menuBotones{grid-template-columns:repeat(6,1fr);max-width:900px}
+  #btnJugar{width:92px;height:92px;font-size:44px;margin:10px auto}
+  .menuInkto{width:min(26vw,260px)}
+  .menuMordida{width:min(22vw,220px)}
+  .scene{height:calc(100dvh - 104px)}
+  #runnerHud{top:8px}
+}
