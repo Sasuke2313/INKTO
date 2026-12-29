@@ -682,7 +682,11 @@ function update(){
       else setMsg(`❌ ¡MORDIDA se acerca! Te quedan ${lives} vidas. Distancia: ${distance}%`);
     }
   }
-  
+function aplicarEra(){
+  const eraId = ['vapor','vapor','vapor','tranvia','tranvia','metro','metro','metro','neon','neon','bala','bala'][idx] || 'vapor';
+  const sc = $('scene'); if(sc) sc.dataset.era = eraId;
+  const mv = $('menuView'); if(mv) mv.dataset.era = eraId;
+}
 // Niveles: abre y cierra
   function showMap(){
     if($('mapView').style.display==='block'){ hideMap(); return; }
