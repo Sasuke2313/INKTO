@@ -48,6 +48,7 @@ const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Numbe
   let idx = Math.min(Math.max(num('inkto_idx',0),0), LEVELS.length-1);
   let exIdx = Math.min(Math.max(num('inkto_ex',0),0),24);
   let ink = Math.max(num('inkto_ink',0),0);
+  let inkNivel = 0; // 🫟 tinta ganada en este nivel
   let done = [];
 try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
   let lives = 3, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
@@ -410,13 +411,13 @@ function dibujarCosa(c){
       letraT=55;
       cosas.push({t:'letra',ch:palabra()[banco.length],x:W+40,y:suelo-(Math.random()<0.5?26:96)});
     }
-    if(--spawn<=0){
+if(--spawn<=0){
       const hueco=340-era.vel*18+Math.random()*220;
       spawn=Math.max(48,hueco/(era.vel+(turbo?3:0)));
       cosasCount++;
       // ⚡ POWER-UP garantizado cada 12 cosas
       if(cosasCount%12===0){
-        const powers=['burbuja','mancha','bomba','fantasma','pincel'];
+        const powers=['burbuja','mancha','mancha','bomba','fantasma','pincel'];
         cosas.push({t:'power',e:powers[Math.floor(Math.random()*powers.length)],x:W+40,y:suelo-(Math.random()<0.5?40:105)});
       }
      // 🎲 DADO DEL CORAZÓN: menos vidas = más chance, nunca seguidos
@@ -442,7 +443,7 @@ ctx.clearRect(0,0,W,H);
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,suelo+18,W,4);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     ctx.fillStyle='#ffffff';
-    dibujar(imgTren,W-200,suelo-100+Math.sin(frame/6)*2,190,115);
+    dibujar(imgTren,W-340,suelo-190+Math.sin(frame/6)*2,330,200);
     if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=distance*1.4;}
     mxActual+=((distance*1.4-(resbalaT>0?190:0))-mxActual)*0.06;
     const mx=mxActual+44;
@@ -476,8 +477,8 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
         if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
-      if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
-        c.x=-99;ink++;save();update();playSpray();setMsg('🫟 +1 tinta');
+     if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
+        c.x=-99;ink++;inkNivel++;save();update();playSpray();setMsg('🫟 +1 tinta');
       }
       if(cerca&&c.t==='corazon'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;lives=Math.min(3,lives+1);sincronizarDistancia();save();update();playSpray();
@@ -602,6 +603,7 @@ function update(){
     else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : "DISTANCIA: SEGURA";
     el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,3-lives));
     const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,3-lives));
+    const il=$('inkLabel'); if(il) il.textContent = '🫟 +' + inkNivel;
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
@@ -630,7 +632,7 @@ function update(){
   function check(){
     if(!current || el.input.disabled || isGameOver) return;
     if(el.input.value.trim() === current.code){
-      const gain = distance <= 20 ? 2 : 1; ink += gain; distance = Math.max(5, distance - 8);
+      const gain = distance <= 20 ? 2 : 1; ink += gain; inkNivel += gain;
       if(LEVELS[idx].id === 1){
         el.graffiti.innerHTML = `<span style="color:${current.paint}">${current.graffiti}</span>`;
         el.graffiti.style.opacity="1"; el.graffiti.style.fontSize="30px";
@@ -659,7 +661,7 @@ function update(){
           setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25.`); save(); update();
           setTimeout(()=>{
             if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
-            else { idx++; exIdx=0; lives=3; sincronizarDistancia(); save(); render(); }
+            else { idx++; exIdx=0; lives=3; inkNivel=0; sincronizarDistancia(); save(); render(); }
           },1200);
         } else render();
       },700);
@@ -675,13 +677,13 @@ function update(){
         update();
         return;
       }
-      lives--; distance = Math.min(100, distance + 18);
+      lives--; sincronizarDistancia();
       update();
-      if(lives <= 0 || distance >= 100) gameOverByMordida();
+      if(lives <= 0) gameOverByMordida();
       else setMsg(`❌ ¡MORDIDA se acerca! Te quedan ${lives} vidas. Distancia: ${distance}%`);
     }
   }
-
+  
 // Niveles: abre y cierra
   function showMap(){
     if($('mapView').style.display==='block'){ hideMap(); return; }
