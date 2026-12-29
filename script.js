@@ -47,6 +47,7 @@ const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Numbe
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
   let currentTrack = 0;
   let modoPopup = 'typing';
+  let enMenu = true; // true = estás en el menú, la corrida no arranca sola
 // UN SOLO SISTEMA: la distancia SALE de las vidas
   // 4 vidas = 0 lejos, 3 = 25, 2 = 50, 1 = 75, 0 = 100 te comió
   function sincronizarDistancia(){
