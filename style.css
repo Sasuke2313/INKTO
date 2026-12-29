@@ -5,8 +5,8 @@ body{background:var(--fondo);color:white}
 .logo{display:flex;justify-content:space-between;align-items:center}
 .logo b{font-size:20px}.logo b span{color:var(--morado)}
 .pill{background:#2e1065;padding:6px 10px;border-radius:999px;font-size:12px}
-.top-controls{display:flex;gap:8px;margin-top:10px}
-.top-controls button{flex:1;padding:8px;border:none;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer}
+.top-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.top-controls button{flex:1 1 30%;padding:8px;border:none;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer}
 #btnMusic{background:var(--morado);color:#111}
 #btnMusic.off{background:#334155;color:white}
 #btnReset{background:#ff2d55;color:white}
@@ -135,3 +135,32 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 #modoZona input{margin:8px 0}
 #modoZona .btn-paint{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
 #bloqueLinea{font-family:monospace;color:var(--amarillo)}
+
+/* 🏆 Logros de progreso */
+#logrosGrid{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.logro{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--borde);border-radius:14px;padding:12px;text-align:left}
+.logro .icono{font-size:28px}
+.logro .info{flex:1}
+.logro .info b{display:block;font-size:14px}
+.logro .info span{font-size:12px;opacity:.8;color:var(--texto)}
+.logro button{flex:none;padding:10px 14px;border:none;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;background:#334155;color:white}
+.logro.listo{border-color:var(--amarillo);box-shadow:0 0 14px rgba(255,217,61,.35)}
+.logro.listo button{background:var(--amarillo);color:#111}
+.logro.cobrado{opacity:.55;border-color:#00ff88}
+.logro.cobrado button{background:#0a4a2a;color:#00ff88;cursor:default}
+
+/* 🎨 Lienzo libre */
+#lienzoPreview{width:100%;height:300px;border:2px solid var(--morado);border-radius:14px;background:white}
+#lienzoHtml{font-family:monospace;font-size:12px;background:#020f1f;border:1px dashed var(--borde);border-radius:12px;padding:10px;margin-top:10px;white-space:pre-wrap;color:var(--texto);text-align:left}
+#lienzoAtajos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#lienzoAtajos button{flex:none;padding:8px 12px;border:none;border-radius:999px;font-weight:800;font-size:12px;font-family:monospace;cursor:pointer;background:#334155;color:white}
+#lienzoCss{width:100%;height:160px;margin-top:10px;padding:14px;border-radius:12px;border:2px solid var(--borde);background:#02101f;color:white;font-family:monospace;font-size:15px;outline:none;resize:vertical}
+#lienzoCss:focus{border-color:var(--morado)}
+
+/* 🏫 Escuela de la Calle */
+#escuelaZona{text-align:center;margin-top:12px}
+#escuelaZona .card{margin-bottom:12px}
+#escuelaZona input{margin:8px 0}
+#escuelaZona .btn-paint{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
+.diploma{background:linear-gradient(135deg,#2e1065,var(--panel));border:2px solid var(--amarillo);border-radius:16px;padding:18px;text-align:center;box-shadow:0 0 24px rgba(255,217,61,.35)}
+.diploma b{font-size:20px;color:var(--amarillo);display:block}
