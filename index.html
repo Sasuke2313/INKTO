@@ -3,27 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=18">
+<title>INKTO | Aprende CSS pintando vagones, runner de grafiti gratis</title>
+<meta name="description" content="INKTO es un runner callejero gratis para aprender CSS: corre en patineta, junta letras y pinta el vagón antes de que Mordida te atrape. 12 niveles, 300 ejercicios, sin instalar.">
+<meta name="keywords" content="aprender CSS, juego CSS, CSS para principiantes, runner, grafiti, INKTO, programar jugando">
+<meta name="author" content="Christian Lagunes">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sasuke2313.github.io/INKTO/">
+<meta name="theme-color" content="#0b0618">
+<link rel="icon" type="image/png" href="imagenes/icon.png">
+<link rel="apple-touch-icon" href="imagenes/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="INKTO">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="INKTO | Aprende CSS pintando vagones">
+<meta property="og:description" content="Runner de grafiti gratis: corre, junta las letras y pinta el vagón antes de que Mordida te atrape.">
+<meta property="og:url" content="https://sasuke2313.github.io/INKTO/">
+<meta property="og:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="INKTO | Aprende CSS pintando vagones">
+<meta name="twitter:description" content="Runner callejero gratis para aprender CSS. 12 niveles, 300 ejercicios.">
+<meta name="twitter:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"INKTO",
+"description":"Runner callejero para aprender CSS pintando vagones de tren.",
+"url":"https://sasuke2313.github.io/INKTO/",
+"genre":["Runner","Educativo"],"gamePlatform":"Web","inLanguage":"es",
+"author":{"@type":"Person","name":"Christian Lagunes"},
+"offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"}}
+</script>
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
 <!-- 🎮 MENÚ PRINCIPAL-->
 <div id="menuView">
   <div class="menuFondo">
-    <img class="menuInkto" src="imagenes/inkto.png" alt="">
-    <img class="menuMordida" src="imagenes/mordida.png" alt="">
+    <img class="menuInkto" src="imagenes/inkto.png" alt="Inkto, pulpo morado grafitero en patineta">
+    <img class="menuMordida" src="imagenes/mordida.png" alt="Mordida, tiburón martillo en patineta">
   </div>
-  <!-- Título y login en la misma línea -->
-  <div class="menuTituloRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px">
-    <h1 class="menuTitulo">INKTO <span></h1>
+  <div class="menuTituloRow">
+    <h1 class="menuTitulo">INK<span>TO</span></h1>
     <div style="display:flex;align-items:center;gap:8px">
       <span id="userLabel"></span>
       <button id="btnLogin" type="button">🔐 Entrar con Google</button>
     </div>
   </div>
   <p class="menuSub">Corre, junta las letras y pinta el vagón antes de que Mordida te atrape 🦈</p>
-  <button id="btnJugar" type="button" onclick="jugar()">▶️</button>
+  <button id="btnJugar" type="button" onclick="jugar()" aria-label="Jugar INKTO">▶️</button>
   <div class="menuBotones">
     <button type="button" onclick="showMap()"><span>🛤️</span>NIVELES</button>
     <button id="btnTienda" type="button"><span>🖌️</span>TIENDA<br>🎨 <span id="inkCount">0</span></button>
@@ -47,13 +73,12 @@
   <div style="font-size:11px;text-align:center;opacity:.8;margin-top:4px" id="progLabel">Ejercicio 1 / 25 • Nivel 1</div>
   <div id="caza" class="cazaAlert">⚠️ ¡MODO CAZA! ¡MORDIDA MARTILLO YA TE RESPIRA EN LA NUCA!</div>
   <div id="frenesi" class="frenesiAlert">🔥 ¡MODO FRENESÍ MORADO! DOBLE TINTA</div>
-
   <div class="scene" id="scene" data-era="vapor">
     <div class="ciudad"></div>
     <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
     <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
     <div class="trainWrap" id="trainWrap">
-      <img class="trainImg" id="trainImg" src="imagenes/tren-vapor.png" alt="">
+      <img class="trainImg" id="trainImg" src="imagenes/tren-vapor.png" alt="Vagón de tren para pintar con CSS">
       <div class="graffitiOverlay">
         <div id="paintLayer"></div>
         <div class="manchas" id="manchas">
@@ -62,11 +87,9 @@
         <div id="graffitiText"></div>
       </div>
     </div>
-    <img class="inktoImg" id="inktoChar" src="imagenes/inkto.png" alt="">
-    <img class="hammerImg" id="sharkChar" src="imagenes/mordida.png" alt="">
+    <img class="inktoImg" id="inktoChar" src="imagenes/inkto.png" alt="Inkto en patineta">
+    <img class="hammerImg" id="sharkChar" src="imagenes/mordida.png" alt="Mordida en patineta">
     <div class="rail"></div><div class="ground"></div>
-
-    <!-- La persecución: corre encima de la escena -->
     <canvas id="runner" width="700" height="220"></canvas>
     <div id="runnerHud">
       <span id="banco">🏦 banco: </span>
@@ -75,7 +98,7 @@
   </div>
 </div>
 
-<!-- Popup de pintar: se abre al alcanzar el vagón -->
+<!-- Popup de pintar -->
 <div id="popupPintar" style="display:none">
   <div class="popupCard">
     <div class="level"><b id="title">Nivel 1</b><span id="lives">🐙🐙🐙</span></div>
@@ -100,10 +123,8 @@
 
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
-<!-- 🏆 Logros de progreso -->
 <div id="logrosView" class="map" style="display:none"><h2>🏆 Logros de progreso</h2><p style="font-size:13px;opacity:.8">Completa logros y reclama tu tinta. Cada uno se cobra una sola vez.</p><div id="logrosGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLogros()">⬅️ VOLVER</button></div>
 
-<!-- 🎨 Lienzo libre: HTML fijo, tú pintas con CSS -->
 <div id="lienzoView" class="map" style="display:none">
   <h2>🎨 Lienzo libre</h2>
   <p style="font-size:13px;opacity:.8">La pared ya está puesta. Tú nomás pinta con CSS y se aplica en vivo.</p>
@@ -119,7 +140,6 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLienzo()">⬅️ VOLVER</button>
 </div>
 
-<!-- 🏫 Escuela de la Calle: entrevistas -->
 <div id="escuelaView" class="map" style="display:none">
   <h2>🏫 Escuela de la Calle</h2>
   <p style="font-size:13px;opacity:.8">Mordida te entrevista. Acierta y te alejas, falla y se acerca.</p>
@@ -131,7 +151,7 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
 
 <!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
 <script type="module">
@@ -140,7 +160,6 @@
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
   const firebaseConfig = {
     apiKey: "AIzaSyCqp5Tk4yLex1NXOInCebP5c0FAD6ZlMTA",
     authDomain: "inkto-a8bca.firebaseapp.com",
@@ -149,13 +168,10 @@
     messagingSenderId: "184416399029",
     appId: "1:184416399029:web:0d8521e3d7c63fba6698fc"
   };
-
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
   let usuario = null, timer = null;
-
-  // El juego llama esto desde su save(): sube el progreso con una pausa
   window.inktoGuardar = (datos) => {
     if (!usuario) return;
     clearTimeout(timer);
@@ -165,15 +181,12 @@
         { merge: true }).catch(e => console.warn("Firestore:", e));
     }, 800);
   };
-
   const btn = document.getElementById("btnLogin");
   const label = document.getElementById("userLabel");
   btn.addEventListener("click", () => {
     if (usuario) signOut(auth);
     else signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Login: " + e.message));
   });
-
-  // Al entrar: baja su progreso y se lo pasa al juego
   onAuthStateChanged(auth, async (u) => {
     usuario = u;
     btn.textContent = u ? "🚪 Salir" : "🔐 Entrar con Google";
