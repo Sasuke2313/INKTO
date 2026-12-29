@@ -12,7 +12,7 @@ button:active{transform:translateY(3px)}
 #btnMusic{background:var(--morado);color:#111}#btnMusic.off{background:#334155;color:white}
 #btnSfx{background:var(--amarillo);color:#111}#btnSfx.off{background:#334155;color:white}
 .hunt{margin-top:10px;padding:8px 12px;background:rgba(11,6,24,.35);border:none;border-radius:18px;box-shadow:none;backdrop-filter:blur(3px);transform:rotate(.8deg)}
-.hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;margin:0 4px 4px}
+.hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 4px}
 #distLabel{color:#ff8a00;transform:rotate(-2deg);display:inline-block}
 #livesTop{transform:rotate(3deg);display:inline-block}
 .track{height:20px;border:3px solid #fff;border-radius:58% 42% 63% 37%/45% 58% 42% 55%;position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,#062033 0 14px,#0a2a44 14px 28px)}
@@ -30,7 +30,7 @@ button:active{transform:translateY(3px)}
 .cloud{position:absolute;z-index:1;opacity:.85;animation:nube linear infinite;pointer-events:none;left:-120px}
 .c1{top:12px;font-size:38px;animation-duration:22s}.c2{top:52px;font-size:26px;animation-duration:32s;animation-delay:7s}
 @keyframes nube{from{transform:translateX(0)}to{transform:translateX(120vw)}}
-.trainWrap{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:min(72vw,760px);z-index:2;animation:trenAvanzando .12s linear infinite}
+.trainWrap{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(96vw,980px);z-index:2;animation:trenAvanzando .12s linear infinite}
 @keyframes trenAvanzando{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 .graffitiOverlay{position:absolute;top:27%;left:6%;width:40%;height:53%;overflow:hidden;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;clip-path:polygon(0% 0%,100% 0%,96% 100%,4% 100%)}
@@ -82,9 +82,10 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .footer{text-align:center;padding:18px 10px 22px;font-size:12px;opacity:.85;letter-spacing:.5px;text-shadow:1px 1px 0 #111}
 .footer b{color:var(--morado)}
 #runner{position:absolute;inset:0;width:100%;height:100%;z-index:8;touch-action:none}
-#runnerHud{position:absolute;top:8px;left:10px;right:64px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
+#runnerHud{position:absolute;top:8px;left:10px;right:10px;z-index:9;display:flex;justify-content:space-between;font-size:12px;font-weight:800;text-shadow:1px 1px 0 #111;pointer-events:none}
+#btnPausa{position:absolute;top:8px;right:8px;z-index:10;width:46px;height:46px;flex:none;padding:0;border:3px solid var(--tinta);border-radius:50%;background:rgba(11,6,24,.85);font-size:20px;cursor:pointer}
 .scene.corriendo .trainWrap,.scene.corriendo .inktoImg,.scene.corriendo .hammerImg{display:none}
-.scene:not(.corriendo) #runner,.scene:not(.corriendo) #runnerHud{display:none}
+.scene:not(.corriendo) #runner,.scene:not(.corriendo) #runnerHud,.scene:not(.corriendo) #btnPausa{display:none}
 .scene[data-era]{background-size:cover;background-position:center bottom}
 .scene[data-era] .ciudad{display:none}
 .scene[data-era="vapor"]{background-image:url('imagenes/fondo-vapor.png')}
@@ -93,7 +94,8 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 .scene[data-era="neon"]{background-image:url('imagenes/fondo-neon.png')}
 .scene[data-era="bala"]{background-image:url('imagenes/fondo-bala.png')}
 #banco{background:rgba(11,6,24,.85);border:2px dashed var(--morado);border-radius:999px;padding:6px 12px;font-family:monospace;font-size:14px;letter-spacing:1px}
-#runnerMsg{background:rgba(11,6,24,.7);border-radius:999px;padding:6px 10px}
+#runnerMsg{background:rgba(11,6,24,.7);border-radius:999px;padding:4px 10px;font-size:11px;font-family:'Segoe UI',sans-serif;text-align:center}
+#runnerMsg:empty{display:none}
 #popupPintar{position:fixed;inset:0;z-index:50;background:rgba(2,10,20,.82);display:none;align-items:center;justify-content:center;padding:16px}
 .popupCard{background:rgba(11,6,24,.95);border:3px solid var(--tinta);border-radius:20px;padding:18px;width:100%;max-width:440px;box-shadow:0 6px 0 var(--tinta),0 0 40px rgba(192,132,252,.45);animation:popupEntra .25s ease-out;transform:rotate(-.5deg)}
 @keyframes popupEntra{from{transform:translateY(24px) scale(.96) rotate(-.5deg);opacity:0}to{transform:translateY(0) scale(1) rotate(-.5deg);opacity:1}}
