@@ -599,15 +599,14 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
 function update(){
     el.mordidaBar.style.width = distance + "%";
     if(el.shark) el.shark.style.left = (2 + distance * 0.20) + "%";
-    const danger = distance >= 70 && !shieldActive(), frenesi = distance <= 20;
+    const danger = distance >= 70 && !shieldActive();
     el.caza.style.display = danger ? "block" : "none";
-    el.fren.style.display = (!danger && frenesi) ? "block" : "none";
     el.scene.classList.toggle('danger', danger);
     if(Date.now()<fantasmaHasta) el.dist.textContent = "DISTANCIA: 👻 FANTASMA";
     else if(burbuja) el.dist.textContent = "DISTANCIA: 🫧 BURBUJA ACTIVA";
-    else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : frenesi ? "DISTANCIA: FRENESÍ" : "DISTANCIA: SEGURA";
+    else el.dist.textContent = danger ? "DISTANCIA: ¡PELIGRO!" : "DISTANCIA: SEGURA";
     el.lives.textContent = "🐙".repeat(Math.max(0,lives)) + "💀".repeat(Math.max(0,4-lives));
-  const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,4-lives));
+    const lt=$('livesTop'); if(lt) lt.textContent = "❤️".repeat(Math.max(0,lives)) + "🖤".repeat(Math.max(0,4-lives));
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
