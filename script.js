@@ -951,3 +951,4 @@ function update(){
     if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
   },400);
   render();
+});
