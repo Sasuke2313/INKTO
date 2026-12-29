@@ -130,6 +130,7 @@ function render(){
     else { el.paint.style.display = "block"; el.paint.style.height = "0%"; }
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
+    if($('eraLabel')) $('eraLabel').textContent = eraDe().nombre;
     el.ej.textContent = `${exIdx} / 25`;
     el.input.value = ""; el.input.disabled = true; lastThrowLen = 0;
     if(el.popup) el.popup.style.display = "none";
@@ -166,16 +167,12 @@ function render(){
   const imgBurbuja=new Image(); imgBurbuja.src='imagenes/inkto-burbuja.png';
   const imgFantasma=new Image(); imgFantasma.src='imagenes/inkto-fantasma.png';
   const imgResbala=[1,2,3].map(n=>{ const i=new Image(); i.src=`imagenes/mordida-resbala-${n}.png`; return i; });
-  const imgTren=$('trainImg');
+const imgTren=$('trainImg');
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let murcielagos=0,cosasCount=0,corazonT=0,resbalaT=0;
   let banco=[],letraT=50,turbo=0;
   let pausado=false,pausaDibujada=false;
-  const btnPausa=document.createElement('button');
-  btnPausa.textContent='⏸️';
-  btnPausa.style.cssText='position:absolute;top:8px;right:8px;z-index:20;width:44px;height:44px;border:none;border-radius:12px;background:rgba(15,23,42,.75);color:white;font-size:20px;cursor:pointer;display:none';
-  if(getComputedStyle(el.scene).position==='static')el.scene.style.position='relative';
-  el.scene.appendChild(btnPausa);
+  const btnPausa=$('btnPausa');
   btnPausa.addEventListener('pointerdown',e=>e.stopPropagation());
   function togglePausa(){
     if(!corriendo)return;
@@ -685,7 +682,7 @@ function update(){
     }
   }
 
-   // Niveles: abre y cierra
+// Niveles: abre y cierra
   function showMap(){
     if($('mapView').style.display==='block'){ hideMap(); return; }
     mostrarVista('mapView');
@@ -693,7 +690,7 @@ function update(){
     LEVELS.forEach((l,i)=>{
       const d = document.createElement('div'); d.className="map-btn"+(done.includes(l.id)?" done":"");
       d.innerHTML=`<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`;
-      d.onclick=()=>{ idx=i; exIdx=0; lives=3; sincronizarDistancia(); hideMap(); };
+      d.onclick=()=>{ idx=i; lives=3; sincronizarDistancia(); save(); hideMap(); };
       g.appendChild(d);
     });
   }
