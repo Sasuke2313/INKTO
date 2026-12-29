@@ -451,8 +451,10 @@ ctx.clearRect(0,0,W,H);
     for(let x=-(frame*(era.vel+(turbo?3:0))%36);x<W;x+=36)ctx.fillRect(x,suelo+22,20,5);
     ctx.fillStyle='#ffffff';
     dibujar(imgTren,W-340,suelo-190+Math.sin(frame/6)*2,330,200);
-    if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=distance*1.4;}
-    mxActual+=((distance*1.4-(resbalaT>0?190:0))-mxActual)*0.06;
+    if(typeof pyM==='undefined'){pyM=0;vyM=0;agachadoM=0;mxActual=70+distance*1.4;}
+    // Mordida más a la derecha pa que se vea, y al resbalar nomás retrocede 80
+    mxActual+=((70+distance*1.4-(resbalaT>0?80:0))-mxActual)*0.06;
+    if(mxActual<10)mxActual=10;
     const mx=mxActual+44;
     cosas.forEach(c=>{
       if(c.pegoM||c.t==='letra'||c.t==='splat'||c.t==='corazon'||c.t==='power')return;
@@ -463,10 +465,11 @@ ctx.clearRect(0,0,W,H);
     vyM+=0.5;pyM=Math.min(0,pyM+vyM);if(pyM===0)vyM=0;
     if(agachadoM>0)agachadoM--;
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=6;
-    if(resbalaT>0) dibujar(imgResbala[resbalaT>78?0:resbalaT>58?1:2],mxActual-25,suelo-(resbalaT>58?120:78),150,resbalaT>58?150:78);
+    // Caída en 3 tiempos: se va de espaldas, cae, y se queda tirada un rato
+    if(resbalaT>0) dibujar(imgResbala[resbalaT>120?0:resbalaT>70?1:2],mxActual-10,suelo-(resbalaT>70?130:82),170,resbalaT>70?160:82);
     else dibujar(frame%36<18?imgMordida:imgMordidaPush,mxActual,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
     if(turbo)turbo++;
-    const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
+    const px=275+(turbo?turbo*1.1:0),pyy=suelo+py;
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=6;
     const fantasma=Date.now()<fantasmaHasta;
 if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
@@ -495,7 +498,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;playSpray();
         localStorage.setItem('inkto_powers',(+localStorage.getItem('inkto_powers')||0)+1);
         if(c.e==='burbuja'){burbuja=true;setMsg('🫧 ¡Burbuja de tinta! Aguantas 1 golpe.');}
-        if(c.e==='mancha'){resbalaT=95;setMsg('🪣 ¡MORDIDA se resbaló!');}
+        if(c.e==='mancha'){resbalaT=150;setMsg('🪣 ¡MORDIDA se resbaló!');}
         if(c.e==='bomba'){cosas=cosas.filter(o=>o.t!=='obs'&&o.t!=='alto');new Audio('music/explosion.mp3').play().catch(()=>{});setMsg('💥 ¡Bomba de pintura! Pantalla limpia.');}
         if(c.e==='fantasma'){fantasmaHasta=Date.now()+8000;setMsg('👻 ¡Pintura fantasma! 8s invencible, atraviesas todo.');}
         if(c.e==='pincel'&&banco.length<palabra().length){
