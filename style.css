@@ -163,3 +163,24 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
 #escuelaZona .btn-paint{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:10px}
 .diploma{background:linear-gradient(135deg,#2e1065,var(--panel));border:2px solid var(--amarillo);border-radius:16px;padding:18px;text-align:center;box-shadow:0 0 24px rgba(255,217,61,.35)}
 .diploma b{font-size:20px;color:var(--amarillo);display:block}
+/* 📱 Celular acostado: escena completa, menú encima */
+@media (orientation:landscape) and (max-width:950px){
+  .top{position:fixed;top:0;left:0;right:0;z-index:20;padding:6px 10px;
+    background:linear-gradient(180deg,rgba(2,16,31,.88),rgba(2,16,31,0))}
+  .logo b{font-size:15px}
+  .pill{padding:3px 8px;font-size:10px}
+  .top-controls{display:flex;gap:4px;margin-top:5px}
+  .top-controls button{flex:1;padding:5px 2px;font-size:9px;background:rgba(10,35,58,.85);color:white}
+  #btnMusic{background:var(--morado);color:#111}
+  #btnMusic.off{background:#334155;color:white}
+  #btnSfx{background:var(--amarillo);color:#111}
+  #btnSfx.off{background:#334155;color:white}
+  .hunt{margin-top:5px;padding:4px;background:rgba(10,42,68,.75)}
+  .hunt-label{font-size:9px;margin-bottom:2px}
+  .track{height:10px}
+  .progress25{display:none}
+  .cazaAlert,.frenesiAlert{padding:4px;margin-top:5px;font-size:12px}
+  .scene{height:100dvh}
+  #runnerHud{top:96px}
+  .panel{padding:10px}
+}
