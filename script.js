@@ -67,7 +67,7 @@ const el = {
     target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
     ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
     lives:$('lives'), livesTop:$('livesTop'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
-    caza:$('caza'), fren:$('frenesi'), scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
+    caza:$('caza'),scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
     btnMusic:$('btnMusic'), btnReset:$('btnReset'),
     banco:$('banco'), popup:$('popupPintar'), preview:$('previewPaint'), modoZona:$('modoZona'),
     manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
@@ -201,15 +201,15 @@ function render(){
     burbuja=false; fantasmaHasta=0; resbalaT=0; corazonT=0;
     isGameOver=false; pausado=false;
     sincronizarDistancia();
-    // Pone la época que toca según el nivel: tren, fondo y velocidad
+// Pone la época que toca según el nivel: tren, fondo y velocidad
     const era=eraDe();
     el.scene.dataset.era=era.id;
     $('trainImg').src=era.img;
     if(el.inkto) el.inkto.src='imagenes/inkto.png';
     if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
-    // El canvas agarra el ancho de la escena; si mide 0 (pantalla oculta), usa 700
-    cv.width=el.scene.clientWidth||700;cv.height=320;
+    // El canvas agarra el tamaño real de la escena; si mide 0 (pantalla oculta), usa 700x320
+    cv.width=el.scene.clientWidth||700;cv.height=el.scene.clientHeight||320;
     // Reinicia la corrida: posición, obstáculos, banco de letras y pausa
     corriendo=true;bote=0;py=0;vy=0;agachado=0;cosas=[];spawn=70;cazaT=0;banco=[];letraT=50;turbo=0;pausado=false;pausaDibujada=false;btnPausa.textContent='⏸️';btnPausa.style.display='block';
     el.input.disabled=true;
@@ -218,7 +218,6 @@ function render(){
     // Arranca el loop de animación
     requestAnimationFrame(loopRunner);
   }
-
    // Controles tipo Dino: mantener abajo = agachado siempre, abajo en el aire = cae rápido
   let abajo=false;
   function brincar(){ if(corriendo && !pausado && py===0 && !abajo) vy=-11.5; }
@@ -393,18 +392,13 @@ function dibujarCosa(c){
     setMsg('💥 ¡Te pegaste! Mordida se acerca, te quedan '+lives+' ❤️');
   }
 
- // Loop de la persecución
+// Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
     if(pausado){
       if(!pausaDibujada){
         pausaDibujada=true;
         ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,cv.width,cv.height);
-        ctx.fillStyle='#fff';ctx.font='900 42px sans-serif';ctx.textAlign='center';
-        ctx.fillText('⏸️ PAUSA',cv.width/2,cv.height/2);
-        ctx.font='700 16px sans-serif';
-        ctx.fillText('Toca ▶️ o presiona P pa seguir',cv.width/2,cv.height/2+34);
-        ctx.textAlign='left';
       }
       requestAnimationFrame(loopRunner);return;
     }
@@ -434,7 +428,7 @@ function dibujarCosa(c){
         corazonT=480; // 8 segundos sin otro corazón
         cosas.push({t:'corazon',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'corazon'});
       }
-      // 🫟 cada 8 cosas: +1 tinta al agarrarlo
+    // 🫟 cada 8 cosas: +1 tinta al agarrarlo
       else if(cosasCount%8===0){
         cosas.push({t:'splat',x:W+40,y:suelo-(Math.random()<0.5?40:105),e:'splat'});
       }else{
@@ -442,8 +436,8 @@ function dibujarCosa(c){
         if(tipo<0.65)cosas.push({t:'obs',x:W+40,y:suelo-6,e:Math.random()<0.5?'caja':'llanta'});
         else{
           murcielagos++;
-          const arriba=(murcielagos%5===4||murcielagos%5===0);
-          cosas.push({t:'alto',x:W+40,y:arriba?suelo-82:suelo-58,e:'murcielago',arriba:arriba});
+          const enMedio=(murcielagos%5===4||murcielagos%5===0);
+          cosas.push({t:'alto',x:W+40,y:enMedio?suelo-58:suelo-98,e:'murcielago',enMedio:enMedio});
         }
       }
     }
@@ -471,10 +465,9 @@ ctx.clearRect(0,0,W,H);
     const px=230+(turbo?turbo*1.1:0),pyy=suelo+py;
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=6;
     const fantasma=Date.now()<fantasmaHasta;
-    if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
-    dibujar(fantasma?imgFantasma:frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
+if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
+    dibujar(fantasma?imgFantasma:burbuja?imgBurbuja:frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.globalAlpha=1;
-    if(burbuja)dibujar(imgBurbuja,px-62,pyy-128,124,124);
     ctx.shadowBlur=0;
     if(turbo&&px>=W-215){turbo=0;alcanzarVagon();return;}
     cosas=cosas.filter(c=>c.x>-60);
@@ -508,13 +501,13 @@ ctx.clearRect(0,0,W,H);
           if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
         }
         update();
-      }
+  }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego&&!fantasma){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
       }
-      if(cerca&&c.t==='alto'&&!agachado&&(c.arriba||py>-78)&&!c.pego&&!fantasma){
+      if(cerca&&c.t==='alto'&&!agachado&&(!c.enMedio||py>-34)&&!c.pego&&!fantasma){
         c.pego=true;
         if(turbo){turbo=0;banco.pop();pintarBanco();setMsg('¡Perdiste el turbo y una letra!');}
         else{activarCaza();}
