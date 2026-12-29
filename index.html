@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div class="top">
@@ -13,6 +13,9 @@
     <button id="btnMusic" type="button">🔊 MÚSICA: ON</button>
     <button type="button" onclick="showMap()">🛤️ NIVELES</button>
     <button id="btnTienda" type="button">🖌️ TIENDA · 🎨 <span id="inkCount">0</span> tinta</button>
+    <button type="button" onclick="showLogros()">🏆 LOGROS</button>
+    <button type="button" onclick="showLienzo()">🎨 LIENZO LIBRE</button>
+    <button type="button" onclick="showEscuela()">🏫 ESCUELA DE LA CALLE</button>
     <button id="btnReset" type="button">🔄 RESET</button>
   </div>
   <div id="shopMenu" style="display:none"></div>
@@ -77,7 +80,38 @@
 
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
+<!-- 🏆 Logros de progreso -->
+<div id="logrosView" class="map" style="display:none"><h2>🏆 Logros de progreso</h2><p style="font-size:13px;opacity:.8">Completa logros y reclama tu tinta. Cada uno se cobra una sola vez.</p><div id="logrosGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLogros()">⬅️ VOLVER</button></div>
+
+<!-- 🎨 Lienzo libre: HTML fijo, tú pintas con CSS -->
+<div id="lienzoView" class="map" style="display:none">
+  <h2>🎨 Lienzo libre</h2>
+  <p style="font-size:13px;opacity:.8">La pared ya está puesta. Tú nomás pinta con CSS y se aplica en vivo.</p>
+  <div class="modos">
+    <button type="button" data-plantilla="vagon">🚂 EL VAGÓN</button>
+    <button type="button" data-plantilla="cartel">🎨 EL CARTEL</button>
+    <button type="button" data-plantilla="tarjeta">👤 LA TARJETA</button>
+  </div>
+  <iframe id="lienzoPreview" title="Lienzo libre"></iframe>
+  <div id="lienzoHtml"></div>
+  <div id="lienzoAtajos"></div>
+  <textarea id="lienzoCss" placeholder=".titulo { color: purple; }" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLienzo()">⬅️ VOLVER</button>
+</div>
+
+<!-- 🏫 Escuela de la Calle: entrevistas -->
+<div id="escuelaView" class="map" style="display:none">
+  <h2>🏫 Escuela de la Calle</h2>
+  <p style="font-size:13px;opacity:.8">Mordida te entrevista. Acierta y te alejas, falla y se acerca.</p>
+  <div class="modos">
+    <button type="button" data-entrevista="clasica">⌨️ CLÁSICA</button>
+    <button type="button" data-entrevista="ia">🤖 CON IA</button>
+  </div>
+  <div id="escuelaZona"></div>
+  <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
+</div>
+
 <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
-<script src="script.js?v=15"></script>
+<script src="script.js?v=16"></script>
 </body>
 </html>
