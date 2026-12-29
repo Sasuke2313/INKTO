@@ -12,14 +12,15 @@ button:active{transform:translateY(3px)}
 #btnMusic{background:var(--morado);color:#111}#btnMusic.off{background:#334155;color:white}
 #btnSfx{background:var(--amarillo);color:#111}#btnSfx.off{background:#334155;color:white}
 .hunt{margin-top:10px;padding:8px 12px;background:rgba(11,6,24,.35);border:none;border-radius:18px;box-shadow:none;backdrop-filter:blur(3px);transform:rotate(.8deg)}
-.hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 4px}
-#distLabel{color:#ff8a00;transform:rotate(-2deg);display:inline-block}
+.hunt-label{font-family:'Permanent Marker',cursive;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 4px;flex-wrap:wrap}
+#distLabel{color:#ff8a00;transform:rotate(-2deg);display:inline-block;white-space:nowrap}
+#eraLabel{color:#22d3ee;white-space:nowrap}
 #livesTop{transform:rotate(3deg);display:inline-block}
 .track{height:20px;border:3px solid #fff;border-radius:58% 42% 63% 37%/45% 58% 42% 55%;position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,#062033 0 14px,#0a2a44 14px 28px)}
 #mordidaBar{position:absolute;left:0;top:0;height:100%;width:30%;background:linear-gradient(90deg,#ff2d55,#ff8a00,#ffd93d);transition:width .4s}
 .progress25{height:12px;background:#062033;border:2px solid var(--tinta);border-radius:62% 38% 55% 45%/48% 62% 38% 52%;transform:rotate(.5deg);overflow:hidden;margin:8px 0 0}
 .progress25 div{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);width:0%;transition:width .3s}
-#progLabel{font-family:'Comic Sans MS',cursive;font-size:13px;text-align:center;transform:rotate(1deg);color:#facc15;margin-top:6px}
+#progLabel{font-family:'Comic Sans MS',cursive;font-size:12px;color:#facc15;white-space:nowrap}
 .scene{position:relative;height:320px;background:linear-gradient(180deg,#062a4a 0%,#0a4a6e 60%,#0e6a8a 100%);overflow:hidden}
 .ciudad{position:absolute;bottom:42px;left:0;right:0;height:170px;z-index:1;overflow:hidden;background:linear-gradient(180deg,transparent 0%,#0a2a44 70%)}
 .ciudad:before{content:"";position:absolute;bottom:28px;left:0;right:0;height:120px;background-image:radial-gradient(circle 3px at 15px 25px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 35px 45px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 85px 20px,#ffd93d 100%,transparent 0),radial-gradient(circle 3px at 150px 40px,#ffd93d 100%,transparent 0),linear-gradient(#123a5e 0 0),linear-gradient(#1a4a73 0 0),linear-gradient(#0e2f4d 0 0),linear-gradient(#1e5a85 0 0);background-size:200px 120px,200px 120px,200px 120px,200px 120px,68px 88px,54px 118px,78px 68px,58px 102px;background-position:0 0,0 0,0 0,0 0,0 bottom,68px bottom,122px bottom,200px bottom;background-repeat:repeat,repeat,repeat,repeat,repeat-x,repeat-x,repeat-x,repeat-x}
