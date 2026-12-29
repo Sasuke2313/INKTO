@@ -180,8 +180,12 @@ const el = {
     const p=palabra();
     el.banco.textContent='🏦 '+p.split('').map((ch,i)=>i<banco.length?ch:'_').join(' ');
   }
-  // Arranca la persecución
+// Arranca la persecución
   function iniciarRunner(){
+    ['mapView','logrosView','lienzoView','escuelaView'].forEach(v=>{ const e=$(v); if(e)e.style.display='none'; });
+    $('gameView').style.display='block';
+    burbuja=false; fantasmaHasta=0; resbalaT=0; corazonT=0;
+    sincronizarDistancia();
     const era=eraDe();
     el.scene.dataset.era=era.id;
     $('trainImg').src=era.img;
@@ -583,7 +587,7 @@ function update(){
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
-
+  // Mordida te atrapa, reinicia
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     corriendo=false; cerrarPopup();
@@ -598,7 +602,7 @@ function update(){
     save();
     setTimeout(()=>{
       if(el.shark) el.shark.classList.remove('Jump');
-      exIdx = 0; lives = 3; distance = 30; corriendo=false;
+      exIdx = 0; lives = 3; sincronizarDistancia(); corriendo=false;
       save(); render();
       setMsg("🔄 MORDIDA te pintó. ¡Reintenta el nivel!");
     }, 1800);
@@ -654,25 +658,19 @@ function update(){
     }
   }
 
+   // Niveles: abre y cierra
   function showMap(){
-    $('gameView').style.display="none"; $('mapView').style.display="block";
+    if($('mapView').style.display==='block'){ hideMap(); return; }
+    mostrarVista('mapView');
     const g = $('mapGrid'); g.innerHTML="";
     LEVELS.forEach((l,i)=>{
       const d = document.createElement('div'); d.className="map-btn"+(done.includes(l.id)?" done":"");
       d.innerHTML=`<b>${l.id}</b>${l.world}<br>${l.title.split(':')[1]}<br><small>25 ejercicios</small>`;
-      d.onclick=()=>{ idx=i; exIdx=0; lives=3; distance=30; hideMap(); render(); };
+      d.onclick=()=>{ idx=i; exIdx=0; lives=3; sincronizarDistancia(); hideMap(); };
       g.appendChild(d);
     });
   }
-  function hideMap(){ $('gameView').style.display="block"; $('mapView').style.display="none"; }
-
-  function resetGame(){
-    if(!confirm("¿Seguro que quieres borrar todo tu progreso y empezar de cero?")) return;
-    ['inkto_idx','inkto_ex','inkto_ink','inkto_done','inkto_tracks'].forEach(k=>localStorage.removeItem(k));
-    idx=0; exIdx=0; ink=0; done=[]; lives=3; distance=30; unlockedTracks=[0]; currentTrack=0;
-    cerrarPopup();
-    hideMap(); render(); setMsg("🔄 Progreso borrado. ¡A empezar de nuevo!");
-  }
+  function hideMap(){ volverAlJuego(); }
   // ---------- MÚSICA MP3 - 5 PISTAS, SHUFFLE SIN REPETIR ----------
   const TRACKS = [
     { name:"Base Theme", src:"music/base-theme.mp3", price:0 },
@@ -781,7 +779,9 @@ function update(){
     {id:'todos-temas',icono:'🔥',nombre:'DJ de la calle',desc:'Desbloquea todos los temas, incluido Pursuit',tinta:60,ok:()=>unlockedTracks.length>=5},
     {id:'cincuenta-tinta',icono:'🫟',nombre:'Tanque lleno',desc:'Junta 50 de tinta',tinta:25,ok:()=>ink>=50},
   ];
-  function showLogros(){
+   // Logros: abre y cierra
+  function showLogros(forzar){
+    if(!forzar && $('logrosView').style.display==='block'){ hideLogros(); return; }
     mostrarVista('logrosView');
     $('logrosGrid').innerHTML=LOGROS.map(l=>{
       const cobrado=logrosCobrados.includes(l.id), listo=!cobrado&&l.ok();
@@ -797,7 +797,7 @@ function update(){
     if(!l||logrosCobrados.includes(id)||!l.ok())return;
     logrosCobrados.push(id); ink+=l.tinta;
     localStorage.setItem('inkto_logros',JSON.stringify(logrosCobrados));
-    save(); update(); renderShop(); showLogros();
+    save(); update(); renderShop(); showLogros(true);
     setMsg(`🏆 ¡Logro "${l.nombre}"! +${l.tinta} tinta.`);
   }
   function hideLogros(){ volverAlJuego(); }
@@ -817,7 +817,9 @@ function update(){
     $('lienzoPreview').srcdoc=`<style>body{font-family:sans-serif;margin:0}${$('lienzoCss').value}</style>${p.html}`;
     $('lienzoHtml').textContent=p.html;
   }
+    // Lienzo: abre y cierra
   function showLienzo(){
+    if($('lienzoView').style.display==='block'){ hideLienzo(); return; }
     mostrarVista('lienzoView');
     if(!$('lienzoCss').value) $('lienzoCss').value=PLANTILLAS[plantillaActual].css;
     const atajos=['color: ','background: ','font-size: ','text-align: center;','border-radius: ','padding: ','margin: ','display: flex;'];
@@ -833,7 +835,6 @@ function update(){
     b.onclick=()=>{ plantillaActual=b.dataset.plantilla; $('lienzoCss').value=PLANTILLAS[plantillaActual].css; pintarLienzo(); };
   });
   $('lienzoCss').addEventListener('input',pintarLienzo);
-
   // ---------- 🏫 ESCUELA DE LA CALLE ----------
   const ENTREVISTAS={
     clasica:[
@@ -852,7 +853,12 @@ function update(){
     ],
   };
   let entrevista={modo:'clasica',i:0,aciertos:0};
-  function showEscuela(){ mostrarVista('escuelaView'); $('escuelaZona').innerHTML='<div class="card">Elige arriba: <b>CLÁSICA</b> o <b>CON IA</b>. Son 5 retos, pasa 4 y te gradúas. 🎓</div>'; }
+  // Escuela: abre y cierra
+  function showEscuela(){
+    if($('escuelaView').style.display==='block'){ hideEscuela(); return; }
+    mostrarVista('escuelaView');
+    $('escuelaZona').innerHTML='<div class="card">Elige arriba: <b>CLÁSICA</b> o <b>CON IA</b>. Son 5 retos, pasa 4 y te gradúas. 🎓</div>';
+  }
   function hideEscuela(){ volverAlJuego(); }
   function empezarEntrevista(modo){ entrevista={modo:modo,i:0,aciertos:0}; pintarEntrevista(); }
   function pintarEntrevista(){
