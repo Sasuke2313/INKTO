@@ -942,7 +942,7 @@ function update(){
   window.showEscuela=showEscuela; window.hideEscuela=hideEscuela;
   window.empezarEntrevista=empezarEntrevista; window.responderEntrevista=responderEntrevista;
 
-  ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png',
+['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png',
    'imagenes/inkto-burbuja.png','imagenes/inkto-fantasma.png',
    'imagenes/mordida-resbala-1.png','imagenes/mordida-resbala-2.png','imagenes/mordida-resbala-3.png'
   ].forEach(src=>{ const im=new Image(); im.src=src; });
@@ -961,5 +961,3 @@ function update(){
     if (window.inktoGuardar) window.inktoGuardar({ idx, exIdx, ink, done, unlockedTracks });
   };
   render();
-
-});
