@@ -180,3 +180,31 @@ button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:800;cursor
   #btnJugar{width:92px;height:92px;font-size:44px;margin:10px auto}
   .menuInkto{width:min(26vw,260px)}.menuMordida{width:min(22vw,220px)}
 }
+/* INK color Mordida, bien desalineado */
+.menuTitulo span:nth-child(1){font-family:'Luckiest Guy',Impact,sans-serif;color:#ff8a00;transform:rotate(-16deg) translateY(18px) skewX(-12deg) scale(1.25)}
+.menuTitulo span:nth-child(2){font-family:'Permanent Marker','Comic Sans MS',cursive;color:#f97316;transform:rotate(11deg) translateY(-20px) skewX(9deg) scale(1.05)}
+.menuTitulo span:nth-child(3){font-family:'Rubik Wet Paint',Impact,sans-serif;color:#ea580c;transform:rotate(-9deg) translateY(14px) skewX(-10deg) scale(1.35)}
+/* Manchas título: ya no circulitos */
+.menuTitulo{background:
+ radial-gradient(ellipse 46px 22px at 14% 28%,#a3e635 98%,transparent),
+ radial-gradient(ellipse 22px 44px at 86% 30%,#ec4899 98%,transparent),
+ radial-gradient(ellipse 38px 18px at 66% 84%,#22d3ee 98%,transparent),
+ linear-gradient(105deg,transparent 46%,#facc15 47% 50%,transparent 51%)}
+/* Subtítulo: cada palabra su letra */
+.menuSub span{display:inline-block}
+.menuSub span:nth-child(1){font-family:'Comic Sans MS',cursive;transform:rotate(-3deg) scale(1.15);color:#facc15}
+.menuSub span:nth-child(2){font-family:Arial,sans-serif;transform:rotate(2deg);color:#fff}
+.menuSub span:nth-child(3){font-family:Algerian,Impact,serif;transform:rotate(-2deg) scale(1.1);color:#22d3ee;letter-spacing:1px}
+.menuSub span:nth-child(4){font-family:'Permanent Marker',cursive;transform:rotate(3deg);color:#ec4899}
+.menuSub span:nth-child(5){font-family:Georgia,serif;font-style:italic;transform:rotate(-4deg) scale(1.12);color:#a3e635}
+.menuSub span:nth-child(6){font-family:'Courier New',monospace;transform:rotate(2deg);color:#fff}
+.menuSub span:nth-child(7){font-family:'Comic Sans MS',cursive;transform:rotate(-2deg);color:#c084fc}
+.menuSub span:nth-child(8){font-family:Algerian,Impact,serif;transform:rotate(3deg) scale(1.25);color:#ff8a00}
+.menuSub span:nth-child(9){font-family:Arial Black,Arial,sans-serif;transform:rotate(-3deg);color:#ff2d55}
+/* Botones: mancha irregular + línea que atraviesa, colores que combinan */
+.menuBotones button:nth-child(1){background:linear-gradient(115deg,transparent 42%,#2563eb 43% 52%,transparent 53%),radial-gradient(ellipse 34px 16px at 20% 24%,#ff8a00 98%,transparent),radial-gradient(ellipse 14px 30px at 84% 72%,#0b0618 98%,transparent),#fff}
+.menuBotones button:nth-child(2){background:linear-gradient(65deg,transparent 44%,#ff8a00 45% 54%,transparent 55%),radial-gradient(ellipse 30px 15px at 78% 22%,#fff 98%,transparent),radial-gradient(ellipse 12px 26px at 16% 78%,#0b0618 98%,transparent),#2563eb}
+.menuBotones button:nth-child(3){background:linear-gradient(120deg,transparent 40%,#ff8a00 41% 50%,transparent 51%),radial-gradient(ellipse 32px 16px at 22% 74%,#38bdf8 98%,transparent),radial-gradient(ellipse 13px 28px at 86% 28%,#fff 98%,transparent),#0b0618}
+.menuBotones button:nth-child(4){background:linear-gradient(70deg,transparent 43%,#0b0618 44% 52%,transparent 53%),radial-gradient(ellipse 28px 14px at 76% 76%,#fff 98%,transparent),radial-gradient(ellipse 12px 24px at 18% 24%,#2563eb 98%,transparent),#ff8a00}
+.menuBotones button:nth-child(5){background:linear-gradient(110deg,transparent 44%,#fff 45% 53%,transparent 54%),radial-gradient(ellipse 30px 15px at 18% 28%,#0b0618 98%,transparent),radial-gradient(ellipse 12px 26px at 84% 70%,#ff8a00 98%,transparent),#38bdf8}
+#menuView #btnMusic{background:linear-gradient(60deg,transparent 42%,#ff8a00 43% 51%,transparent 52%),radial-gradient(ellipse 28px 14px at 80% 24%,#2563eb 98%,transparent),radial-gradient(ellipse 12px 24px at 14% 78%,#0b0618 98%,transparent),#fff}
