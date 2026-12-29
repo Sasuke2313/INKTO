@@ -120,9 +120,14 @@ const el = {
       el.paint.style.height = pct + "%";
     }
   }
-
-function render(){
+let inkEjercicio = -1;
+  function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
+    // 🫟 La tinta es por ejercicio: cada ejercicio arranca en cero
+    const claveEj = idx * 100 + exIdx;
+    if(claveEj !== inkEjercicio){ inkEjercicio = claveEj; inkNivel = 0; }
+    if($('inkLabel')) $('inkLabel').textContent = '🫟 +' + inkNivel;
+    aplicarEra();
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
@@ -347,7 +352,7 @@ function dibujarCosa(c){
       ctx.fillText(c.ch.toUpperCase(),0,1);
       ctx.textAlign='left';ctx.textBaseline='alphabetic';
     }else if(c.t==='power'){
-      const iconos={burbuja:'🫧',mancha:'🫟',bomba:'💥',fantasma:'👻',pincel:'🖌️'};
+      const iconos={burbuja:'🫧',mancha:'🪣',bomba:'💥',fantasma:'👻',pincel:'🖌️'};
       const pulso=1+Math.sin(frame/4)*0.12;
       ctx.shadowColor='#a855f7';ctx.shadowBlur=14;
       ctx.font=(42*pulso)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -399,7 +404,7 @@ function dibujarCosa(c){
       }
       requestAnimationFrame(loopRunner);return;
     }
-  const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
+const era=eraDe(),W=cv.width,H=cv.height,suelo=H-42;
     frame++;
     if(corazonT>0)corazonT--;
     if(resbalaT>0)resbalaT--;
@@ -415,10 +420,12 @@ if(--spawn<=0){
       const hueco=340-era.vel*18+Math.random()*220;
       spawn=Math.max(48,hueco/(era.vel+(turbo?3:0)));
       cosasCount++;
-      // ⚡ POWER-UP garantizado cada 12 cosas
-      if(cosasCount%12===0){
+      // 🪣 PRIMER power-up a huevo: bote, pa testear que Mordida se resbale
+      // ⚡ Después, power-up garantizado cada 12 cosas
+      if(cosasCount===1 || cosasCount%12===0){
         const powers=['burbuja','mancha','mancha','bomba','fantasma','pincel'];
-        cosas.push({t:'power',e:powers[Math.floor(Math.random()*powers.length)],x:W+40,y:suelo-(Math.random()<0.5?40:105)});
+        const e = cosasCount===1 ? 'mancha' : powers[Math.floor(Math.random()*powers.length)];
+        cosas.push({t:'power',e:e,x:W+40,y:suelo-40});
       }
      // 🎲 DADO DEL CORAZÓN: menos vidas = más chance, nunca seguidos
       else if(lives<3 && corazonT<=0 && !cosas.some(c=>c.t==='corazon') && Math.random()*100 < [0,35,20][lives]){
