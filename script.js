@@ -64,10 +64,13 @@ const el = {
     manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
   };
 
+  // Guarda el progreso: siempre en el celular, y si hay sesión, en la nube
   const save = () => {
     localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
     localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
     localStorage.setItem('inkto_tracks',JSON.stringify(unlockedTracks));
+    // Si hay sesión de Google, también sube a Firestore
+    if (window.inktoGuardar) window.inktoGuardar({ idx, exIdx, ink, done, unlockedTracks });
   };
   const setMsg = (t) => { el.msg.textContent = t; const r=$('runnerMsg'); if(r) r.textContent=t; };
   const shieldActive = () => burbuja || Date.now() < fantasmaHasta;
@@ -109,7 +112,7 @@ const el = {
     }
   }
 
-  function render(){
+function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
@@ -133,7 +136,7 @@ const el = {
     el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
     el.inkto.classList.remove('pintando');
     update(); renderShop();
-    iniciarRunner();
+    if(!enMenu) iniciarRunner();
   }
 /* ===== Runner: persecución por épocas ===== */
   const ERAS=[
@@ -180,24 +183,30 @@ const el = {
     const p=palabra();
     el.banco.textContent='🏦 '+p.split('').map((ch,i)=>i<banco.length?ch:'_').join(' ');
   }
-// Arranca la persecución
+  // Arranca la persecución
   function iniciarRunner(){
-    ['mapView','logrosView','lienzoView','escuelaView'].forEach(v=>{ const e=$(v); if(e)e.style.display='none'; });
+    // Esconde todas las pantallas, incluido el menú, y muestra la corrida
+    ['menuView','mapView','logrosView','lienzoView','escuelaView'].forEach(v=>{ const e=$(v); if(e)e.style.display='none'; });
     $('gameView').style.display='block';
+    // Limpia poderes y estados del intento anterior
     burbuja=false; fantasmaHasta=0; resbalaT=0; corazonT=0;
     isGameOver=false; pausado=false;
     sincronizarDistancia();
+    // Pone la época que toca según el nivel: tren, fondo y velocidad
     const era=eraDe();
     el.scene.dataset.era=era.id;
     $('trainImg').src=era.img;
     if(el.inkto) el.inkto.src='imagenes/inkto.png';
     if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
-    cv.width=el.scene.clientWidth;cv.height=320;
+    // El canvas agarra el ancho de la escena; si mide 0 (pantalla oculta), usa 700
+    cv.width=el.scene.clientWidth||700;cv.height=320;
+    // Reinicia la corrida: posición, obstáculos, banco de letras y pausa
     corriendo=true;bote=0;py=0;vy=0;agachado=0;cosas=[];spawn=70;cazaT=0;banco=[];letraT=50;turbo=0;pausado=false;pausaDibujada=false;btnPausa.textContent='⏸️';btnPausa.style.display='block';
     el.input.disabled=true;
     pintarBanco();
     setMsg(era.nombre+': junta las letras de '+palabra());
+    // Arranca el loop de animación
     requestAnimationFrame(loopRunner);
   }
 
@@ -363,6 +372,20 @@ function dibujarCosa(c){
     }
     ctx.restore();
   }
+  // Obstáculo te pega: Mordida se acerca
+  function activarCaza(){
+    // Si traes burbuja o fantasma, el golpe no cuenta
+    const salvado=consumirBurbuja();
+    if(salvado){ setMsg(salvado); update(); return; }
+    // Pierdes una vida y Mordida se acerca según las vidas que quedan
+    lives--; cazaT=300; sincronizarDistancia(); save(); update();
+    // Sin vidas, te atrapó
+    if(lives<=0){ gameOverByMordida(); return; }
+    setMsg('💥 ¡Te pegaste! Mordida se acerca, te quedan '+lives+' ❤️');
+  }
+
+ // Loop de la persecución
+  function loopRunner(){
  // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
@@ -765,12 +788,29 @@ function update(){
   window.testSpray=playSpray;
 
   // ---------- VISTAS ----------
-  const VISTAS=['gameView','mapView','logrosView','lienzoView','escuelaView'];
+  // Todas las pantallas del juego: solo se ve una a la vez
+  const VISTAS=['menuView','gameView','mapView','logrosView','lienzoView','escuelaView'];
+
+  // Muestra la pantalla que le pidas y esconde todas las demás
+  // Si sales de la corrida, la persecución se detiene
   function mostrarVista(id){
     VISTAS.forEach(v=>{ const e=$(v); if(e)e.style.display=v===id?'block':'none'; });
     if(id!=='gameView') corriendo=false;
   }
-  function volverAlJuego(){ mostrarVista('gameView'); render(); }
+
+  // Botón ▶️ del menú: entra a la corrida y arranca el ejercicio
+  function jugar(){ enMenu=false; mostrarVista('gameView'); render(); }
+
+  // Regresa al menú principal y apaga la corrida
+  function volverAlMenu(){ enMenu=true; corriendo=false; cerrarPopup(); mostrarVista('menuView'); update(); renderShop(); }
+
+  // Los botones VOLVER de niveles/logros/lienzo/escuela caen aquí:
+  function volverAlJuego(){ volverAlMenu(); }
+    // Pa que los onclick del HTML las puedan llamar
+  window.jugar=jugar; window.volverAlMenu=volverAlMenu;
+
+  // Pa que los onclick del HTML las puedan llamar
+  window.jugar=jugar; window.volverAlMenu=volverAlMenu;
 
   // ---------- 🏆 LOGROS DE PROGRESO ----------
   let logrosCobrados=[];
@@ -911,7 +951,14 @@ function update(){
     if(el.inkto) el.inkto.src = t ? 'imagenes/inkto.png' : 'imagenes/inkto-push.png';
     if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
   },400);
-
+  // Guarda el progreso: siempre en el celular, y si hay sesión, en la nube
+  const save = () => {
+    localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
+    localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
+    localStorage.setItem('inkto_tracks',JSON.stringify(unlockedTracks));
+    // Si hay sesión de Google, también sube a Firestore
+    if (window.inktoGuardar) window.inktoGuardar({ idx, exIdx, ink, done, unlockedTracks });
+  };
   render();
 
 });
