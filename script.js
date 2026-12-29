@@ -387,8 +387,6 @@ function dibujarCosa(c){
 
  // Loop de la persecución
   function loopRunner(){
- // Loop de la persecución
-  function loopRunner(){
     if(!corriendo) return;
     if(pausado){
       if(!pausaDibujada){
