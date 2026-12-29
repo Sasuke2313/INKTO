@@ -31,7 +31,7 @@ button:active{transform:translateY(3px)}
 .cloud{position:absolute;z-index:1;opacity:.85;animation:nube linear infinite;pointer-events:none;left:-120px}
 .c1{top:12px;font-size:38px;animation-duration:22s}.c2{top:52px;font-size:26px;animation-duration:32s;animation-delay:7s}
 @keyframes nube{from{transform:translateX(0)}to{transform:translateX(120vw)}}
-.trainWrap{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(96vw,980px);z-index:2;animation:trenAvanzando .12s linear infinite}
+.trainWrap{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(125vw,1250px);z-index:2;animation:trenAvanzando .12s linear infinite}
 @keyframes trenAvanzando{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5px)}}
 .trainImg{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 .graffitiOverlay{position:absolute;top:27%;left:6%;width:40%;height:53%;overflow:hidden;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;clip-path:polygon(0% 0%,100% 0%,96% 100%,4% 100%)}
