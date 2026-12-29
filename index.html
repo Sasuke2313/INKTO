@@ -4,17 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>INKTO v1.0</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
-<!-- 🎮 MENÚ PRINCIPAL tipo Geometry Dash -->
+<!-- 🎮 MENÚ PRINCIPAL-->
 <div id="menuView">
   <div class="menuFondo">
     <img class="menuInkto" src="imagenes/inkto.png" alt="">
     <img class="menuMordida" src="imagenes/mordida.png" alt="">
   </div>
-  <h1 class="menuTitulo">INKTO <span>• MORADO</span></h1>
+  <!-- Título y login en la misma línea -->
+  <div class="menuTituloRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px">
+    <h1 class="menuTitulo">INKTO <span></h1>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="userLabel"></span>
+      <button id="btnLogin" type="button">🔐 Entrar con Google</button>
+    </div>
+  </div>
   <p class="menuSub">Corre, junta las letras y pinta el vagón antes de que Mordida te atrape 🦈</p>
   <button id="btnJugar" type="button" onclick="jugar()">▶️</button>
   <div class="menuBotones">
@@ -124,6 +131,58 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=17"></script>
+<script src="script.js?v=18"></script>
+
+<!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCqp5Tk4yLex1NXOInCebP5c0FAD6ZlMTA",
+    authDomain: "inkto-a8bca.firebaseapp.com",
+    projectId: "inkto-a8bca",
+    storageBucket: "inkto-a8bca.firebasestorage.app",
+    messagingSenderId: "184416399029",
+    appId: "1:184416399029:web:0d8521e3d7c63fba6698fc"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let usuario = null, timer = null;
+
+  // El juego llama esto desde su save(): sube el progreso con una pausa
+  window.inktoGuardar = (datos) => {
+    if (!usuario) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      setDoc(doc(db, "jugadores", usuario.uid),
+        { ...datos, nombre: usuario.displayName, foto: usuario.photoURL, actualizado: serverTimestamp() },
+        { merge: true }).catch(e => console.warn("Firestore:", e));
+    }, 800);
+  };
+
+  const btn = document.getElementById("btnLogin");
+  const label = document.getElementById("userLabel");
+  btn.addEventListener("click", () => {
+    if (usuario) signOut(auth);
+    else signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Login: " + e.message));
+  });
+
+  // Al entrar: baja su progreso y se lo pasa al juego
+  onAuthStateChanged(auth, async (u) => {
+    usuario = u;
+    btn.textContent = u ? "🚪 Salir" : "🔐 Entrar con Google";
+    label.textContent = u ? "🐙 " + u.displayName : "";
+    if (!u) return;
+    const snap = await getDoc(doc(db, "jugadores", u.uid));
+    window.dispatchEvent(new CustomEvent("inkto-progreso",
+      { detail: snap.exists() ? snap.data() : null }));
+  });
+</script>
 </body>
 </html>
