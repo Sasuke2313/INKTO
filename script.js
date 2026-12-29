@@ -1,3 +1,11 @@
+function ajustarRunner(){
+  const c=document.getElementById('runner');
+  const s=document.getElementById('scene');
+  c.width=s.clientWidth;
+  c.height=s.clientHeight;
+}
+window.addEventListener('resize',ajustarRunner);
+ajustarRunner();
 
 document.addEventListener('DOMContentLoaded', () => {
   const $ = (id) => document.getElementById(id);
