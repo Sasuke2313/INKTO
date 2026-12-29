@@ -459,7 +459,7 @@ function dibujarCosa(c){
         c.x=-99;lives=Math.min(4,lives+1);sincronizarDistancia();save();update();playSpray();
         setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
       }
-      if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
+if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;playSpray();
         if(c.e==='burbuja'){burbuja=true;setMsg('🫧 ¡Burbuja de tinta! Aguantas 1 golpe.');}
         if(c.e==='mancha'){resbalaT=95;setMsg('🫟 ¡MORDIDA se resbaló!');}
@@ -467,6 +467,8 @@ function dibujarCosa(c){
         if(c.e==='fantasma'){fantasmaHasta=Date.now()+6000;setMsg('👻 ¡Pintura fantasma! 6s invisible.');}
         if(c.e==='pincel'&&banco.length<palabra().length){
           banco.push(palabra()[banco.length]);pintarBanco();
+          cosas=cosas.filter(o=>o.t!=='letra');
+          letraT=55;
           setMsg('🖌️ ¡Pincel mágico! Letra gratis.');
           if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
         }
@@ -758,7 +760,139 @@ function update(){
   window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
   window.testSpray=playSpray;
 
-  ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png'].forEach(src=>{ const im=new Image(); im.src=src; });
+  // ---------- VISTAS ----------
+  const VISTAS=['gameView','mapView','logrosView','lienzoView','escuelaView'];
+  function mostrarVista(id){
+    VISTAS.forEach(v=>{ const e=$(v); if(e)e.style.display=v===id?'block':'none'; });
+    if(id!=='gameView') corriendo=false;
+  }
+  function volverAlJuego(){ mostrarVista('gameView'); render(); }
+
+  // ---------- 🏆 LOGROS DE PROGRESO ----------
+  let logrosCobrados=[];
+  try{ logrosCobrados=JSON.parse(localStorage.getItem('inkto_logros')||"[]"); }catch{ logrosCobrados=[]; }
+  const LOGROS=[
+    {id:'primer-nivel',icono:'🚂',nombre:'Primer vagón',desc:'Completa tu primer nivel',tinta:20,ok:()=>done.length>=1},
+    {id:'tres-niveles',icono:'🎨',nombre:'Tagger',desc:'Completa 3 niveles',tinta:30,ok:()=>done.length>=3},
+    {id:'seis-niveles',icono:'🖌️',nombre:'Writer',desc:'Completa 6 niveles',tinta:50,ok:()=>done.length>=6},
+    {id:'doce-niveles',icono:'👑',nombre:'Leyenda',desc:'Completa los 12 niveles',tinta:100,ok:()=>done.length>=12},
+    {id:'cien-ejercicios',icono:'💯',nombre:'100 ejercicios',desc:'Pasa 100 ejercicios en total',tinta:40,ok:()=>done.length*25+exIdx>=100},
+    {id:'primer-tema',icono:'🎵',nombre:'Con música',desc:'Desbloquea tu primer tema',tinta:15,ok:()=>unlockedTracks.length>=2},
+    {id:'todos-temas',icono:'🔥',nombre:'DJ de la calle',desc:'Desbloquea todos los temas, incluido Pursuit',tinta:60,ok:()=>unlockedTracks.length>=5},
+    {id:'cincuenta-tinta',icono:'🫟',nombre:'Tanque lleno',desc:'Junta 50 de tinta',tinta:25,ok:()=>ink>=50},
+  ];
+  function showLogros(){
+    mostrarVista('logrosView');
+    $('logrosGrid').innerHTML=LOGROS.map(l=>{
+      const cobrado=logrosCobrados.includes(l.id), listo=!cobrado&&l.ok();
+      return `<div class="logro ${cobrado?'cobrado':listo?'listo':''}">
+        <div class="icono">${l.icono}</div>
+        <div class="info"><b>${l.nombre}</b><span>${l.desc} · +${l.tinta} tinta</span></div>
+        <button onclick="claimLogro('${l.id}')" ${listo?'':'disabled'}>${cobrado?'✅ COBRADO':listo?'🎁 RECLAMAR':'🔒'}</button>
+      </div>`;
+    }).join('');
+  }
+  function claimLogro(id){
+    const l=LOGROS.find(x=>x.id===id);
+    if(!l||logrosCobrados.includes(id)||!l.ok())return;
+    logrosCobrados.push(id); ink+=l.tinta;
+    localStorage.setItem('inkto_logros',JSON.stringify(logrosCobrados));
+    save(); update(); renderShop(); showLogros();
+    setMsg(`🏆 ¡Logro "${l.nombre}"! +${l.tinta} tinta.`);
+  }
+  function hideLogros(){ volverAlJuego(); }
+
+  // ---------- 🎨 LIENZO LIBRE ----------
+  const PLANTILLAS={
+    vagon:{html:`<div class="pared"><h1 class="titulo">INKTO</h1><p class="texto">Grafiti morado en el vagón</p><button class="boton">PINTAR</button></div>`,
+      css:`.pared { background: #111; padding: 30px; text-align: center; }\n.titulo { color: purple; font-size: 60px; }\n.texto { color: white; }\n.boton { background: purple; color: white; border-radius: 20px; padding: 10px 20px; }`},
+    cartel:{html:`<div class="pared"><h1 class="titulo">FIESTA</h1><p class="texto">Sábado en la calle</p><div class="caja">ENTRADA LIBRE</div></div>`,
+      css:`.pared { background: yellow; padding: 30px; text-align: center; }\n.titulo { color: red; font-size: 70px; }\n.texto { color: black; font-size: 20px; }\n.caja { background: black; color: yellow; padding: 12px; }`},
+    tarjeta:{html:`<div class="pared"><div class="foto">🐙</div><h1 class="titulo">Inkto</h1><p class="texto">Grafitero profesional</p><button class="boton">SEGUIR</button></div>`,
+      css:`.pared { background: white; padding: 24px; text-align: center; }\n.foto { font-size: 70px; }\n.titulo { color: purple; font-size: 36px; }\n.texto { color: gray; }\n.boton { background: purple; color: white; border-radius: 999px; padding: 10px 24px; }`},
+  };
+  let plantillaActual='vagon';
+  function pintarLienzo(){
+    const p=PLANTILLAS[plantillaActual];
+    $('lienzoPreview').srcdoc=`<style>body{font-family:sans-serif;margin:0}${$('lienzoCss').value}</style>${p.html}`;
+    $('lienzoHtml').textContent=p.html;
+  }
+  function showLienzo(){
+    mostrarVista('lienzoView');
+    if(!$('lienzoCss').value) $('lienzoCss').value=PLANTILLAS[plantillaActual].css;
+    const atajos=['color: ','background: ','font-size: ','text-align: center;','border-radius: ','padding: ','margin: ','display: flex;'];
+    $('lienzoAtajos').innerHTML=atajos.map(a=>`<button type="button" onclick="atajoLienzo('${a}')">${a.trim()}</button>`).join('');
+    pintarLienzo();
+  }
+  function atajoLienzo(txt){
+    const ta=$('lienzoCss');
+    ta.value+=`\n${txt}`; ta.focus(); pintarLienzo();
+  }
+  function hideLienzo(){ volverAlJuego(); }
+  document.querySelectorAll('[data-plantilla]').forEach(b=>{
+    b.onclick=()=>{ plantillaActual=b.dataset.plantilla; $('lienzoCss').value=PLANTILLAS[plantillaActual].css; pintarLienzo(); };
+  });
+  $('lienzoCss').addEventListener('input',pintarLienzo);
+
+  // ---------- 🏫 ESCUELA DE LA CALLE ----------
+  const ENTREVISTAS={
+    clasica:[
+      {q:'¿Qué propiedad pinta el color de las letras?',op:['color','background','font-size'],ok:0},
+      {q:'El cliente te manda esto roto: color: morado; ¿Cómo va?',op:['color: purple;','color: morado;','color = purple;'],ok:0},
+      {q:'¿Qué propiedad pone el fondo del vagón?',op:['border','background','margin'],ok:1},
+      {q:'Completa: display: ___ pa poner cosas en fila',op:['block','flex','none'],ok:1},
+      {q:'¿Cuál es la diferencia entre margin y padding?',op:['Margin es afuera, padding adentro','Son lo mismo','Padding es afuera'],ok:0},
+    ],
+    ia:[
+      {q:'La IA te dio: .titulo { colour: purple; } ¿Está bien?',op:['Sí, perfecto','No, es color sin u','No, falta punto y coma'],ok:1},
+      {q:'Cliente pidió título centrado. La IA puso text-align: left; ¿Lo aceptas?',op:['Sí','No, lo rechazo','Da igual'],ok:1},
+      {q:'¿Cuál prompt pide mejor el encargo?',op:['hazme algo bonito','Pon el título morado, grande y centrado con CSS','css porfa'],ok:1},
+      {q:'La IA dice: "margin es el espacio de adentro". ¿Verdadero?',op:['Verdadero','Falso, eso es padding'],ok:1},
+      {q:'La IA te dio: font-size: 60; ¿Qué le falta?',op:['Nada','El px: 60px','Un color'],ok:1},
+    ],
+  };
+  let entrevista={modo:'clasica',i:0,aciertos:0};
+  function showEscuela(){ mostrarVista('escuelaView'); $('escuelaZona').innerHTML='<div class="card">Elige arriba: <b>CLÁSICA</b> o <b>CON IA</b>. Son 5 retos, pasa 4 y te gradúas. 🎓</div>'; }
+  function hideEscuela(){ volverAlJuego(); }
+  function empezarEntrevista(modo){ entrevista={modo:modo,i:0,aciertos:0}; pintarEntrevista(); }
+  function pintarEntrevista(){
+    const lista=ENTREVISTAS[entrevista.modo];
+    if(entrevista.i>=lista.length){
+      const paso=entrevista.aciertos>=4;
+      const clave='inkto_diploma_'+entrevista.modo;
+      let premio='';
+      if(paso&&!localStorage.getItem(clave)){ localStorage.setItem(clave,'1'); ink+=40; save(); update(); premio='<p>🎁 +40 tinta</p>'; }
+      $('escuelaZona').innerHTML=paso
+        ? `<div class="diploma"><b>🎓 ¡GRADUADO ${entrevista.modo==='ia'?'CON IA':'CLÁSICO'}!</b><p>${entrevista.aciertos}/5 aciertos. Mordida te respeta.</p>${premio}</div>`
+        : `<div class="card"><b>💀 Mordida te reprobó</b><p>${entrevista.aciertos}/5. Necesitas 4. Inténtalo otra vez.</p><button class="btn-paint" onclick="empezarEntrevista('${entrevista.modo}')">🔄 REINTENTAR</button></div>`;
+      return;
+    }
+    const r=lista[entrevista.i];
+    $('escuelaZona').innerHTML=`<div class="card">
+      <p style="opacity:.8;font-size:12px">Reto ${entrevista.i+1}/5 · ✅ ${entrevista.aciertos}</p>
+      <p style="font-size:17px;font-weight:800;margin:10px 0">🦈 ${r.q}</p>
+      ${r.op.map((o,i)=>`<button class="btn-paint" style="margin-top:8px" onclick="responderEntrevista(${i})">${o}</button>`).join('')}
+    </div>`;
+  }
+  function responderEntrevista(i){
+    const r=ENTREVISTAS[entrevista.modo][entrevista.i];
+    if(i===r.ok){ entrevista.aciertos++; setMsg('✅ ¡Bien! Mordida se aleja.'); }
+    else setMsg('❌ ¡Mal! Mordida se acerca.');
+    entrevista.i++; pintarEntrevista();
+  }
+  document.querySelectorAll('[data-entrevista]').forEach(b=>{
+    b.onclick=()=>empezarEntrevista(b.dataset.entrevista);
+  });
+
+  window.showLogros=showLogros; window.hideLogros=hideLogros; window.claimLogro=claimLogro;
+  window.showLienzo=showLienzo; window.hideLienzo=hideLienzo; window.atajoLienzo=atajoLienzo;
+  window.showEscuela=showEscuela; window.hideEscuela=hideEscuela;
+  window.empezarEntrevista=empezarEntrevista; window.responderEntrevista=responderEntrevista;
+
+  ['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png',
+   'imagenes/inkto-burbuja.png','imagenes/inkto-fantasma.png',
+   'imagenes/mordida-resbala-1.png','imagenes/mordida-resbala-2.png','imagenes/mordida-resbala-3.png'
+  ].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
     if(corriendo) return;
     const t = Date.now() % 800 < 400;
@@ -767,4 +901,5 @@ function update(){
   },400);
 
   render();
+
 });
