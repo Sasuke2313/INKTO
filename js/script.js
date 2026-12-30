@@ -134,7 +134,8 @@ function aplicarPersonajes(){
   const imgFantasma=new Image(); imgFantasma.src='imagenes/protagonista/inkto-fantasma.png';
   const imgResbala=[1,2,3].map(n=>{ const i=new Image(); i.src=`imagenes/villanos/mordida-resbala-${n}.png`; return i; });
 const imgTren=$('trainImg');
-  let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
+window.corriendo=false;
+let bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let murcielagos=0,cosasCount=0,corazonT=0,resbalaT=0;
   let banco=[],letraT=50,turbo=0;
   let pausado=false,pausaDibujada=false;
