@@ -459,7 +459,7 @@ ctx.clearRect(0,0,W,H);
     vyM+=0.5;pyM=Math.min(0,pyM+vyM);if(pyM===0)vyM=0;
     if(agachadoM>0)agachadoM--;
     ctx.shadowColor='#ff2d55';ctx.shadowBlur=6;
-    // Caída en 3 tiempos: se va de espaldas, cae, y se queda tirada un rato
+  // Caída en 3 tiempos: se va de espaldas, cae, y se queda tirada un rato
     if(resbalaT>0) dibujar(imgResbala[resbalaT>120?0:resbalaT>70?1:2],mxActual-10,suelo-(resbalaT>70?130:82),170,resbalaT>70?160:82);
     else dibujar(frame%36<18?imgMordida:imgMordidaPush,mxActual,suelo+pyM-(agachadoM?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachadoM?70:115);
     if(turbo)turbo++;
@@ -467,7 +467,6 @@ ctx.clearRect(0,0,W,H);
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=6;
     const fantasma=Date.now()<fantasmaHasta;
     if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
-    el.inkto.style.opacity=(burbuja||fantasma)?'0':'1';
     dibujar(fantasma?imgFantasma:burbuja?imgBurbuja:frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.globalAlpha=1;
     ctx.shadowBlur=0;
