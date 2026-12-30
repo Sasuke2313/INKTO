@@ -771,17 +771,6 @@ function aplicarEra(){
   window.buyVentaja=buyVentaja; window.buyPersonaje=buyPersonaje;
   window.testSpray=playSpray;
 
-// ---------- VISTAS ----------
-  // Todas las pantallas del juego: solo se ve una a la vez
-  const VISTAS=['menuView','gameView','mapView','logrosView','lienzoView','escuelaView','tiendaView'];
-
-  // Muestra la pantalla que le pidas y esconde todas las demás
-  // Si sales de la corrida, la persecución se detiene
-  function mostrarVista(id){
-    VISTAS.forEach(v=>{ const e=$(v); if(e)e.style.display=v===id?'block':'none'; });
-    if(id!=='gameView') corriendo=false;
-  }
-
   // Botón ▶️ del menú: entra a la corrida y arranca el ejercicio
   function jugar(){ enMenu=false; mostrarVista('gameView'); render(); }
 
