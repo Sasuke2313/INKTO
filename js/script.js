@@ -821,15 +821,7 @@ function aplicarEra(){
   }
   function hideLogros(){ volverAlJuego(); }
 
-  // ---------- 🎨 LIENZO LIBRE ----------
-  const PLANTILLAS={
-    vagon:{html:`<div class="pared"><h1 class="titulo">INKTO</h1><p class="texto">Grafiti morado en el vagón</p><button class="boton">PINTAR</button></div>`,
-      css:`.pared { background: #111; padding: 30px; text-align: center; }\n.titulo { color: purple; font-size: 60px; }\n.texto { color: white; }\n.boton { background: purple; color: white; border-radius: 20px; padding: 10px 20px; }`},
-    cartel:{html:`<div class="pared"><h1 class="titulo">FIESTA</h1><p class="texto">Sábado en la calle</p><div class="caja">ENTRADA LIBRE</div></div>`,
-      css:`.pared { background: yellow; padding: 30px; text-align: center; }\n.titulo { color: red; font-size: 70px; }\n.texto { color: black; font-size: 20px; }\n.caja { background: black; color: yellow; padding: 12px; }`},
-    tarjeta:{html:`<div class="pared"><div class="foto">🐙</div><h1 class="titulo">Inkto</h1><p class="texto">Grafitero profesional</p><button class="boton">SEGUIR</button></div>`,
-      css:`.pared { background: white; padding: 24px; text-align: center; }\n.foto { font-size: 70px; }\n.titulo { color: purple; font-size: 36px; }\n.texto { color: gray; }\n.boton { background: purple; color: white; border-radius: 999px; padding: 10px 24px; }`},
-  };
+
   let plantillaActual='vagon';
   function pintarLienzo(){
     const p=PLANTILLAS[plantillaActual];
