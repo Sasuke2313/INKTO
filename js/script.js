@@ -846,23 +846,7 @@ function aplicarEra(){
     b.onclick=()=>{ plantillaActual=b.dataset.plantilla; $('lienzoCss').value=PLANTILLAS[plantillaActual].css; pintarLienzo(); };
   });
   $('lienzoCss').addEventListener('input',pintarLienzo);
-  // ---------- 🏫 ESCUELA DE LA CALLE ----------
-  const ENTREVISTAS={
-    clasica:[
-      {q:'¿Qué propiedad pinta el color de las letras?',op:['color','background','font-size'],ok:0},
-      {q:'El cliente te manda esto roto: color: morado; ¿Cómo va?',op:['color: purple;','color: morado;','color = purple;'],ok:0},
-      {q:'¿Qué propiedad pone el fondo del vagón?',op:['border','background','margin'],ok:1},
-      {q:'Completa: display: ___ pa poner cosas en fila',op:['block','flex','none'],ok:1},
-      {q:'¿Cuál es la diferencia entre margin y padding?',op:['Margin es afuera, padding adentro','Son lo mismo','Padding es afuera'],ok:0},
-    ],
-    ia:[
-      {q:'La IA te dio: .titulo { colour: purple; } ¿Está bien?',op:['Sí, perfecto','No, es color sin u','No, falta punto y coma'],ok:1},
-      {q:'Cliente pidió título centrado. La IA puso text-align: left; ¿Lo aceptas?',op:['Sí','No, lo rechazo','Da igual'],ok:1},
-      {q:'¿Cuál prompt pide mejor el encargo?',op:['hazme algo bonito','Pon el título morado, grande y centrado con CSS','css porfa'],ok:1},
-      {q:'La IA dice: "margin es el espacio de adentro". ¿Verdadero?',op:['Verdadero','Falso, eso es padding'],ok:1},
-      {q:'La IA te dio: font-size: 60; ¿Qué le falta?',op:['Nada','El px: 60px','Un color'],ok:1},
-    ],
-  };
+
   let entrevista={modo:'clasica',i:0,aciertos:0};
   // Escuela: abre y cierra
   function showEscuela(){
