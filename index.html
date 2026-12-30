@@ -31,7 +31,7 @@
 "author":{"@type":"Person","name":"Christian Lagunes"},
 "offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"}}
 </script>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 
@@ -57,7 +57,6 @@
     <button type="button" onclick="showEscuela()"><span>🏫</span>ESCUELA</button>
     <button id="btnMusic" type="button"><span>🔊</span>MÚSICA</button>
   </div>
-  <div id="shopMenu" style="display:none"></div>
   <div class="footer">Hecho por <b>Christian Lagunes</b> • INKTO © 2026</div>
 </div>
 
@@ -108,7 +107,6 @@
     </div>
     <div id="modoZona"></div>
     <input id="input" placeholder="Escribe aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="row"><button class="btn-paint" onclick="check()">🎨 PINTAR</button></div>
     <div class="learnRow"><button class="btn-hint-top" id="btnHint" type="button">💡 PISTA</button></div>
     <div class="msg" id="msg">MORDIDA MARTILLO está lejos... por ahora.</div>
     <span id="vagones" style="display:none"></span>
@@ -120,6 +118,13 @@
 <div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div id="logrosView" class="map" style="display:none"><h2>🏆 Logros de progreso</h2><p style="font-size:13px;opacity:.8">Completa logros y reclama tu tinta. Cada uno se cobra una sola vez.</p><div id="logrosGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLogros()">⬅️ VOLVER</button></div>
+
+<div id="tiendaView" class="map" style="display:none">
+  <h2>🖌️ Tienda</h2>
+  <p style="font-size:13px;opacity:.8">Personajes, consumibles y música. Todo se paga con tinta 🎨</p>
+  <div id="shopMenu" style="margin-top:18px"></div>
+  <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideTienda()">⬅️ VOLVER</button>
+</div>
 
 <div id="lienzoView" class="map" style="display:none">
   <h2>🎨 Lienzo libre</h2>
@@ -147,7 +152,7 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=23"></script>
+<script src="script.js?v=24"></script>
 
 <!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
 <script type="module">
