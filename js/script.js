@@ -116,14 +116,7 @@ let inkEjercicio = -1;
     update(); renderShop();
     if(!enMenu) iniciarRunner();
   }
-/* ===== Runner: persecución por épocas ===== */
-  const ERAS=[
-    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',img:'imagenes/fondos/tren-vapor.png',fondo:'imagenes/fondos/fondo-vapor.png',vel:3,obs:['🪨','🪵','🛢️']},
-    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',img:'imagenes/fondos/tren-tranvia.png',fondo:'imagenes/fondos/fondo-tranvia.png',vel:4,obs:['🪨','🚧','💡']},
-    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',img:'imagenes/fondos/tren-metro.png',fondo:'imagenes/fondos/fondo-metro.png',vel:5,obs:['🚧','🧳','🪨']},
-    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',img:'imagenes/fondos/tren-neon.png',fondo:'imagenes/fondos/fondo-neon.png',vel:6,obs:['🚧','📦','🛢️']},
-    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',img:'imagenes/fondos/tren-bala.png',fondo:'imagenes/fondos/fondo-bala.png',vel:7.5,obs:['📦','🚧','🪨']}
-  ];
+
  const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
   const imgInkto=new Image(); imgInkto.src=protaActual().img;
@@ -554,13 +547,6 @@ function renderShop(){
     ink -= 15; lives = Math.min(5, lives + 1); sincronizarDistancia(); save(); update(); renderShop();
     setMsg("❤️ ¡+1 vida! Ahora tienes " + lives + " vidas, Mordida se aleja.");
   }
-  // Ventajas de un solo uso: se guardan y se gastan en la corrida
-  const VENTAJAS = {
-    burbuja:{precio:20, nombre:'🫧 Empezar con burbuja'},
-    pincel:{precio:25, nombre:'🖌️ Empezar con 1 letra'},
-    doble:{precio:30, nombre:'🫟 Tinta doble x2 este nivel'},
-    revivir:{precio:40, nombre:'❤️ Revivir sin reiniciar'}
-  };
  function buyVentaja(tipo){
     const v = VENTAJAS[tipo]; if(!v) return;
     if(localStorage.getItem('inkto_vent_'+tipo)){ setMsg(v.nombre + " ya lo traes guardado, úsalo primero."); return; }
