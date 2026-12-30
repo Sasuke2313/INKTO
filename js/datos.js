@@ -48,3 +48,21 @@ const VENTAJAS = {
     tarjeta:{html:`<div class="pared"><div class="foto">🐙</div><h1 class="titulo">Inkto</h1><p class="texto">Grafitero profesional</p><button class="boton">SEGUIR</button></div>`,
       css:`.pared { background: white; padding: 24px; text-align: center; }\n.foto { font-size: 70px; }\n.titulo { color: purple; font-size: 36px; }\n.texto { color: gray; }\n.boton { background: purple; color: white; border-radius: 999px; padding: 10px 24px; }`},
   };
+
+// ---------- 🏫 ENTREVISTAS: preguntas de la Escuela ----------
+const ENTREVISTAS={
+    clasica:[
+      {q:'¿Qué propiedad pinta el color de las letras?',op:['color','background','font-size'],ok:0},
+      {q:'El cliente te manda esto roto: color: morado; ¿Cómo va?',op:['color: purple;','color: morado;','color = purple;'],ok:0},
+      {q:'¿Qué propiedad pone el fondo del vagón?',op:['border','background','margin'],ok:1},
+      {q:'Completa: display: ___ pa poner cosas en fila',op:['block','flex','none'],ok:1},
+      {q:'¿Cuál es la diferencia entre margin y padding?',op:['Margin es afuera, padding adentro','Son lo mismo','Padding es afuera'],ok:0},
+    ],
+    ia:[
+      {q:'La IA te dio: .titulo { colour: purple; } ¿Está bien?',op:['Sí, perfecto','No, es color sin u','No, falta punto y coma'],ok:1},
+      {q:'Cliente pidió título centrado. La IA puso text-align: left; ¿Lo aceptas?',op:['Sí','No, lo rechazo','Da igual'],ok:1},
+      {q:'¿Cuál prompt pide mejor el encargo?',op:['hazme algo bonito','Pon el título morado, grande y centrado con CSS','css porfa'],ok:1},
+      {q:'La IA dice: "margin es el espacio de adentro". ¿Verdadero?',op:['Verdadero','Falso, eso es padding'],ok:1},
+      {q:'La IA te dio: font-size: 60; ¿Qué le falta?',op:['Nada','El px: 60px','Un color'],ok:1},
+    ],
+  };
