@@ -55,6 +55,28 @@ try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done
   let burbuja = false, fantasmaHasta = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
 let currentTrack = unlockedTracks[Math.floor(Math.random()*unlockedTracks.length)];
+  const PROTAGONISTAS=[
+    {id:'inkto',nombre:'Inkto',precio:0,img:'imagenes/protagonista/inkto.png',push:'imagenes/protagonista/inkto-push.png'},
+    {id:'lolo',nombre:'Lolo',precio:25,img:'imagenes/protagonista/lolo.png',push:'imagenes/protagonista/lolo-push.png'},
+    {id:'omar',nombre:'Omar',precio:30,img:'imagenes/protagonista/omar.png',push:'imagenes/protagonista/omar-push.png'},
+    {id:'nigel',nombre:'Nigel',precio:35,img:'imagenes/protagonista/nigel.png',push:'imagenes/protagonista/nigel-push.png'},
+    {id:'sir-pinch',nombre:'Sir Pinch',precio:45,img:'imagenes/protagonista/sir-pinch.png',push:'imagenes/protagonista/sir-pinch-push.png'},
+    {id:'sumi',nombre:'Sumi',precio:50,img:'imagenes/protagonista/sumi.png',push:'imagenes/protagonista/sumi-push.png'}
+  ];
+  const VILLANOS=[
+    {id:'mordida',nombre:'Mordida',precio:0,img:'imagenes/villanos/mordida.png',push:'imagenes/villanos/mordida-push.png'},
+    {id:'tilapio',nombre:'Tilapio',precio:25,img:'imagenes/villanos/tilapio.png',push:'imagenes/villanos/tilapio-push.png'},
+    {id:'lady-gull',nombre:'Lady Gull',precio:30,img:'imagenes/villanos/lady-gull.png',push:'imagenes/villanos/lady-gull-push.png'},
+    {id:'monsieur-poulpe',nombre:'Monsieur Poulpe',precio:40,img:'imagenes/villanos/monsieur-poulpe.png',push:'imagenes/villanos/monsieur-poulpe-push.png'},
+    {id:'kawasemi',nombre:'Kawasemi',precio:50,img:'imagenes/villanos/kawasemi.png',push:'imagenes/villanos/kawasemi-push.png'},
+    {id:'orca-winfrey',nombre:'Orca Winfrey',precio:60,img:'imagenes/villanos/orca-winfrey.png',push:'imagenes/villanos/orca-winfrey-push.png'}
+  ];
+  let personajesComprados=['inkto','mordida'];
+  try{ personajesComprados=JSON.parse(localStorage.getItem('inkto_personajes')||'["inkto","mordida"]'); }catch{}
+  let protaId=localStorage.getItem('inkto_prota')||'inkto';
+  let villanoId=localStorage.getItem('inkto_villano')||'mordida';
+  const protaActual=()=>PROTAGONISTAS.find(p=>p.id===protaId)||PROTAGONISTAS[0];
+  const villanoActual=()=>VILLANOS.find(p=>p.id===villanoId)||VILLANOS[0];
   let modoPopup = 'typing';
   let enMenu = true; // true = estás en el menú, la corrida no arranca sola
 // UN SOLO SISTEMA: la distancia SALE de las vidas
@@ -155,24 +177,30 @@ let inkEjercicio = -1;
   }
 /* ===== Runner: persecución por épocas ===== */
   const ERAS=[
-    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',img:'imagenes/tren-vapor.png',vel:3,obs:['🪨','🪵','🛢️']},
-    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',img:'imagenes/tren-tranvia.png',vel:4,obs:['🪨','🚧','💡']},
-    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',img:'imagenes/tren-metro.png',vel:5,obs:['🚧','🧳','🪨']},
-    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',img:'imagenes/tren-neon.png',vel:6,obs:['🚧','📦','🛢️']},
-    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',img:'imagenes/tren-bala.png',vel:7.5,obs:['📦','🚧','🪨']}
+    {id:'vapor',nombre:'🚂 Era Vapor',tren:'🚂',img:'imagenes/fondos/tren-vapor.png',fondo:'imagenes/fondos/fondo-vapor.png',vel:3,obs:['🪨','🪵','🛢️']},
+    {id:'tranvia',nombre:'🚋 Era Tranvía',tren:'🚋',img:'imagenes/fondos/tren-tranvia.png',fondo:'imagenes/fondos/fondo-tranvia.png',vel:4,obs:['🪨','🚧','💡']},
+    {id:'metro',nombre:'🚇 Era Metro',tren:'🚇',img:'imagenes/fondos/tren-metro.png',fondo:'imagenes/fondos/fondo-metro.png',vel:5,obs:['🚧','🧳','🪨']},
+    {id:'neon',nombre:'🌃 Era Neón',tren:'🚈',img:'imagenes/fondos/tren-neon.png',fondo:'imagenes/fondos/fondo-neon.png',vel:6,obs:['🚧','📦','🛢️']},
+    {id:'bala',nombre:'🚄 Era Bala',tren:'🚄',img:'imagenes/fondos/tren-bala.png',fondo:'imagenes/fondos/fondo-bala.png',vel:7.5,obs:['📦','🚧','🪨']}
   ];
  const eraDe=()=>ERAS[Math.min(4,Math.floor(idx/3))];
   const cv=$('runner'),ctx=cv.getContext('2d');
-  const imgInkto=new Image(); imgInkto.src='imagenes/inkto.png';
-  const imgInktoPush=new Image(); imgInktoPush.src='imagenes/inkto-push.png';
-  const imgMordida=new Image(); imgMordida.src='imagenes/mordida.png';
-  const imgMordidaPush=new Image(); imgMordidaPush.src='imagenes/mordida-push.png';
-  const imgCaja=new Image(); imgCaja.src='imagenes/caja.png';
-  const imgLlanta=new Image(); imgLlanta.src='imagenes/llanta.png';
-  const imgMurcielago=new Image(); imgMurcielago.src='imagenes/murcielago.png';
-  const imgBurbuja=new Image(); imgBurbuja.src='imagenes/inkto-burbuja.png';
-  const imgFantasma=new Image(); imgFantasma.src='imagenes/inkto-fantasma.png';
-  const imgResbala=[1,2,3].map(n=>{ const i=new Image(); i.src=`imagenes/mordida-resbala-${n}.png`; return i; });
+  const imgInkto=new Image(); imgInkto.src=protaActual().img;
+  const imgInktoPush=new Image(); imgInktoPush.src=protaActual().push;
+  const imgMordida=new Image(); imgMordida.src=villanoActual().img;
+  const imgMordidaPush=new Image(); imgMordidaPush.src=villanoActual().push;
+  function aplicarPersonajes(){
+    imgInkto.src=protaActual().img; imgInktoPush.src=protaActual().push;
+    imgMordida.src=villanoActual().img; imgMordidaPush.src=villanoActual().push;
+    if(el.inkto) el.inkto.src=protaActual().img;
+    if(el.shark) el.shark.src=villanoActual().img;
+  }
+  const imgCaja=new Image(); imgCaja.src='imagenes/obstaculos/caja.png';
+  const imgLlanta=new Image(); imgLlanta.src='imagenes/obstaculos/llanta.png';
+  const imgMurcielago=new Image(); imgMurcielago.src='imagenes/obstaculos/murcielago.png';
+  const imgBurbuja=new Image(); imgBurbuja.src='imagenes/protagonista/inkto-burbuja.png';
+  const imgFantasma=new Image(); imgFantasma.src='imagenes/protagonista/inkto-fantasma.png';
+  const imgResbala=[1,2,3].map(n=>{ const i=new Image(); i.src=`imagenes/villanos/mordida-resbala-${n}.png`; return i; });
 const imgTren=$('trainImg');
   let corriendo=false,bote=0,py=0,vy=0,agachado=0,cosas=[],spawn=0,frame=0,cazaT=0;
   let murcielagos=0,cosasCount=0,corazonT=0,resbalaT=0;
@@ -226,20 +254,23 @@ const imgTren=$('trainImg');
   function agachar(){ if(corriendo && !pausado) abajo=true; }
   function soltarAbajo(){ abajo=false; agachado=0; }
 
-  document.addEventListener('keydown',e=>{
+document.addEventListener('keydown',e=>{
     if(!corriendo) return;
-    if(e.key==='p'||e.key==='P'||e.key==='Escape'){ e.preventDefault(); togglePausa(); return; }
+    const tecla=e.key.toLowerCase();
+    if(tecla==='p'||e.key==='Escape'){ e.preventDefault(); togglePausa(); return; }
     if(pausado) return;
-    if(e.code==='Space'||e.key==='ArrowUp'||e.key==='w'){ e.preventDefault(); if(!e.repeat)brincar(); }
-    if(e.key==='ArrowDown'||e.key==='s'){ e.preventDefault(); agachar(); }
+    if(e.code==='Space'||e.key==='ArrowUp'||tecla==='w'){ e.preventDefault(); if(!e.repeat)brincar(); }
+    if(e.key==='ArrowDown'||tecla==='s'){ e.preventDefault(); agachar(); }
   });
   document.addEventListener('keyup',e=>{
-    if(e.key==='ArrowDown'||e.key==='s') soltarAbajo();
+    if(e.key==='ArrowDown'||e.key.toLowerCase()==='s') soltarAbajo();
   });
   let toqueY=null;
   cv.addEventListener('pointerdown',e=>{ toqueY=e.clientY; });
   cv.addEventListener('pointermove',e=>{
-    if(toqueY!==null && e.clientY-toqueY>30) agachar();
+    if(toqueY===null) return;
+    if(e.clientY-toqueY>30) agachar();
+    else if(toqueY-e.clientY>30){ brincar(); toqueY=e.clientY; }
   });
   cv.addEventListener('pointerup',e=>{
     if(toqueY===null) return;
@@ -248,6 +279,7 @@ const imgTren=$('trainImg');
     toqueY=null;
   });
   cv.addEventListener('pointercancel',()=>{ soltarAbajo(); toqueY=null; });
+  cv.addEventListener('pointerleave',()=>{ soltarAbajo(); toqueY=null; });
 
   // Llegaste al vagón: se abre el popup de pintar
   function alcanzarVagon(){
@@ -382,18 +414,21 @@ function dibujarCosa(c){
     }
     ctx.restore();
   }
-  // Obstáculo te pega: Mordida se acerca
+// Obstáculo te pega: Mordida se acerca
   function activarCaza(){
     // Si traes burbuja o fantasma, el golpe no cuenta
     const salvado=consumirBurbuja();
     if(salvado){ setMsg(salvado); update(); return; }
     // Pierdes una vida y Mordida se acerca según las vidas que quedan
     lives--; cazaT=300; sincronizarDistancia(); save(); update();
-    // Sin vidas, te atrapó
+    // Sin vidas, te atrapó, a menos que traigas revivir guardado
+    if(lives<=0 && localStorage.getItem('inkto_vent_revivir')){
+      localStorage.removeItem('inkto_vent_revivir'); lives=1; sincronizarDistancia();
+      setMsg('❤️ ¡Reviviste sin reiniciar!'); save(); update(); return;
+    }
     if(lives<=0){ gameOverByMordida(); return; }
     setMsg('💥 ¡Te pegaste! Mordida se acerca, te quedan '+lives+' ❤️');
   }
-
 // Loop de la persecución
   function loopRunner(){
     if(!corriendo) return;
@@ -495,8 +530,9 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
         if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
-     if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
-        c.x=-99;ink++;inkNivel++;save();update();playSpray();setMsg('🫟 +1 tinta');
+         if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
+        const doble=localStorage.getItem('inkto_vent_doble')===String(idx)?2:1;
+        c.x=-99;ink+=doble;inkNivel+=doble;save();update();playSpray();setMsg('🫟 +'+doble+' tinta');
       }
       if(cerca&&c.t==='corazon'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;lives=Math.min(3,lives+1);sincronizarDistancia();save();update();playSpray();
@@ -534,7 +570,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     if(corriendo)requestAnimationFrame(loopRunner);
   }
   
-    function renderShop(){
+ function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
       shop = document.createElement('div');
@@ -547,9 +583,23 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
       const unlocked = unlockedTracks.includes(i);
       return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · ${t.price} tinta`}</button>`;
     }).join('');
+    const btnPersonaje=(p,tipo)=>{
+      const comprado=personajesComprados.includes(p.id);
+      const elegido=(tipo==='prota'?protaId:villanoId)===p.id;
+      return `<button onclick="buyPersonaje('${tipo}','${p.id}')" style="flex:1;min-width:90px;padding:8px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${elegido?'#22c55e':comprado?'#334155':'#a855f7'};color:white"><img src="${p.img}" style="width:52px;height:52px;object-fit:contain;display:block;margin:auto">${p.nombre}<br>${elegido?'✓ En uso':comprado?'Usar':p.precio+' tinta'}</button>`;
+    };
+    const ventajaBtns=Object.entries(VENTAJAS).map(([tipo,v])=>{
+      const guardada=localStorage.getItem('inkto_vent_'+tipo);
+      return `<button onclick="buyVentaja('${tipo}')" style="flex:1;min-width:120px;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${guardada?'#22c55e':'#0ea5e9'};color:white">${v.nombre}<br>${guardada?'✓ Guardado':v.precio+' tinta'}</button>`;
+    }).join('');
     shop.innerHTML = `
       <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
       ${trackBtns}
+      ${ventajaBtns}
+      <div style="flex-basis:100%;font-weight:900;color:white">🐙 PROTAGONISTAS</div>
+      ${PROTAGONISTAS.map(p=>btnPersonaje(p,'prota')).join('')}
+      <div style="flex-basis:100%;font-weight:900;color:white">🦈 VILLANOS</div>
+      ${VILLANOS.map(p=>btnPersonaje(p,'villano')).join('')}
     `;
   }
  function toggleTienda(){
@@ -570,7 +620,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     doble:{precio:30, nombre:'🫟 Tinta doble x2 este nivel'},
     revivir:{precio:40, nombre:'❤️ Revivir sin reiniciar'}
   };
-  function buyVentaja(tipo){
+ function buyVentaja(tipo){
     const v = VENTAJAS[tipo]; if(!v) return;
     if(localStorage.getItem('inkto_vent_'+tipo)){ setMsg(v.nombre + " ya lo traes guardado, úsalo primero."); return; }
     if(ink < v.precio){ setMsg("❌ Te faltan tinta. Necesitas " + v.precio + ", tienes " + ink); return; }
@@ -579,27 +629,36 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     save(); update(); renderShop();
     setMsg(v.nombre + " guardado pa tu próxima corrida.");
   }
-  function buyTrack(i){
-    if(unlockedTracks.includes(i)){ setTrack(i); return; }
-    if(ink < TRACKS[i].price){ setMsg("❌ Te faltan tinta para esa pista. Necesitas " + TRACKS[i].price + ", tienes " + ink); return; }
-    ink -= TRACKS[i].price; unlockedTracks.push(i); save(); renderShop(); update();
-    setMsg("🎵 ¡Pista desbloqueada! Dale ▶️ para escucharla.");
-    setTrack(i);
+  function buyPersonaje(tipo,id){
+    const p=(tipo==='prota'?PROTAGONISTAS:VILLANOS).find(x=>x.id===id); if(!p) return;
+    if(!personajesComprados.includes(id)){
+      if(ink<p.precio){ setMsg("❌ Te faltan tinta. Necesitas "+p.precio+", tienes "+ink); return; }
+      ink-=p.precio; personajesComprados.push(id);
+    }
+    if(tipo==='prota'){ protaId=id; localStorage.setItem('inkto_prota',id); }
+    else { villanoId=id; localStorage.setItem('inkto_villano',id); }
+    localStorage.setItem('inkto_personajes',JSON.stringify(personajesComprados));
+    aplicarPersonajes(); save(); update(); renderShop();
+    setMsg("🎨 ¡Ahora juegas con "+p.nombre+"!");
   }
+  function buyTrack(i){
   function setTrack(i){
     if(!unlockedTracks.includes(i)){ setMsg("🔒 Esa pista está bloqueada. Cómprala con " + TRACKS[i].price + " tinta."); return; }
     currentTrack = i; noteIdx = 0; musicOn = true; pintarMusic();
     setMsg("🎵 Pista: " + TRACKS[i].name);
     playTrack();
   }
-  function onType(){
+function onType(){
     if(!current || isGameOver) return;
-    const val = el.input.value; let good = 0;
-    while(good < val.length && val[good] === current.code[good]) good++;
-    const pct = Math.min(100, (good / current.code.length)*100);
+    const normalizar=s=>s.toLowerCase().replace(/\s+/g,'');
+    const val = normalizar(el.input.value);
+    const codigo = normalizar(current.code);
+    let good = 0;
+    while(good < val.length && val[good] === codigo[good]) good++;
+    const pct = Math.min(100, (good / codigo.length)*100);
     paintGraffitiByLevel(pct, good);
     pintarPrevia(pct);
-    el.input.classList.toggle('error', val.length>0 && !current.code.startsWith(val));
+    el.input.classList.toggle('error', val.length>0 && !codigo.startsWith(val));
     if(val.length>0){
       if(val.length > lastThrowLen && good === val.length) throwSplat();
       lastThrowLen = val.length;
@@ -610,13 +669,6 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
       }
       el.inkto.classList.add('pintando');
     } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); if(LEVELS[idx].id===1) paintGraffitiByLevel(0,0); if(LEVELS[idx].id===3) el.graffiti.style.fontSize="14px"; }
-  }
-
-  function hint(){
-    if(!current) return; clearTimeout(hintTimer);
-    setMsg("💡 PISTA: " + current.hint); el.target.textContent = "PISTA: " + current.hint;
-    hintTimer = setTimeout(()=>{ if(current) el.target.textContent = "OBJETIVO: " + current.graffiti; },5000);
-    el.input.focus();
   }
 
 function update(){
@@ -819,6 +871,7 @@ function aplicarEra(){
   document.addEventListener('keydown', e=>{ if(e.target!==el.btnMusic) ensureAudio(); });
   window.check=check; window.showMap=showMap; window.hideMap=hideMap;
   window.buyLife=buyLife; window.buyTrack=buyTrack; window.setTrack=setTrack;
+  window.buyVentaja=buyVentaja; window.buyPersonaje=buyPersonaje;
   window.testSpray=playSpray;
 
   // ---------- VISTAS ----------
@@ -977,15 +1030,17 @@ function aplicarEra(){
   window.showEscuela=showEscuela; window.hideEscuela=hideEscuela;
   window.empezarEntrevista=empezarEntrevista; window.responderEntrevista=responderEntrevista;
 
-['imagenes/inkto.png','imagenes/inkto-push.png','imagenes/mordida.png','imagenes/mordida-push.png',
-   'imagenes/inkto-burbuja.png','imagenes/inkto-fantasma.png',
-   'imagenes/mordida-resbala-1.png','imagenes/mordida-resbala-2.png','imagenes/mordida-resbala-3.png'
+[...PROTAGONISTAS,...VILLANOS].forEach(p=>{
+    [p.img,p.push].forEach(src=>{ const im=new Image(); im.src=src; });
+  });
+  ['imagenes/protagonista/inkto-burbuja.png','imagenes/protagonista/inkto-fantasma.png',
+   'imagenes/villanos/mordida-resbala-1.png','imagenes/villanos/mordida-resbala-2.png','imagenes/villanos/mordida-resbala-3.png'
   ].forEach(src=>{ const im=new Image(); im.src=src; });
   setInterval(()=>{
     if(corriendo) return;
     const t = Date.now() % 800 < 400;
-    if(el.inkto) el.inkto.src = t ? 'imagenes/inkto.png' : 'imagenes/inkto-push.png';
-    if(el.shark) el.shark.src = t ? 'imagenes/mordida.png' : 'imagenes/mordida-push.png';
+    if(el.inkto) el.inkto.src = t ? protaActual().img : protaActual().push;
+    if(el.shark) el.shark.src = t ? villanoActual().img : villanoActual().push;
   },400);
   render();
 });
