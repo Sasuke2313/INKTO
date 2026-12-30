@@ -570,7 +570,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     if(corriendo)requestAnimationFrame(loopRunner);
   }
   
- function renderShop(){
+function renderShop(){
     let shop = $('inktoShop');
     if(!shop){
       shop = document.createElement('div');
@@ -578,35 +578,40 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
       shop.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
       $('shopMenu').appendChild(shop);
     }
+    const titulo=t=>`<div style="flex-basis:100%;font-weight:900;color:white;margin-top:14px">${t}</div>`;
     const trackBtns = TRACKS.map((t,i)=>{
-      if(i===0) return `<button onclick="setTrack(0)" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
+      if(i===0) return `<button onclick="setTrack(0)" style="flex:1 1 42%;padding:8px;border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;background:#334155;color:white">▶️ ${t.name}</button>`;
       const unlocked = unlockedTracks.includes(i);
-      return `<button onclick="buyTrack(${i})" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · ${t.price} tinta`}</button>`;
+      return `<button onclick="buyTrack(${i})" style="flex:1 1 42%;padding:8px;border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;background:${unlocked?'#22c55e':'#a855f7'};color:white">${unlocked?`🎵 ${t.name} ✓`:`🎵 ${t.name} · ${t.price} tinta`}</button>`;
     }).join('');
     const btnPersonaje=(p,tipo)=>{
       const comprado=personajesComprados.includes(p.id);
       const elegido=(tipo==='prota'?protaId:villanoId)===p.id;
-      return `<button onclick="buyPersonaje('${tipo}','${p.id}')" style="flex:1;min-width:90px;padding:8px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${elegido?'#22c55e':comprado?'#334155':'#a855f7'};color:white"><img src="${p.img}" style="width:52px;height:52px;object-fit:contain;display:block;margin:auto">${p.nombre}<br>${elegido?'✓ En uso':comprado?'Usar':p.precio+' tinta'}</button>`;
+      return `<button onclick="buyPersonaje('${tipo}','${p.id}')" style="flex:1 1 28%;padding:6px;border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;background:${elegido?'#22c55e':comprado?'#334155':'#a855f7'};color:white"><img src="${p.img}" style="width:42px;height:42px;object-fit:contain;display:block;margin:auto">${p.nombre}<br>${elegido?'✓ En uso':comprado?'Usar':p.precio+' tinta'}</button>`;
     };
     const ventajaBtns=Object.entries(VENTAJAS).map(([tipo,v])=>{
       const guardada=localStorage.getItem('inkto_vent_'+tipo);
-      return `<button onclick="buyVentaja('${tipo}')" style="flex:1;min-width:120px;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:${guardada?'#22c55e':'#0ea5e9'};color:white">${v.nombre}<br>${guardada?'✓ Guardado':v.precio+' tinta'}</button>`;
+      return `<button onclick="buyVentaja('${tipo}')" style="flex:1 1 42%;padding:8px;border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;background:${guardada?'#22c55e':'#0ea5e9'};color:white">${v.nombre}<br>${guardada?'✓ Guardado':v.precio+' tinta'}</button>`;
     }).join('');
     shop.innerHTML = `
-      <button onclick="buyLife()" style="flex:1;padding:10px;border:none;border-radius:12px;font-weight:800;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
+      ${titulo('❤️ VIDA')}
+      <button onclick="buyLife()" style="flex:1 1 42%;padding:8px;border:none;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;background:#ff2d55;color:white">❤️ Vida +1 · 15 tinta</button>
+      ${titulo('🎵 TEMAS MUSICALES')}
       ${trackBtns}
+      ${titulo('🫧 POWER-UPS DE UN SOLO USO')}
       ${ventajaBtns}
-      <div style="flex-basis:100%;font-weight:900;color:white">🐙 PROTAGONISTAS</div>
+      ${titulo('🐙 PROTAGONISTAS')}
       ${PROTAGONISTAS.map(p=>btnPersonaje(p,'prota')).join('')}
-      <div style="flex-basis:100%;font-weight:900;color:white">🦈 VILLANOS</div>
+      ${titulo('🦈 VILLANOS')}
       ${VILLANOS.map(p=>btnPersonaje(p,'villano')).join('')}
     `;
   }
- function toggleTienda(){
-    const m=$('shopMenu');
-    m.style.display = m.style.display==='none' ? 'block' : 'none';
+  function toggleTienda(){
+    mostrarVista('tiendaView');
     renderShop();
+    window.scrollTo(0,0);
   }
+  function hideTienda(){ mostrarVista('menuView'); update(); }
   function buyLife(){
     if(lives >= 5){ alert("❤️ Máximo 5 vidas pa empezar un ejercicio."); setMsg("❤️ Máximo 5 vidas pa empezar un ejercicio."); return; }
     if(ink < 15){ setMsg("❌ Te faltan tinta. Necesitas 15, tienes " + ink); return; }
@@ -710,10 +715,11 @@ function update(){
       setMsg("🔄 MORDIDA te pintó. Sigues en el ejercicio " + (exIdx+1) + "/25");
     }, 1800);
   }
-  // Revisa respuesta, premia o castiga
+// Revisa respuesta, premia o castiga
   function check(){
     if(!current || el.input.disabled || isGameOver) return;
-    if(el.input.value.trim() === current.code){
+    const normalizar=s=>s.toLowerCase().replace(/\s+/g,'');
+    if(normalizar(el.input.value) === normalizar(current.code)){
       const gain = distance <= 20 ? 2 : 1; ink += gain; inkNivel += gain;
       if(LEVELS[idx].id === 1){
         el.graffiti.innerHTML = `<span style="color:${current.paint}">${current.graffiti}</span>`;
@@ -743,7 +749,14 @@ function update(){
           setMsg(`🏆 ¡NIVEL ${idx+1} COMPLETADO! 25/25.`); save(); update();
           setTimeout(()=>{
             if(idx >= LEVELS.length-1){ setMsg("🏆 ¡ERES LEYENDA! 12 niveles x 25 = 300 ejercicios."); el.input.disabled=true; }
-            else { idx++; exIdx=0; lives=3; inkNivel=0; sincronizarDistancia(); save(); render(); }
+            else {
+              let prog={}; try{ prog=JSON.parse(localStorage.getItem('inkto_prog')||"{}"); }catch{ prog={}; }
+              prog[idx]=0;
+              idx++; exIdx=0; lives=3; inkNivel=0; sincronizarDistancia();
+              prog[idx]=0;
+              localStorage.setItem('inkto_prog',JSON.stringify(prog));
+              save(); aplicarEra(); render();
+            }
           },1200);
         } else render();
       },700);
@@ -781,7 +794,7 @@ function aplicarEra(){
       d.onclick=()=>{
         // Guarda dónde ibas en este nivel antes de cambiar
         let prog={}; try{ prog=JSON.parse(localStorage.getItem('inkto_prog')||"{}"); }catch{ prog={}; }
-        prog[idx]=exIdx;
+        prog[idx]=exIdx>=25?0:exIdx;
         idx=i;
         aplicarEra();
         // Regresa al ejercicio donde dejaste ese nivel, no al 1
@@ -880,9 +893,9 @@ function aplicarEra(){
   window.buyVentaja=buyVentaja; window.buyPersonaje=buyPersonaje;
   window.testSpray=playSpray;
 
-  // ---------- VISTAS ----------
+// ---------- VISTAS ----------
   // Todas las pantallas del juego: solo se ve una a la vez
-  const VISTAS=['menuView','gameView','mapView','logrosView','lienzoView','escuelaView'];
+  const VISTAS=['menuView','gameView','mapView','logrosView','lienzoView','escuelaView','tiendaView'];
 
   // Muestra la pantalla que le pidas y esconde todas las demás
   // Si sales de la corrida, la persecución se detiene
@@ -897,13 +910,11 @@ function aplicarEra(){
   // Regresa al menú principal y apaga la corrida
   function volverAlMenu(){ enMenu=true; corriendo=false; cerrarPopup(); mostrarVista('menuView'); update(); renderShop(); }
 
-  // Los botones VOLVER de niveles/logros/lienzo/escuela caen aquí:
+  // Los botones VOLVER de niveles/logros/lienzo/escuela/tienda caen aquí:
   function volverAlJuego(){ volverAlMenu(); }
-    // Pa que los onclick del HTML las puedan llamar
-  window.jugar=jugar; window.volverAlMenu=volverAlMenu;
 
   // Pa que los onclick del HTML las puedan llamar
-  window.jugar=jugar; window.volverAlMenu=volverAlMenu;
+  window.jugar=jugar; window.volverAlMenu=volverAlMenu; window.hideTienda=hideTienda;
 
 // ---------- 🏆 LOGROS DE PROGRESO ----------
   let logrosCobrados=[];
