@@ -51,7 +51,7 @@ const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Numbe
   let inkNivel = 0; // 🫟 tinta ganada en este nivel
   let done = [];
 try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
-  let lives = 3, distance = 0, current = null, lastThrowLen = 0, hintTimer = null, isGameOver = false;
+  let lives = 3, distance = 0, current = null, hintTimer = null, isGameOver = false;
   let burbuja = false, fantasmaHasta = 0, unlockedTracks = [0];
   try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
 let currentTrack = unlockedTracks[Math.floor(Math.random()*unlockedTracks.length)];
@@ -85,17 +85,16 @@ let currentTrack = unlockedTracks[Math.floor(Math.random()*unlockedTracks.length
     distance = Math.max(0, Math.min(100, Math.round((3 - lives) * 100 / 3)));
   }
 const el = {
-    input:$('input'), paint:$('paintLayer'), title:$('title'), mission:$('mission'),
-    target:$('targetCode'), graffiti:$('graffitiText'), bar25:$('bar25'), prog:$('progLabel'),
+    input:$('input'), title:$('title'), mission:$('mission'),
+    target:$('targetCode'), bar25:$('bar25'), prog:$('progLabel'),
     ej:$('ejercicios'), msg:$('msg'), inkCount:$('inkCount'), vagones:$('vagones'), rank:$('levelName'),
-    lives:$('lives'), livesTop:$('livesTop'), mordidaBar:$('mordidaBar'), shark:$('sharkChar'), inkto:$('inktoChar'),
-    caza:$('caza'),scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
-    btnMusic:$('btnMusic'), btnReset:$('btnReset'),
+    lives:$('lives'), mordidaBar:$('mordidaBar'),
+    scene:$('scene'), dist:$('distLabel'), btnHint:$('btnHint'),
+    btnMusic:$('btnMusic'),
     banco:$('banco'), popup:$('popupPintar'), preview:$('previewPaint'), modoZona:$('modoZona'),
-    manchas:[...document.querySelectorAll('.mancha')], overlay:document.querySelector('.graffitiOverlay'),
   };
 
-  // Guarda el progreso: siempre en el celular, y si hay sesión, en la nube
+ // Guarda el progreso: siempre en el celular, y si hay sesión, en la nube
   const save = () => {
     localStorage.setItem('inkto_idx',idx); localStorage.setItem('inkto_ex',exIdx);
     localStorage.setItem('inkto_ink',ink); localStorage.setItem('inkto_done',JSON.stringify(done));
@@ -110,40 +109,9 @@ const el = {
     if(burbuja){ burbuja = false; return '🫧 ¡La burbuja te salvó y explotó!'; }
     return null;
   };
-  const isLetterLevel = () => LEVELS[idx].id === 1 || LEVELS[idx].id === 3;
   const palabra = () => current.code.replace(' ','');
-  function paintGraffitiByLevel(pct, good){
-    const L = LEVELS[idx];
-    const text = current.graffiti;
-    if(L.id === 1){
-      el.paint.style.display = "none"; el.paint.style.height = "0%";
-      el.graffiti.style.opacity = "1";
-      el.graffiti.style.fontSize = "30px";
-      el.graffiti.style.color = "white";
-      const painted = Math.floor((pct/100) * text.length);
-      let html = "";
-      for(let i=0;i<text.length;i++){
-        if(i < painted) html += `<span style="color:${current.paint};text-shadow:0 0 12px ${current.paint}">${text[i]}</span>`;
-        else html += `<span style="color:rgba(255,255,255,0.25)">${text[i]}</span>`;
-      }
-      el.graffiti.innerHTML = html;
-    } else if(L.id === 3){
-      el.paint.style.display = "none"; el.paint.style.height = "0%";
-      el.graffiti.style.opacity = "1";
-      el.graffiti.style.color = "white";
-      const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
-      const size = 14 + (pct/100) * (targetSize - 14);
-      el.graffiti.style.fontSize = size + "px";
-      el.graffiti.textContent = text;
-    } else {
-      el.paint.style.display = "block";
-      el.graffiti.style.opacity = "0";
-      el.graffiti.textContent = "";
-      el.paint.style.height = pct + "%";
-    }
-  }
 let inkEjercicio = -1;
-  function render(){
+ function render(){
     const L = LEVELS[idx]; current = L.make(exIdx); isGameOver = false;
     // 🫟 La tinta es por ejercicio: cada ejercicio arranca en cero
     const claveEj = idx * 100 + exIdx;
@@ -153,25 +121,13 @@ let inkEjercicio = -1;
     el.title.textContent = "Nivel " + L.title;
     el.mission.innerHTML = L.mission + " Si fallas, MORDIDA MARTILLO se acerca.";
     el.target.textContent = "OBJETIVO: " + current.graffiti;
-    el.paint.style.background = current.paint;
-    if(L.id === 1 || L.id === 3){ el.paint.style.display = "none"; el.paint.style.height = "0%"; }
-    else { el.paint.style.display = "block"; el.paint.style.height = "0%"; }
     el.bar25.style.width = (exIdx / 25 * 100) + "%";
     el.prog.textContent = `Ejercicio ${exIdx + 1} / 25 • Nivel ${idx + 1} / 12 • ${L.world}`;
     if($('eraLabel')) $('eraLabel').textContent = eraDe().nombre;
     el.ej.textContent = `${exIdx} / 25`;
-    el.input.value = ""; el.input.disabled = true; lastThrowLen = 0;
+    el.input.value = "";
+    el.input.disabled = true;
     if(el.popup) el.popup.style.display = "none";
-    if(L.id === 1){
-      el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "30px";
-      paintGraffitiByLevel(0, 0);
-    } else if(L.id === 3){
-      el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity = "1"; el.graffiti.style.fontSize = "14px"; el.graffiti.style.color = "white";
-    } else {
-      el.graffiti.textContent = ""; el.graffiti.style.opacity = "0"; el.graffiti.style.fontSize = "26px"; el.graffiti.style.color = "white";
-    }
-    el.manchas.forEach(m => { m.style.opacity="0"; m.style.transform="scale(.2)"; m.style.color=current.paint; });
-    el.inkto.classList.remove('pintando');
     update(); renderShop();
     if(!enMenu) iniciarRunner();
   }
@@ -189,11 +145,9 @@ let inkEjercicio = -1;
   const imgInktoPush=new Image(); imgInktoPush.src=protaActual().push;
   const imgMordida=new Image(); imgMordida.src=villanoActual().img;
   const imgMordidaPush=new Image(); imgMordidaPush.src=villanoActual().push;
-  function aplicarPersonajes(){
+function aplicarPersonajes(){
     imgInkto.src=protaActual().img; imgInktoPush.src=protaActual().push;
     imgMordida.src=villanoActual().img; imgMordidaPush.src=villanoActual().push;
-    if(el.inkto) el.inkto.src=protaActual().img;
-    if(el.shark) el.shark.src=villanoActual().img;
   }
   const imgCaja=new Image(); imgCaja.src='imagenes/obstaculos/caja.png';
   const imgLlanta=new Image(); imgLlanta.src='imagenes/obstaculos/llanta.png';
@@ -222,21 +176,18 @@ const imgTren=$('trainImg');
     const p=palabra();
     el.banco.textContent='🏦 '+p.split('').map((ch,i)=>i<banco.length?ch:'_').join(' ');
   }
-  // Arranca la persecución
+// Arranca la persecución
   function iniciarRunner(){
     // Esconde todas las pantallas, incluido el menú, y muestra la corrida
-    ['menuView','mapView','logrosView','lienzoView','escuelaView'].forEach(v=>{ const e=$(v); if(e)e.style.display='none'; });
-    $('gameView').style.display='block';
+    mostrarVista('gameView');
     // Limpia poderes y estados del intento anterior
     burbuja=false; fantasmaHasta=0; resbalaT=0; corazonT=0;
     isGameOver=false; pausado=false;
     sincronizarDistancia();
-// Pone la época que toca según el nivel: tren, fondo y velocidad
+    // Pone la época que toca según el nivel: tren, fondo y velocidad
     const era=eraDe();
     el.scene.dataset.era=era.id;
     $('trainImg').src=era.img;
-    if(el.inkto) el.inkto.src='imagenes/inkto.png';
-    if(el.shark) el.shark.src='imagenes/mordida.png';
     el.scene.classList.add('corriendo');
     // El canvas agarra el tamaño real de la escena; si mide 0 (pantalla oculta), usa 700x320
     cv.width=el.scene.clientWidth||700;cv.height=el.scene.clientHeight||320;
@@ -667,25 +618,12 @@ function onType(){
     const codigo = normalizar(current.code);
     let good = 0;
     while(good < val.length && val[good] === codigo[good]) good++;
-    const pct = Math.min(100, (good / codigo.length)*100);
-    paintGraffitiByLevel(pct, good);
-    pintarPrevia(pct);
+    pintarPrevia(Math.min(100, (good / codigo.length)*100));
     el.input.classList.toggle('error', val.length>0 && !codigo.startsWith(val));
-    if(val.length>0){
-      if(val.length > lastThrowLen && good === val.length) throwSplat();
-      lastThrowLen = val.length;
-      if(isLetterLevel()){
-        el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; });
-      } else {
-        el.manchas.forEach((m,i)=>{ const u=[10,35,60][i]; if(pct>=u){ m.style.opacity="0.95"; m.style.transform=`scale(${0.6 + (pct/100)*0.9})`; } else { m.style.opacity="0"; m.style.transform="scale(.2)"; } });
-      }
-      el.inkto.classList.add('pintando');
-    } else { lastThrowLen=0; el.manchas.forEach(m=>{ m.style.opacity="0"; m.style.transform="scale(.2)"; }); el.inkto.classList.remove('pintando'); if(LEVELS[idx].id===1) paintGraffitiByLevel(0,0); if(LEVELS[idx].id===3) el.graffiti.style.fontSize="14px"; }
   }
 
 function update(){
     el.mordidaBar.style.width = distance + "%";
-    if(el.shark) el.shark.style.left = (2 + distance * 0.20) + "%";
     const danger = distance >= 70 && !shieldActive();
     if(Date.now()<fantasmaHasta) el.dist.textContent = "DISTANCIA: 👻 FANTASMA";
     else if(burbuja) el.dist.textContent = "DISTANCIA: 🫧 BURBUJA ACTIVA";
@@ -696,21 +634,13 @@ function update(){
     el.inkCount.textContent = ink; el.vagones.textContent = done.length + " / 12";
     el.rank.textContent = done.length>=12 ? "LEYENDA" : done.length>=8 ? "WRITER" : done.length>=4 ? "TAGGER" : "PULPITO";
   }
-  
 // Mordida te atrapa, reinicia vidas pero NO el ejercicio
   function gameOverByMordida(){
     if(isGameOver) return; isGameOver = true;
     corriendo=false; btnPausa.style.display='none'; cerrarPopup();
     el.input.disabled = true;
-    el.paint.style.display = "block";
-    el.paint.style.background = "#ff2d55";
-    el.paint.style.height = "100%";
-    el.graffiti.textContent = "¡MORDIDA TE PINTÓ!";
-    el.graffiti.style.opacity = "1"; el.graffiti.style.color = "#ff2d55";
-    if(el.shark) el.shark.classList.add('Jump');
     setMsg("💀 ¡MORDIDA TE ATRAPÓ! Te pintó el tren de rojo.");
     setTimeout(()=>{
-      if(el.shark) el.shark.classList.remove('Jump');
       lives = 3; sincronizarDistancia(); corriendo=false; isGameOver=false;
       save(); render();
       setMsg("🔄 MORDIDA te pintó. Sigues en el ejercicio " + (exIdx+1) + "/25");
@@ -722,26 +652,9 @@ function update(){
     const normalizar=s=>s.toLowerCase().replace(/[\s;]+/g,'');
     if(normalizar(el.input.value) === normalizar(current.code)){
       const gain = distance <= 20 ? 2 : 1; ink += gain; inkNivel += gain;
-      if(LEVELS[idx].id === 1){
-        el.graffiti.innerHTML = `<span style="color:${current.paint}">${current.graffiti}</span>`;
-        el.graffiti.style.opacity="1"; el.graffiti.style.fontSize="30px";
-        el.paint.style.display="none"; el.paint.style.height="0%";
-      } else if(LEVELS[idx].id === 3){
-        const targetSize = parseInt(current.code.match(/(\d+)px/)?.[1] || "40");
-        el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.fontSize=targetSize+"px"; el.graffiti.style.color="white";
-        el.paint.style.display="none"; el.paint.style.height="0%";
-      } else {
-        el.graffiti.textContent = current.graffiti; el.graffiti.style.opacity="1"; el.graffiti.style.color="white";
-        el.paint.style.display="block"; el.paint.style.height="100%";
-      }
-      if(!isLetterLevel()){
-        el.manchas.forEach(m=>{ m.style.opacity="1"; m.style.transform="scale(1.3)"; });
-      }
       pintarPrevia(100);
-      throwSplat(); setTimeout(throwSplat,100); setTimeout(throwSplat,200);
       playSpray();
       setMsg(`✅ ¡PUM! ${exIdx+1}/25. +${gain} tinta.`);
-      el.inkto.classList.add('Jump'); setTimeout(()=>el.inkto.classList.remove('Jump'),250);
       exIdx++; save(); update(); renderShop();
       setTimeout(()=>{
         cerrarPopup();
@@ -1048,17 +961,11 @@ function aplicarEra(){
   window.showEscuela=showEscuela; window.hideEscuela=hideEscuela;
   window.empezarEntrevista=empezarEntrevista; window.responderEntrevista=responderEntrevista;
 
-  [...PROTAGONISTAS,...VILLANOS].forEach(p=>{
+[...PROTAGONISTAS,...VILLANOS].forEach(p=>{
     [p.img,p.push].forEach(src=>{ const im=new Image(); im.src=src; });
   });
   ['imagenes/protagonista/inkto-burbuja.png','imagenes/protagonista/inkto-fantasma.png',
    'imagenes/villanos/mordida-resbala-1.png','imagenes/villanos/mordida-resbala-2.png','imagenes/villanos/mordida-resbala-3.png'
   ].forEach(src=>{ const im=new Image(); im.src=src; });
-  setInterval(()=>{
-    if(corriendo) return;
-    const t = Date.now() % 800 < 400;
-    if(el.inkto) el.inkto.src = t ? protaActual().img : protaActual().push;
-    if(el.shark) el.shark.src = t ? villanoActual().img : villanoActual().push;
-  },400);
   render();
 });
