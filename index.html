@@ -74,16 +74,7 @@
     <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
     <div class="trainWrap" id="trainWrap">
       <img class="trainImg" id="trainImg" src="imagenes/fondos/tren-vapor.png" alt="Vagón de tren para pintar con CSS">
-      <div class="graffitiOverlay">
-        <div id="paintLayer"></div>
-        <div class="manchas" id="manchas">
-          <div class="mancha m1"></div><div class="mancha m2"></div><div class="mancha m3"></div>
-        </div>
-        <div id="graffitiText"></div>
-      </div>
     </div>
-    <img class="inktoImg" id="inktoChar" src="imagenes/protagonista/inkto.png" alt="Inkto en patineta">
-    <img class="hammerImg" id="sharkChar" src="imagenes/villanos/mordida.png" alt="Mordida en patineta">
     <div class="rail"></div><div class="ground"></div>
     <canvas id="runner"></canvas>
     <button id="btnPausa" type="button">⏸️</button>
@@ -115,7 +106,7 @@
   </div>
 </div>
 
-<div id="mapView" class="map"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
+<div id="mapView" class="map" style="display:none"><h2>🗺️ Mapa INKTO</h2><p style="font-size:13px;opacity:.8">Cada nivel tiene 25 ejercicios. Pásalos todos para desbloquear el siguiente.</p><div class="map-grid" id="mapGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideMap()">⬅️ VOLVER</button></div>
 
 <div id="logrosView" class="map" style="display:none"><h2>🏆 Logros de progreso</h2><p style="font-size:13px;opacity:.8">Completa logros y reclama tu tinta. Cada uno se cobra una sola vez.</p><div id="logrosGrid"></div><button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideLogros()">⬅️ VOLVER</button></div>
 
@@ -152,7 +143,8 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=24"></script>
+<script src="js/datos.js?v=1"></script>
+<script src="js/script.js?v=25"></script>
 
 <!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
 <script type="module">
