@@ -717,6 +717,7 @@ function update(){
   }
 // Revisa respuesta, premia o castiga
   function check(){
+    setMsg('check: input=' + el.input.value + ' disabled=' + el.input.disabled + ' gameOver=' + isGameOver + ' current=' + (current && current.code));
     if(!current || el.input.disabled || isGameOver) return;
     const normalizar=s=>s.toLowerCase().replace(/\s+/g,'');
     if(normalizar(el.input.value) === normalizar(current.code)){
