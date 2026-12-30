@@ -24,3 +24,18 @@
     {id:'kawasemi',nombre:'Kawasemi',precio:50,img:'imagenes/villanos/kawasemi.png',push:'imagenes/villanos/kawasemi-push.png'},
     {id:'orca-winfrey',nombre:'Orca Winfrey',precio:60,img:'imagenes/villanos/orca-winfrey.png',push:'imagenes/villanos/orca-winfrey-push.png'}
   ];
+// ---------- 🚂 ERAS: tren y velocidad según el nivel ----------
+const ERAS=[
+    {id:'vapor',   nombre:'🚂 Era Vapor',   img:'imagenes/fondos/tren-vapor.png',   vel:3},
+    {id:'tranvia', nombre:'🚋 Era Tranvía', img:'imagenes/fondos/tren-tranvia.png', vel:4},
+    {id:'metro',   nombre:'🚇 Era Metro',   img:'imagenes/fondos/tren-metro.png',   vel:5},
+    {id:'neon',    nombre:'🌃 Era Neón',    img:'imagenes/fondos/tren-neon.png',    vel:6},
+    {id:'bala',    nombre:'🚄 Era Bala',    img:'imagenes/fondos/tren-bala.png',    vel:7.5}
+  ];
+// ---------- 🎁 VENTAJAS: consumibles de un solo uso ----------
+const VENTAJAS = {
+    burbuja:{precio:20, nombre:'🫧 Empezar con burbuja'},
+    pincel:{precio:25, nombre:'🖌️ Empezar con 1 letra'},
+    doble:{precio:30, nombre:'🫟 Tinta doble x2 este nivel'},
+    revivir:{precio:40, nombre:'❤️ Revivir sin reiniciar'}
+  };
