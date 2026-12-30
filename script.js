@@ -515,7 +515,8 @@ ctx.clearRect(0,0,W,H);
     const px=275+(turbo?turbo*1.1:0),pyy=suelo+py;
     ctx.shadowColor='#ff8fab';ctx.shadowBlur=6;
     const fantasma=Date.now()<fantasmaHasta;
-if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
+    if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
+    el.inkto.style.opacity=(burbuja||fantasma)?'0':'1';
     dibujar(fantasma?imgFantasma:burbuja?imgBurbuja:frame%(turbo?16:36)<(turbo?8:18)?imgInkto:imgInktoPush,px-44,pyy-(agachado?62:108)+Math.abs(Math.sin(frame/6))*-3,88,agachado?70:115);
     ctx.globalAlpha=1;
     ctx.shadowBlur=0;
@@ -530,7 +531,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;banco.push(c.ch);pintarBanco();playSpray();
         if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
       }
-         if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
+      if(cerca&&c.t==='splat'&&Math.abs(c.y-(pyy-54))<60){
         const doble=localStorage.getItem('inkto_vent_doble')===String(idx)?2:1;
         c.x=-99;ink+=doble;inkNivel+=doble;save();update();playSpray();setMsg('🫟 +'+doble+' tinta');
       }
@@ -538,7 +539,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
         c.x=-99;lives=Math.min(3,lives+1);sincronizarDistancia();save();update();playSpray();
         setMsg('❤️ ¡+1 vida! Mordida se aleja, tienes ' + lives + ' ❤️');
       }
-   if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
+      if(cerca&&c.t==='power'&&Math.abs(c.y-(pyy-54))<60){
         c.x=-99;playSpray();
         localStorage.setItem('inkto_powers',(+localStorage.getItem('inkto_powers')||0)+1);
         if(c.e==='burbuja'){burbuja=true;setMsg('🫧 ¡Burbuja de tinta! Aguantas 1 golpe.');}
@@ -553,7 +554,7 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
           if(banco.length>=palabra().length){turbo=1;setMsg('¡BANCO COMPLETO! ¡TURBO al vagón!');}
         }
         update();
-  }
+      }
       if(cerca&&c.t==='obs'&&py>-34&&!c.pego&&!fantasma){
         c.pego=true;
         if(burbuja){burbuja=false;setMsg('🫧 ¡La burbuja aguantó el golpe!');}
@@ -661,7 +662,7 @@ function renderShop(){
   }
 function onType(){
     if(!current || isGameOver) return;
-    const normalizar=s=>s.toLowerCase().replace(/\s+/g,'');
+    const normalizar=s=>s.toLowerCase().replace(/[\s;]+/g,'');
     const val = normalizar(el.input.value);
     const codigo = normalizar(current.code);
     let good = 0;
@@ -717,9 +718,8 @@ function update(){
   }
 // Revisa respuesta, premia o castiga
   function check(){
-    setMsg('check: input=' + el.input.value + ' disabled=' + el.input.disabled + ' gameOver=' + isGameOver + ' current=' + (current && current.code));
     if(!current || el.input.disabled || isGameOver) return;
-    const normalizar=s=>s.toLowerCase().replace(/\s+/g,'');
+    const normalizar=s=>s.toLowerCase().replace(/[\s;]+/g,'');
     if(normalizar(el.input.value) === normalizar(current.code)){
       const gain = distance <= 20 ? 2 : 1; ink += gain; inkNivel += gain;
       if(LEVELS[idx].id === 1){
