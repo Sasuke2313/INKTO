@@ -10,19 +10,19 @@
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sasuke2313.github.io/INKTO/">
 <meta name="theme-color" content="#0b0618">
-<link rel="icon" type="image/png" href="imagenes/icon.png">
-<link rel="apple-touch-icon" href="imagenes/icon.png">
+<link rel="icon" type="image/jpeg" href="imagenes/icon.jpeg">
+<link rel="apple-touch-icon" href="imagenes/icon.jpeg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="INKTO">
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="INKTO | Aprende CSS pintando vagones">
 <meta property="og:description" content="Runner de grafiti gratis: corre, junta las letras y pinta el vagón antes de que Mordida te atrape.">
 <meta property="og:url" content="https://sasuke2313.github.io/INKTO/">
-<meta property="og:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.png">
+<meta property="og:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="INKTO | Aprende CSS pintando vagones">
 <meta name="twitter:description" content="Runner callejero gratis para aprender CSS. 12 niveles, 300 ejercicios.">
-<meta name="twitter:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.png">
+<meta name="twitter:image" content="https://sasuke2313.github.io/INKTO/imagenes/icon.jpeg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"INKTO",
 "description":"Runner callejero para aprender CSS pintando vagones de tren.",
@@ -31,15 +31,15 @@
 "author":{"@type":"Person","name":"Christian Lagunes"},
 "offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"}}
 </script>
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 
 <!-- 🎮 MENÚ PRINCIPAL-->
 <div id="menuView">
   <div class="menuFondo">
-    <img class="menuInkto" src="imagenes/inkto.png" alt="Inkto, pulpo morado grafitero en patineta">
-    <img class="menuMordida" src="imagenes/mordida.png" alt="Mordida, tiburón martillo en patineta">
+    <img class="menuInkto" src="imagenes/protagonista/inkto.png" alt="Inkto, pulpo morado grafitero en patineta">
+    <img class="menuMordida" src="imagenes/villanos/mordida.png" alt="Mordida, tiburón martillo en patineta">
   </div>
   <div class="menuTituloRow">
     <img src="imagenes/icon.jpeg" alt="Ícono de INKTO" style="width:64px;height:64px;border-radius:16px;object-fit:cover;vertical-align:middle">
@@ -74,7 +74,7 @@
     <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div>
     <div class="burbuja b1"></div><div class="burbuja b2"></div><div class="burbuja b3"></div><div class="burbuja b4"></div>
     <div class="trainWrap" id="trainWrap">
-      <img class="trainImg" id="trainImg" src="imagenes/tren-vapor.png" alt="Vagón de tren para pintar con CSS">
+      <img class="trainImg" id="trainImg" src="imagenes/fondos/tren-vapor.png" alt="Vagón de tren para pintar con CSS">
       <div class="graffitiOverlay">
         <div id="paintLayer"></div>
         <div class="manchas" id="manchas">
@@ -83,8 +83,8 @@
         <div id="graffitiText"></div>
       </div>
     </div>
-    <img class="inktoImg" id="inktoChar" src="imagenes/inkto.png" alt="Inkto en patineta">
-    <img class="hammerImg" id="sharkChar" src="imagenes/mordida.png" alt="Mordida en patineta">
+    <img class="inktoImg" id="inktoChar" src="imagenes/protagonista/inkto.png" alt="Inkto en patineta">
+    <img class="hammerImg" id="sharkChar" src="imagenes/villanos/mordida.png" alt="Mordida en patineta">
     <div class="rail"></div><div class="ground"></div>
     <canvas id="runner"></canvas>
     <button id="btnPausa" type="button">⏸️</button>
@@ -147,7 +147,7 @@
   <button class="btn-map" style="width:100%;margin-top:14px;padding:14px" onclick="hideEscuela()">⬅️ VOLVER</button>
 </div>
 
-<script src="script.js?v=22"></script>
+<script src="script.js?v=23"></script>
 
 <!-- 🔥 FIREBASE: login con Google + progreso en Firestore -->
 <script type="module">
