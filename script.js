@@ -641,7 +641,13 @@ if(fantasma)ctx.globalAlpha=frame%20<10?0.35:0.8;
     aplicarPersonajes(); save(); update(); renderShop();
     setMsg("🎨 ¡Ahora juegas con "+p.nombre+"!");
   }
-  function buyTrack(i){
+ function buyTrack(i){
+    if(unlockedTracks.includes(i)){ setTrack(i); return; }
+    if(ink < TRACKS[i].price){ setMsg("❌ Te faltan tinta para esa pista. Necesitas " + TRACKS[i].price + ", tienes " + ink); return; }
+    ink -= TRACKS[i].price; unlockedTracks.push(i); save(); renderShop(); update();
+    setMsg("🎵 ¡Pista desbloqueada! Dale ▶️ para escucharla.");
+    setTrack(i);
+  }
   function setTrack(i){
     if(!unlockedTracks.includes(i)){ setMsg("🔒 Esa pista está bloqueada. Cómprala con " + TRACKS[i].price + " tinta."); return; }
     currentTrack = i; noteIdx = 0; musicOn = true; pintarMusic();
