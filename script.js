@@ -1030,7 +1030,7 @@ function aplicarEra(){
   window.showEscuela=showEscuela; window.hideEscuela=hideEscuela;
   window.empezarEntrevista=empezarEntrevista; window.responderEntrevista=responderEntrevista;
 
-[...PROTAGONISTAS,...VILLANOS].forEach(p=>{
+  [...PROTAGONISTAS,...VILLANOS].forEach(p=>{
     [p.img,p.push].forEach(src=>{ const im=new Image(); im.src=src; });
   });
   ['imagenes/protagonista/inkto-burbuja.png','imagenes/protagonista/inkto-fantasma.png',
