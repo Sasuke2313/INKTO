@@ -44,26 +44,13 @@ document.addEventListener('DOMContentLoaded', () => {
     { id:12, world:"LEYENDA", title:"12: JEFE FINAL", mission:"Jefe final contra MORDIDA . 25 tamaños.", make:(i)=>{ const s = 40 + (i % 4) * 10; return { code:`font-size: ${s}px;`, paint:"#c084fc", graffiti:"LEYENDA", hint:`font-size: ${s}px;` }; } },
   ];
 
-const num = (k,d) => { const v = parseInt(localStorage.getItem(k)); return Number.isFinite(v) ? v : d; };
-  let idx = Math.min(Math.max(num('inkto_idx',0),0), LEVELS.length-1);
-  let exIdx = Math.min(Math.max(num('inkto_ex',0),0),24);
-  let ink = Math.max(num('inkto_ink',0),0);
-  let inkNivel = 0; // 🫟 tinta ganada en este nivel
-  let done = [];
-try{ done = JSON.parse(localStorage.getItem('inkto_done') || "[]"); }catch{ done = []; }
-  let lives = 3, distance = 0, current = null, hintTimer = null, isGameOver = false;
-  let burbuja = false, fantasmaHasta = 0, unlockedTracks = [0];
-  try{ unlockedTracks = JSON.parse(localStorage.getItem('inkto_tracks') || "[0]"); }catch{ unlockedTracks = [0]; }
+let inkNivel = 0; // 🫟 tinta ganada en este nivel
+let lives = 3, distance = 0, current = null, hintTimer = null, isGameOver = false;
+let burbuja = false, fantasmaHasta = 0;
 let currentTrack = unlockedTracks[Math.floor(Math.random()*unlockedTracks.length)];
- 
-  let personajesComprados=['inkto','mordida'];
-  try{ personajesComprados=JSON.parse(localStorage.getItem('inkto_personajes')||'["inkto","mordida"]'); }catch{}
-  let protaId=localStorage.getItem('inkto_prota')||'inkto';
-  let villanoId=localStorage.getItem('inkto_villano')||'mordida';
-  const protaActual=()=>PROTAGONISTAS.find(p=>p.id===protaId)||PROTAGONISTAS[0];
-  const villanoActual=()=>VILLANOS.find(p=>p.id===villanoId)||VILLANOS[0];
-  let modoPopup = 'typing';
-  let enMenu = true; // true = estás en el menú, la corrida no arranca sola
+const protaActual=()=>PROTAGONISTAS.find(p=>p.id===protaId)||PROTAGONISTAS[0];
+const villanoActual=()=>VILLANOS.find(p=>p.id===villanoId)||VILLANOS[0];
+let modoPopup = 'typing';
 // UN SOLO SISTEMA: la distancia SALE de las vidas
   // 3 vidas = 0 lejos, 2 = 33, 1 = 67, 0 = 100 te comió
   function sincronizarDistancia(){
